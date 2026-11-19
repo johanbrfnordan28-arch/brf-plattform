@@ -322,6 +322,8 @@ export function PlattformDashboard() {
         onReload={ladda}
       />
 
+      <PlattformOffertPanel />
+
       <PlattformAnvandarePanel />
 
       <PlattformGdprPanel />
@@ -339,8 +341,6 @@ export function PlattformDashboard() {
           <InternNavetUpphandlingPanel kravBankId={false} />
         </div>
       </section>
-
-      <PlattformOffertPanel />
 
       <PlattformBjudInForeningPanel />
 

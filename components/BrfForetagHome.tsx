@@ -9,7 +9,7 @@ import { SkapaEllerTestinloggning } from "@/components/forening/SkapaEllerTestin
 import { TestforeningStartKnappar } from "@/components/forening/TestforeningStartKnappar";
 import { ForeningPrisPanel } from "@/components/pris/ForeningPrisPanel";
 import { PublikPrisInfo } from "@/components/pris/PublikPrisInfo";
-import { PersonalInloggningFot } from "@/components/plattform/PersonalInloggningFot";
+import { HuvudsidaPersonal } from "@/components/plattform/HuvudsidaPersonal";
 import { TekniskForvaltningErbjudande } from "@/components/pris/TekniskForvaltningErbjudande";
 import { UnderhallsplanReklam } from "@/components/pris/UnderhallsplanReklam";
 import { FORENING_MODULER, hubbModuler } from "@/lib/forening-moduler";
@@ -687,7 +687,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
         </>
       )}
 
-      {!isForening && <PersonalInloggningFot />}
+      {!isForening && <HuvudsidaPersonal />}
     </main>
   );
 }

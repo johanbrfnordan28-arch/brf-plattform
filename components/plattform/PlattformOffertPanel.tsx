@@ -14,6 +14,7 @@ import {
 } from "@/components/offert/offert-forfragan-lager";
 import { mejlaOffertTillTeam } from "@/lib/offert-mejl-klient";
 import { hamtaOffertKontaktperson } from "@/lib/kontakt-epost";
+import { SkapaOffertTillKund } from "@/components/plattform/SkapaOffertTillKund";
 
 const STATUS_ETIKETT: Record<OffertForfraganStatus, string> = {
   ny: "Ny",
@@ -80,6 +81,9 @@ export function PlattformOffertPanel() {
       tjanster: vald.tjanster.join(", "),
       prisText: prisText.trim(),
       giltigTill: giltigTill.trim() || undefined,
+      antalLagenheter: vald.antalLagenheter,
+      ytaKvm: vald.ytaKvm,
+      omfattning: vald.meddelande,
     });
     const lank = mailtoOffertTillKund({ forfragan: vald, brodtext });
     setMailto(lank);
@@ -99,6 +103,8 @@ export function PlattformOffertPanel() {
   }
 
   return (
+    <div className="space-y-6">
+    <SkapaOffertTillKund />
     <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
       <h2 className="text-lg font-bold text-foreground">
         Offertförfrågningar (förvaltning & konsult)
@@ -112,8 +118,8 @@ export function PlattformOffertPanel() {
 
       {lista.length === 0 ? (
         <p className="mt-4 text-sm text-muted">
-          Inga förfrågningar ännu. När någon fyller i formuläret på /offert
-          visas det här.
+          Inga förfrågningar från formuläret ännu. Offerter som kommer in via
+          mejl skapas i rutan ovan.
         </p>
       ) : (
         <div className="mt-4 space-y-6">
@@ -262,5 +268,6 @@ export function PlattformOffertPanel() {
         {(OFFERT_TJANSTER as readonly OffertTjanst[]).join(" · ")}
       </p>
     </section>
+    </div>
   );
 }

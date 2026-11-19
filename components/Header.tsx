@@ -11,6 +11,7 @@ import { PROVA_GRATIS_PATH } from "@/lib/skapa-testforening-lank";
 import { MEDLEM_FELANMALAN_PATH } from "@/lib/forening-medlem";
 import { antalEgnaTestForeningar } from "@/lib/forening-inloggning";
 import { KUND_LOGIN_PATH, TEST_LOGIN_PATH } from "@/lib/forening-kund";
+import { PLATTFORM_START_PATH } from "@/lib/auth/projekt-admin";
 
 const nav = [
   { href: "#moduler", label: "Moduler" },
@@ -28,10 +29,17 @@ const skapaKlass = `${knappBas} inline-flex bg-primary text-white hover:bg-prima
 export function Header() {
   const [inloggad, setInloggad] = useState<boolean | null>(null);
   const [harSkapadTest, setHarSkapadTest] = useState<boolean | null>(null);
+  const [personal, setPersonal] = useState(false);
 
   const ladda = useCallback(() => {
     setHarSkapadTest(antalEgnaTestForeningar() > 0);
     void arInloggadIMenyn().then(setInloggad);
+    void fetch("/api/auth/session", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data: { inloggad?: boolean; typ?: string }) => {
+        setPersonal(data.inloggad === true && data.typ === "PLATTFORM");
+      })
+      .catch(() => setPersonal(false));
   }, []);
 
   useEffect(() => {
@@ -42,7 +50,15 @@ export function Header() {
 
   const mobilLankar =
     inloggad === true
-      ? nav
+      ? [
+          ...nav,
+          ...(personal
+            ? [
+                { href: "/#skapa-offert", label: "Offert" },
+                { href: PLATTFORM_START_PATH, label: "Plattform" },
+              ]
+            : []),
+        ]
       : [
           ...nav,
           ...(harSkapadTest === false
@@ -87,6 +103,22 @@ export function Header() {
           </Link>
           {inloggad === true ? (
             <>
+              {personal ? (
+                <>
+                  <Link
+                    href="/#skapa-offert"
+                    className="hidden text-sm font-medium text-muted hover:text-primary-dark lg:inline"
+                  >
+                    Offert
+                  </Link>
+                  <Link
+                    href={PLATTFORM_START_PATH}
+                    className={`${loggaInKlass} hidden sm:inline-flex`}
+                  >
+                    Plattform
+                  </Link>
+                </>
+              ) : null}
               <ForeningSakerhetskopiaHeaderKnapp />
               <LoggaUtKnapp />
             </>
