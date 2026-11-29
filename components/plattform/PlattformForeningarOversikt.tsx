@@ -50,7 +50,7 @@ export type PlattformForeningSammanfattning = {
 
 type Filter = "alla" | InternForeningStatus;
 type Vy = "aktiva" | "borttagna";
-type DialogTyp = "borttag" | "aterstall" | "permanent" | null;
+type DialogTyp = "borttag" | "aterstall" | "permanent" | "alla-borttagna" | null;
 
 function formatTid(iso: string | null | undefined): string {
   if (!iso) return "—";
@@ -216,40 +216,60 @@ export function PlattformForeningarOversikt({
   }
 
   async function korAtgard() {
-    if (!valdForening || !dialog) return;
+    if (!dialog) return;
+    const forening = valdForening;
+    if (dialog !== "alla-borttagna" && !forening) return;
     setArbetar(true);
     setFel(null);
     setMeddelande(null);
 
     try {
-      if (dialog === "borttag") {
+      if (dialog === "borttag" && forening) {
         const res = await fetch(
-          `/api/plattform/foreningar/${valdForening.id}/borttag`,
+          `/api/plattform/foreningar/${forening.id}/borttag`,
           { method: "POST" },
         );
         const data = (await res.json()) as { fel?: string };
         if (!res.ok) throw new Error(data.fel || "Kunde inte flytta föreningen.");
-        setMeddelande(`«${valdForening.namn}» flyttades till borttagna.`);
-      } else if (dialog === "aterstall") {
+        setMeddelande(`«${forening.namn}» flyttades till borttagna.`);
+      } else if (dialog === "aterstall" && forening) {
         const res = await fetch(
-          `/api/plattform/foreningar/${valdForening.id}/aterstall`,
+          `/api/plattform/foreningar/${forening.id}/aterstall`,
           { method: "POST" },
         );
         const data = (await res.json()) as { fel?: string };
         if (!res.ok) throw new Error(data.fel || "Kunde inte återställa föreningen.");
-        setMeddelande(`«${valdForening.namn}» är återställd.`);
-      } else if (dialog === "permanent") {
-        if (bekraftelseNamn.trim() !== valdForening.namn.trim()) {
+        setMeddelande(`«${forening.namn}» är återställd.`);
+      } else if (dialog === "permanent" && forening) {
+        if (bekraftelseNamn.trim() !== forening.namn.trim()) {
           throw new Error("Namnet matchar inte — skriv föreningens namn exakt.");
         }
         const res = await fetch(
-          `/api/plattform/foreningar/${valdForening.id}`,
-          { method: "DELETE" },
+          `/api/plattform/foreningar/${encodeURIComponent(forening.id)}`,
+          { method: "DELETE", cache: "no-store" },
         );
-        const data = (await res.json()) as { fel?: string };
+        const data = (await res.json().catch(() => ({}))) as { fel?: string };
         if (!res.ok) throw new Error(data.fel || "Kunde inte radera föreningen.");
         setMeddelande(
-          `«${valdForening.namn}» raderades permanent från databasen.`,
+          `«${forening.namn}» raderades permanent från databasen.`,
+        );
+      } else if (dialog === "alla-borttagna") {
+        if (bekraftelseNamn.trim().toUpperCase() !== "RADERA") {
+          throw new Error("Skriv RADERA för att bekräfta.");
+        }
+        const res = await fetch("/api/plattform/foreningar/radera-borttagna", {
+          method: "POST",
+          cache: "no-store",
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          fel?: string;
+          antal?: number;
+        };
+        if (!res.ok) {
+          throw new Error(data.fel || "Kunde inte radera de borttagna föreningarna.");
+        }
+        setMeddelande(
+          `${data.antal ?? 0} borttagna föreningar raderades permanent från databasen.`,
         );
       }
       setDialog(null);
@@ -265,8 +285,10 @@ export function PlattformForeningarOversikt({
 
   const arKund = valdForening?.avtalGodkant ?? false;
   const namnMatchar =
-    valdForening != null &&
-    bekraftelseNamn.trim() === valdForening.namn.trim();
+    dialog === "alla-borttagna"
+      ? bekraftelseNamn.trim().toUpperCase() === "RADERA"
+      : valdForening != null &&
+        bekraftelseNamn.trim() === valdForening.namn.trim();
 
   return (
     <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
@@ -333,6 +355,21 @@ export function PlattformForeningarOversikt({
         >
           Borttagna ({sammanfattning.borttagna ?? 0})
         </button>
+        {vy === "borttagna" && (sammanfattning.borttagna ?? 0) > 0 ? (
+          <button
+            type="button"
+            onClick={() => {
+              setDialog("alla-borttagna");
+              setValdForening(null);
+              setBekraftelseNamn("");
+              setFel(null);
+              setMeddelande(null);
+            }}
+            className="rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-sm font-medium text-red-900 hover:bg-red-100"
+          >
+            Radera alla borttagna från databasen
+          </button>
+        ) : null}
 
         {vy === "aktiva"
           ? (Object.keys(FILTER_ETIKETTER) as Filter[]).map((nyckel) => (
@@ -535,14 +572,14 @@ export function PlattformForeningarOversikt({
         </table>
       </div>
 
-      {dialog && valdForening ? (
+      {dialog && (dialog === "alla-borttagna" || valdForening) ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div
             role="dialog"
             aria-modal="true"
             className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-white p-5 shadow-xl"
           >
-            {dialog === "borttag" ? (
+            {dialog === "borttag" && valdForening ? (
               <>
                 <h3 className="text-lg font-bold text-foreground">
                   Flytta till borttagna?
@@ -564,7 +601,7 @@ export function PlattformForeningarOversikt({
               </>
             ) : null}
 
-            {dialog === "aterstall" ? (
+            {dialog === "aterstall" && valdForening ? (
               <>
                 <h3 className="text-lg font-bold text-foreground">
                   Återställ förening?
@@ -579,7 +616,7 @@ export function PlattformForeningarOversikt({
               </>
             ) : null}
 
-            {dialog === "permanent" ? (
+            {dialog === "permanent" && valdForening ? (
               <>
                 <h3 className="text-lg font-bold text-red-900">
                   Radera permanent från databasen
@@ -615,6 +652,55 @@ export function PlattformForeningarOversikt({
                     autoComplete="off"
                   />
                 </label>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBekraftelseNamn(valdForening.namn)}
+                    className="rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-medium text-foreground hover:bg-surface"
+                  >
+                    Fyll i namnet
+                  </button>
+                  {!namnMatchar ? (
+                    <p className="text-xs text-muted">
+                      Raderingsknappen är av tills namnet stämmer exakt.
+                    </p>
+                  ) : null}
+                </div>
+              </>
+            ) : null}
+
+            {dialog === "alla-borttagna" ? (
+              <>
+                <h3 className="text-lg font-bold text-red-900">
+                  Radera alla borttagna från databasen
+                </h3>
+                <p className="mt-2 text-sm text-muted">
+                  Alla {sammanfattning.borttagna ?? 0} föreningar under
+                  Borttagna tas bort permanent från databasen, tillsammans med
+                  medlemmar, inloggningshistorik, säkerhetskopior och filer.
+                  Åtgärden kan inte ångras.
+                </p>
+                <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-950">
+                  Uppgifterna raderas permanent även från databasen.
+                </p>
+                <label className="mt-4 block text-sm">
+                  <span className="font-medium text-foreground">
+                    Skriv RADERA för att bekräfta
+                  </span>
+                  <input
+                    type="text"
+                    value={bekraftelseNamn}
+                    onChange={(e) => setBekraftelseNamn(e.target.value)}
+                    placeholder="RADERA"
+                    className="mt-1.5 w-full rounded-lg border border-border px-3 py-2 text-foreground"
+                    autoComplete="off"
+                  />
+                </label>
+                {!namnMatchar ? (
+                  <p className="mt-2 text-xs text-muted">
+                    Raderingsknappen är av tills du skrivit RADERA.
+                  </p>
+                ) : null}
               </>
             ) : null}
 
@@ -636,7 +722,8 @@ export function PlattformForeningarOversikt({
                 onClick={() => void korAtgard()}
                 disabled={
                   arbetar ||
-                  (dialog === "permanent" && !namnMatchar)
+                  ((dialog === "permanent" || dialog === "alla-borttagna") &&
+                    !namnMatchar)
                 }
                 className={
                   dialog === "permanent"
@@ -652,7 +739,9 @@ export function PlattformForeningarOversikt({
                     ? "Flytta till borttagna"
                     : dialog === "aterstall"
                       ? "Återställ"
-                      : "Radera permanent från databasen"}
+                      : dialog === "alla-borttagna"
+                        ? "Radera alla från databasen"
+                        : "Radera permanent från databasen"}
               </button>
             </div>
           </div>

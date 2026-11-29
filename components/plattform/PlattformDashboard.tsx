@@ -116,7 +116,7 @@ export function PlattformDashboard() {
       fetch("/api/plattform/statistik"),
       fetch("/api/plattform/mejl-outbox"),
       fetch("/api/auth/mitt-losenord"),
-      fetch("/api/plattform/foreningar"),
+      fetch("/api/plattform/foreningar", { cache: "no-store" }),
       fetch("/api/plattform/mejl-status"),
     ]);
 
