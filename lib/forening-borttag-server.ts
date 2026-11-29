@@ -1,6 +1,7 @@
 import type { Forening } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { normaliseraEpost } from "@/lib/auth/epost";
+import { raderaForeningFilerIMolnet } from "@/lib/forening-filer-server";
 import { tillDto, type ForeningServerDto } from "@/lib/forening-server";
 
 export const GALLRING_AV_EPOST = "automatisk-gallring";
@@ -64,15 +65,24 @@ export async function aterstallBorttagenForening(
   return tillBorttagDto(uppdaterad);
 }
 
-/** Permanent radering — kräver att föreningen redan ligger i borttagna. */
+/**
+ * Tar bort föreningen och alla uppgifter som hör till den ur databasen.
+ * Gäller både aktiva och redan borttagna föreningar. Kan inte ångras.
+ */
 export async function raderaForeningPermanent(foreningId: string): Promise<void> {
   const rad = await prisma.forening.findUnique({ where: { id: foreningId } });
   if (!rad) return;
-  if (!rad.borttagenTidpunkt) {
-    throw new Error(
-      "Flytta föreningen till borttagna först — permanent radering kräver det steget.",
-    );
+
+  try {
+    await raderaForeningFilerIMolnet(foreningId);
+  } catch {
+    // Filerna i molnet får inte hindra att databasen rensas.
   }
+
+  await prisma.styrelsemassaLead.updateMany({
+    where: { foreningId },
+    data: { foreningId: null },
+  });
 
   await raderaForeningMedKonton(foreningId);
 }

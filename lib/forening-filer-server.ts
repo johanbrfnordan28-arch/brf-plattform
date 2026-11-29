@@ -19,6 +19,21 @@ export function blobArKonfigurerad(): boolean {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
+/** Tar bort föreningens filer i molnet. Hoppar över om lagringen inte är kopplad. */
+export async function raderaForeningFilerIMolnet(foreningId: string): Promise<void> {
+  if (!blobArKonfigurerad()) return;
+  const { del, list } = await import("@vercel/blob");
+  const prefix = foreningFilPrefix(foreningId);
+  let cursor: string | undefined;
+  do {
+    const sida = await list({ prefix, cursor, limit: 1000 });
+    const sokvagar = sida.blobs.map((blob) => blob.pathname).filter(Boolean);
+    if (sokvagar.length > 0) await del(sokvagar);
+    if (!sida.hasMore || !sida.cursor) break;
+    cursor = sida.cursor;
+  } while (cursor);
+}
+
 /** Alla föreningens filer ligger under ett eget prefix; behörighet kontrolleras mot det. */
 export function foreningFilPrefix(foreningId: string): string {
   return `foreningar/${foreningId}/`;

@@ -107,7 +107,7 @@ type Props = {
 
 /**
  * Intern översikt: skapade föreningar, aktivitet, test vs avtal vs avslutade.
- * Tvåstegs borttagning: flytta till borttagna → permanent radering.
+ * Flytta till borttagna går att ångra. Permanent radering tar bort föreningen ur databasen.
  */
 export function PlattformForeningarOversikt({
   foreningar,
@@ -248,7 +248,9 @@ export function PlattformForeningarOversikt({
         );
         const data = (await res.json()) as { fel?: string };
         if (!res.ok) throw new Error(data.fel || "Kunde inte radera föreningen.");
-        setMeddelande(`«${valdForening.namn}» raderades permanent.`);
+        setMeddelande(
+          `«${valdForening.namn}» raderades permanent från databasen.`,
+        );
       }
       setDialog(null);
       setValdForening(null);
@@ -272,8 +274,9 @@ export function PlattformForeningarOversikt({
         <div>
           <h2 className="text-lg font-bold text-foreground">Föreningar</h2>
           <p className="mt-1 text-sm text-muted">
-            Skapade sidor, aktivitet och avtal. Flytta testföreningar till
-            borttagna innan permanent radering — då kan ni ångra misstag.
+            Föreningarna som finns i databasen. Flytta till borttagna om ni
+            vill kunna återställa. Radera permanent tar bort föreningen och
+            alla uppgifter ur databasen. Det går inte att ångra.
           </p>
         </div>
         <div className="flex flex-wrap gap-2 text-center text-xs">
@@ -473,13 +476,22 @@ export function PlattformForeningarOversikt({
                     Exportera data
                   </a>
                   {vy === "aktiva" ? (
-                    <button
-                      type="button"
-                      onClick={() => oppnaDialog("borttag", f)}
-                      className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-950 hover:bg-amber-100"
-                    >
-                      Flytta till borttagna
-                    </button>
+                    <div className="flex flex-col gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => oppnaDialog("borttag", f)}
+                        className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-950 hover:bg-amber-100"
+                      >
+                        Flytta till borttagna
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => oppnaDialog("permanent", f)}
+                        className="rounded-lg border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-900 hover:bg-red-100"
+                      >
+                        Radera permanent från databasen
+                      </button>
+                    </div>
                   ) : (
                     <div className="flex flex-col gap-1.5">
                       <button
@@ -494,7 +506,7 @@ export function PlattformForeningarOversikt({
                         onClick={() => oppnaDialog("permanent", f)}
                         className="rounded-lg border border-red-300 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-900 hover:bg-red-100"
                       >
-                        Radera permanent
+                        Radera permanent från databasen
                       </button>
                     </div>
                   )}
@@ -570,16 +582,26 @@ export function PlattformForeningarOversikt({
             {dialog === "permanent" ? (
               <>
                 <h3 className="text-lg font-bold text-red-900">
-                  Radera permanent
+                  Radera permanent från databasen
                 </h3>
                 <p className="mt-2 text-sm text-muted">
-                  All data för{" "}
                   <span className="font-medium text-foreground">
                     {valdForening.namn}
                   </span>{" "}
-                  raderas från servern och kan inte återställas. Använd detta
-                  för testföreningar som inte längre behövs.
+                  och alla uppgifter som hör till föreningen tas bort permanent
+                  från databasen. Det gäller medlemmar, inloggningshistorik,
+                  säkerhetskopior och filer. Åtgärden kan inte ångras och
+                  föreningen går inte att återställa.
                 </p>
+                <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-950">
+                  Uppgifterna raderas permanent även från databasen.
+                </p>
+                {arKund ? (
+                  <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+                    Denna förening har tecknat avtal. Kontrollera noga att den
+                    verkligen ska raderas permanent.
+                  </p>
+                ) : null}
                 <label className="mt-4 block text-sm">
                   <span className="font-medium text-foreground">
                     Skriv föreningens namn för att bekräfta
@@ -630,7 +652,7 @@ export function PlattformForeningarOversikt({
                     ? "Flytta till borttagna"
                     : dialog === "aterstall"
                       ? "Återställ"
-                      : "Radera permanent"}
+                      : "Radera permanent från databasen"}
               </button>
             </div>
           </div>
