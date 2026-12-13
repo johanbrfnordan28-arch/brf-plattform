@@ -92,7 +92,7 @@ export function SkapaOffertTillKund() {
       onSubmit={skicka}
       className="rounded-2xl border border-border bg-white p-5 shadow-sm"
     >
-      <h2 className="text-lg font-bold text-foreground">
+      <h2 className="text-lg font-semibold text-foreground">
         Skapa offert till kund
       </h2>
       <p className="mt-1 text-sm text-muted">

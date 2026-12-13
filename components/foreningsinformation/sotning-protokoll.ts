@@ -13,6 +13,7 @@ export type SotningProtokollDokument = {
   /** Datum för sotningen eller protokollet (YYYY-MM-DD) */
   datum: string;
   uppladdad: string;
+  fil?: import("@/lib/forening-fil-lagring").DeladFil;
 };
 
 export type SotningProtokollUndermappState = {

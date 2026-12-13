@@ -1,5 +1,6 @@
 "use client";
 
+import { OppnaFilKnapp, sparaUppladdadFil, useSparadeDokument } from "@/components/UppladdadFil";
 import { useState } from "react";
 import { OppnaStangIkon } from "@/components/OppnaStangKnapp";
 import { DemoFilSparningNotis } from "@/components/DemoFilSparningNotis";
@@ -13,6 +14,7 @@ type UppladdatDokument = {
   id: string;
   filnamn: string;
   uppladdad: string;
+  fil?: import("@/lib/forening-fil-lagring").DeladFil;
 };
 
 type MappState = {
@@ -29,6 +31,7 @@ function initialMappState(): Record<string, MappState> {
 export function RonderingDokument() {
   const [mappar, setMappar] = useState(initialMappState);
   const [pågåendeUppladdning, setPågåendeUppladdning] = useState<string | null>(null);
+  const sparade = useSparadeDokument<UppladdatDokument>("brf-rondering-dokument");
 
   function toggleMapp(id: string) {
     setMappar((current) => ({
@@ -37,31 +40,22 @@ export function RonderingDokument() {
     }));
   }
 
-  function läggTillDokument(mappId: string, fil: File | null) {
+  async function läggTillDokument(mappId: string, fil: File | null) {
     if (!fil) return;
+    const sparad = await sparaUppladdadFil("rondering", fil);
+    if (!sparad) return;
     const dokument: UppladdatDokument = {
       id: skapaRonderingDokumentId(),
       filnamn: fil.name,
+      fil: sparad,
       uppladdad: new Date().toLocaleDateString("sv-SE"),
     };
-    setMappar((current) => ({
-      ...current,
-      [mappId]: {
-        ...current[mappId],
-        dokument: [...current[mappId].dokument, dokument],
-      },
-    }));
+    sparade.laggTill(mappId, dokument);
     setPågåendeUppladdning(null);
   }
 
   function taBortDokument(mappId: string, dokumentId: string) {
-    setMappar((current) => ({
-      ...current,
-      [mappId]: {
-        ...current[mappId],
-        dokument: current[mappId].dokument.filter((doc) => doc.id !== dokumentId),
-      },
-    }));
+    sparade.taBort(mappId, dokumentId);
   }
 
   return (
@@ -77,7 +71,7 @@ export function RonderingDokument() {
           <RonderingMappRad
             key={mapp.id}
             mapp={mapp}
-            state={mappar[mapp.id]}
+            state={{ ...mappar[mapp.id], dokument: sparade.dokument[mapp.id] ?? [] }}
             visarUppladdning={pågåendeUppladdning === mapp.id}
             onToggle={() => toggleMapp(mapp.id)}
             onVisaUppladdning={() => setPågåendeUppladdning(mapp.id)}
@@ -124,7 +118,7 @@ function RonderingMappRad({
           </span>
           <span className="mt-1 block text-sm text-muted">{mapp.beskrivning}</span>
           {state.dokument.length > 0 && (
-            <span className="mt-2 inline-block rounded-full bg-[#eef6f0] px-2.5 py-0.5 text-xs font-medium text-primary-dark">
+            <span className="mt-2 inline-block rounded-full bg-panel px-2.5 py-0.5 text-xs font-medium text-primary-dark">
               {state.dokument.length}{" "}
               {state.dokument.length === 1 ? "dokument" : "dokument"}
             </span>
@@ -147,6 +141,7 @@ function RonderingMappRad({
                     <p className="text-sm font-medium text-foreground">{doc.filnamn}</p>
                     <p className="text-xs text-muted">Uppladdad {doc.uppladdad}</p>
                   </div>
+                  <OppnaFilKnapp fil={doc.fil} />
                   <button
                     type="button"
                     onClick={() => onTaBort(doc.id)}
@@ -168,12 +163,12 @@ function RonderingMappRad({
               <button
                 type="button"
                 onClick={onVisaUppladdning}
-                className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
               >
                 Ladda upp dokument
               </button>
             ) : (
-              <div className="rounded-lg border border-dashed border-primary/40 bg-[#eef6f0]/50 p-4">
+              <div className="rounded-lg border border-dashed border-primary/40 bg-panel/50 p-4">
                 <p className="text-sm font-medium text-foreground">Ladda upp dokument</p>
                 <p className="mt-1 text-xs text-muted">
                   PDF, Word eller bild — sparas i föreningens ronderingsbibliotek.

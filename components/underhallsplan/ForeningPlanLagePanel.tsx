@@ -22,7 +22,7 @@ export function ForeningPlanLagePanel({
   const visarGrundmall = lage === "grundmall";
 
   return (
-    <div className="rounded-2xl border border-dashed border-primary/50 bg-[#eef6f0] p-5 sm:p-6">
+    <div className="rounded-2xl border border-dashed border-primary/50 bg-panel p-5 sm:p-6">
       <p className="text-sm font-semibold text-primary-dark">
         Föreningens underhållsplan
       </p>
@@ -40,7 +40,7 @@ export function ForeningPlanLagePanel({
           className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
             !visarGrundmall
               ? "bg-primary text-white"
-              : "border border-primary bg-white text-primary-dark hover:bg-[#e2f0e6]"
+              : "border border-primary bg-white text-primary-dark hover:bg-panel-stark"
           }`}
         >
           Föreningens underhållsplan
@@ -51,7 +51,7 @@ export function ForeningPlanLagePanel({
           className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
             visarGrundmall
               ? "bg-primary text-white"
-              : "border border-primary bg-white text-primary-dark hover:bg-[#e2f0e6]"
+              : "border border-primary bg-white text-primary-dark hover:bg-panel-stark"
           }`}
         >
           Grundmallen

@@ -128,7 +128,7 @@ export function RonderingChecklistaAnpassa({
                         className={`shrink-0 rounded px-1.5 py-0.5 font-medium ${
                           dold
                             ? "bg-amber-50 text-amber-950"
-                            : "bg-[#eef6f0] text-primary-dark"
+                            : "bg-panel text-primary-dark"
                         }`}
                       >
                         {dold ? "Visa igen" : "Dölj"}
@@ -196,7 +196,7 @@ export function RonderingChecklistaAnpassa({
               .map((e) => (
                 <li
                   key={e.id}
-                  className="flex items-center justify-between gap-2 rounded-lg bg-[#fafcfa] px-2 py-1 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-lg bg-background px-2 py-1 text-xs"
                 >
                   <span>{e.text}</span>
                   <button

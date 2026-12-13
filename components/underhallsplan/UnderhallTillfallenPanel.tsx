@@ -120,7 +120,7 @@ export function UnderhallTillfallenPanel({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+      <div className="rounded-lg border border-panel-stark bg-panel/40 p-3">
         <p className="text-xs font-semibold text-primary-dark">
           Underhållstillfällen — flera åtgärdstyper
         </p>
@@ -133,7 +133,7 @@ export function UnderhallTillfallenPanel({
           <button
             type="button"
             onClick={laggTillTillfalle}
-            className="rounded-lg border border-primary bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+            className="rounded-lg border border-primary bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel-stark"
           >
             + Lägg till tillfälle
           </button>
@@ -141,7 +141,7 @@ export function UnderhallTillfallenPanel({
             <button
               type="button"
               onClick={onForslagStandard}
-              className="rounded-lg border border-[#b8d4c4] bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#f7fbf8]"
+              className="rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-background"
             >
               {forslagEtikett ?? "Föreslå standard-tillfällen"}
             </button>
@@ -253,7 +253,7 @@ export function UnderhallTillfallenPanel({
                     key={atgard.id}
                     className={`flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-sm ${
                       vald
-                        ? "border-primary bg-[#eef6f0]/50"
+                        ? "border-primary bg-panel/50"
                         : "border-border hover:border-primary/40"
                     }`}
                   >
@@ -296,7 +296,7 @@ export function UnderhallTillfallenPanel({
                       onClick={() => toggleInkluderad(tillfalle.id, uk.id)}
                       className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${
                         vald
-                          ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                          ? "border-primary bg-panel-stark text-primary-dark"
                           : "border-border text-muted hover:border-primary/40"
                       }`}
                     >

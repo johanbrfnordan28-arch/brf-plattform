@@ -1,6 +1,8 @@
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { lasAuthSecret } from "@/lib/auth/auth-secret";
+import { arSvensktBankId } from "@/lib/auth/bankid-claims";
+import type { SigneringsAvsikt } from "@/lib/bankid-avsikt";
 import {
   hamtaPersonnummerFranClaims,
   hamtaVisningsNamnFranClaims,
@@ -61,12 +63,16 @@ export async function sparaIduraOAuthCookies(opts: {
   nonce: string;
   returnTo: string;
   loginSida: IduraLoginSida;
+  avsikt?: SigneringsAvsikt;
+  signeringsText?: string;
 }): Promise<void> {
   const jar = await cookies();
   const base = {
     exp: Math.floor(Date.now() / 1000) + TTL_SEK,
     state: opts.state,
     nonce: opts.nonce,
+    avsikt: opts.avsikt,
+    signeringsText: opts.signeringsText,
   };
   jar.set(STATE_COOKIE, pack(base), {
     httpOnly: true,
@@ -92,15 +98,28 @@ export async function sparaIduraOAuthCookies(opts: {
 export async function lasIduraOAuthState(): Promise<{
   state: string;
   nonce: string;
+  avsikt?: SigneringsAvsikt;
+  signeringsText?: string;
 } | null> {
   const jar = await cookies();
   const raw = jar.get(STATE_COOKIE)?.value;
   if (!raw) return null;
-  const data = unpack<{ exp: number; state: string; nonce: string }>(raw);
+  const data = unpack<{
+    exp: number;
+    state: string;
+    nonce: string;
+    avsikt?: SigneringsAvsikt;
+    signeringsText?: string;
+  }>(raw);
   if (!data?.state || !data.nonce || data.exp < Math.floor(Date.now() / 1000)) {
     return null;
   }
-  return { state: data.state, nonce: data.nonce };
+  return {
+    state: data.state,
+    nonce: data.nonce,
+    avsikt: data.avsikt,
+    signeringsText: data.signeringsText,
+  };
 }
 
 export async function lasIduraReturnTo(): Promise<string> {
@@ -173,19 +192,11 @@ export async function lasOchRensaIduraPending(): Promise<{
   };
 }
 
-export function valideraReturnTo(returnTo: string | null | undefined): string {
-  const fallback = "/auth/idura/klar";
-  if (!returnTo?.trim()) return fallback;
-  const path = returnTo.trim();
-  if (!path.startsWith("/") || path.startsWith("//")) return fallback;
-  if (path.includes("://")) return fallback;
-  return path;
-}
-
 export function pendingFranClaims(claims: Record<string, unknown>): {
   personnummerNyckel: string;
   namn: string;
 } | null {
+  if (!arSvensktBankId(claims)) return null;
   const personnummerNyckel = hamtaPersonnummerFranClaims(claims);
   if (!personnummerNyckel) return null;
   return {

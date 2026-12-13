@@ -95,7 +95,7 @@ export function KommandeUnderhallFalt({
 
   if (tillfallenKoppling) {
     return (
-      <div className="rounded-lg border border-[#d4e8da] bg-[#eef6f0]/40 p-3">
+      <div className="rounded-lg border border-border bg-panel/40 p-3">
         <p className="text-xs font-semibold text-primary-dark">Kommande underhåll</p>
         <p className="mt-1 text-xs leading-relaxed text-primary-dark">
           Ingår i projektet{" "}
@@ -115,7 +115,7 @@ export function KommandeUnderhallFalt({
   if (planeratViaTillfallen) {
     const tillfallenAnchorId = `underhall-tillfallen-${underkomponentId}`;
     return (
-      <div className="rounded-lg border border-[#d4e8da] bg-[#eef6f0]/40 p-3">
+      <div className="rounded-lg border border-border bg-panel/40 p-3">
         <p className="text-xs font-semibold text-primary-dark">Kommande underhåll</p>
         <p className="mt-1 text-xs leading-relaxed text-muted">
           För tak och fönster med renovering i steg 2 planeras det här via{" "}
@@ -190,7 +190,7 @@ export function KommandeUnderhallFalt({
   }
 
   return (
-    <div className="rounded-lg border border-[#d4e8da] bg-[#eef6f0]/40 p-3">
+    <div className="rounded-lg border border-border bg-panel/40 p-3">
       <p className="text-xs font-semibold text-primary-dark">Kommande underhåll</p>
       <p className="mt-0.5 text-xs text-muted">
         Sammanställning av planerade åtgärder. Utfört arbete och besiktning fylls i
@@ -205,7 +205,7 @@ export function KommandeUnderhallFalt({
       )}
 
       {rad.underhallFranHistorik && rad.underhallHistorikAr && (
-        <p className="mt-2 rounded-md border border-[#d4e8da] bg-white px-2.5 py-1.5 text-xs text-primary-dark">
+        <p className="mt-2 rounded-md border border-border bg-white px-2.5 py-1.5 text-xs text-primary-dark">
           Förfylld från renovering {rad.underhallHistorikAr}
           {rad.underhallHistorikTitel ? ` (${rad.underhallHistorikTitel})` : ""}.
           Vill du planera en lättare åtgärd (t.ex. målning) med kortare intervall

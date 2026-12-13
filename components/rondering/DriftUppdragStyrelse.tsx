@@ -114,7 +114,7 @@ export function DriftUppdragStyrelse() {
             onClick={() => setRoll(r)}
             className={`rounded-lg border px-4 py-2 text-sm font-medium ${
               roll === r
-                ? "border-primary bg-[#eef6f0] text-primary-dark"
+                ? "border-primary bg-panel text-primary-dark"
                 : "border-border text-muted hover:border-primary/40"
             }`}
           >
@@ -224,7 +224,7 @@ export function DriftUppdragStyrelse() {
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-medium ${
                     utfort
-                      ? "bg-[#e2f0e6] text-primary-dark"
+                      ? "bg-panel-stark text-primary-dark"
                       : "bg-amber-50 text-amber-900"
                   }`}
                 >

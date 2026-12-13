@@ -109,7 +109,7 @@ export function NavetUpphandlingDetalj({ upphandlingId }: Props) {
       .join(" · ") || "Anges vid förfrågan";
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#e8f0ea_0%,#f6f9f7_30%,#f4faf6_100%)]">
+    <main className="min-h-screen">
       <div className="border-b border-border/60 bg-white/50">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 sm:px-6">
           <Link
@@ -147,7 +147,7 @@ export function NavetUpphandlingDetalj({ upphandlingId }: Props) {
             {teaser.kategoriNamn}
             {ortEtikett !== "Anges vid förfrågan" ? ` · ${ortEtikett}` : ""}
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             {teaser.titel}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
@@ -231,7 +231,7 @@ export function NavetUpphandlingDetalj({ upphandlingId }: Props) {
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-primary/30 bg-[#eef6f0]/80 p-6 sm:p-7">
+          <div className="rounded-2xl border border-primary/30 bg-panel/80 p-6 sm:p-7">
             <h2 className="text-lg font-semibold text-primary-dark">
               Intresserad av att lämna offert?
             </h2>

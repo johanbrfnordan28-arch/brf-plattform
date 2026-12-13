@@ -17,7 +17,7 @@ export function ArshjulSkapaUpphandlingKnapp({ handelse }: Props) {
   if (!upphandling) return null;
 
   return (
-    <div className="rounded-lg border border-primary/30 bg-[#f7fbf8] px-3 py-3">
+    <div className="rounded-lg border border-primary/30 bg-background px-3 py-3">
       <Link
         href={upphandling.href}
         onClick={() => hamtaArshjulProtokollTillUpphandling(handelse)}

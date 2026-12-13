@@ -86,7 +86,7 @@ export function DokumentRedigerareMedPreview({
           onClick={() => setVisning("delad")}
           className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
             visning === "delad"
-              ? "bg-[#e2f0e6] text-primary-dark"
+              ? "bg-panel-stark text-primary-dark"
               : "text-muted"
           }`}
         >
@@ -97,7 +97,7 @@ export function DokumentRedigerareMedPreview({
           onClick={() => setVisning("hel")}
           className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
             visning === "hel"
-              ? "bg-[#e2f0e6] text-primary-dark"
+              ? "bg-panel-stark text-primary-dark"
               : "text-muted"
           }`}
         >
@@ -109,10 +109,10 @@ export function DokumentRedigerareMedPreview({
         <>
           <iframe
             title="Live förhandsgranska"
-            className="h-[min(42vh,420px)] w-full rounded-xl border border-border bg-[#e8ece9] shadow-inner"
+            className="h-[min(42vh,420px)] w-full rounded-xl border border-border bg-panel-stark shadow-inner"
             srcDoc={previewSrc}
           />
-          <div className="doc-edit-root rounded-xl border border-border bg-[#f7faf8] p-4">
+          <div className="doc-edit-root rounded-xl border border-border bg-background p-4">
             <style>{dokumentRedigerareCss(tema)}</style>
             <p className="text-xs font-medium text-muted">
               Redigera avsnitt — samma innehåll som ovan, uppdateras direkt.
@@ -149,7 +149,7 @@ export function DokumentRedigerareMedPreview({
             <button
               type="button"
               onClick={laggTillAvsnitt}
-              className="mt-2 rounded-lg border border-dashed border-primary px-3 py-2 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+              className="mt-2 rounded-lg border border-dashed border-primary px-3 py-2 text-xs font-medium text-primary-dark hover:bg-panel"
             >
               + Lägg till avsnitt
             </button>
@@ -174,7 +174,7 @@ export function DokumentRedigerareMedPreview({
               />
             </div>
           </article>
-          <div className="border-t border-border bg-[#f7faf8] p-4">
+          <div className="border-t border-border bg-background p-4">
             <p className="mb-2 text-xs text-muted">
               Redigera hela källtexten. Rubriker: rad + rad med === eller ---.
               Stycken: tom rad mellan textblock. Layout och sidantal som i

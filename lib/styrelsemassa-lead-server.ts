@@ -94,7 +94,8 @@ export async function skickaStyrelsemassaLank(input: {
   await skickaMejl(mejl);
 
   const befintlig = await prisma.styrelsemassaLead.findFirst({
-    where: { epostNyckel: epost, status: "lank_skickad" },
+    // Publikt anrop får inte skriva över poster som personalen registrerat.
+    where: { epostNyckel: epost, status: "lank_skickad", kalla: "massa_sjalv" },
     orderBy: { skapadTidpunkt: "desc" },
   });
 

@@ -5,19 +5,18 @@ import {
   sparaDriftTjanstState,
 } from "@/lib/drift-tjanst-server";
 import {
+  avtalForKlient,
   hamtaAvtalViaToken,
   hamtaUppdragViaToken,
   kvitteraUppdragIState,
-  signeraDriftAvtalIState,
 } from "@/lib/drift-tjanst-logik";
-import { personnummerTillNyckel } from "@/lib/auth/personnummer-nyckel";
-import {
-  arGiltigtPersonnummer,
-  maskeraPersonnummer,
-} from "@/lib/personnummer-format";
-import type { BankIdPart } from "@/lib/bankid-signering";
-
+import type { DriftAvtal } from "@/components/rondering/drift-avtal-typer";
 export const dynamic = "force-dynamic";
+
+/** Uppdragslänken går till utföraren, som inte ska kunna signera avtalet. */
+function utanToken(avtal: DriftAvtal | null | undefined) {
+  return avtal ? { ...avtalForKlient(avtal), token: "" } : null;
+}
 
 export async function GET(
   req: Request,
@@ -42,12 +41,16 @@ export async function GET(
     }
     const avtal = hamtaAvtalViaToken(state, token);
     if (avtal) {
-      return NextResponse.json({ typ: "avtal", avtal });
+      return NextResponse.json({ typ: "avtal", avtal: avtalForKlient(avtal) });
     }
     const uppdrag = hamtaUppdragViaToken(state, token);
     if (uppdrag) {
       const tillhor = state.avtal.find((a) => a.id === uppdrag.avtalId) ?? null;
-      return NextResponse.json({ typ: "uppdrag", uppdrag, avtal: tillhor });
+      return NextResponse.json({
+        typ: "uppdrag",
+        uppdrag,
+        avtal: utanToken(tillhor),
+      });
     }
     return NextResponse.json({ fel: "Länken är ogiltig." }, { status: 404 });
   } catch (e) {
@@ -74,8 +77,6 @@ export async function POST(
       token?: string;
       atgard?: string;
       namn?: string;
-      personnummer?: string;
-      part?: BankIdPart;
       metod?: "bankid" | "namn";
       genomfordaPunktIds?: string[];
       personalNamn?: string[];
@@ -97,50 +98,19 @@ export async function POST(
       return NextResponse.json({ fel: "Föreningen hittades inte." }, { status: 404 });
     }
 
-    if (atgard === "godkann-avtal") {
-      const pnr = body.personnummer?.trim() ?? "";
-      if (!arGiltigtPersonnummer(pnr)) {
-        return NextResponse.json(
-          { fel: "Ange ett giltigt personnummer för den som ska signera." },
-          { status: 400 },
-        );
-      }
-      const nyckel = personnummerTillNyckel(pnr);
-      if (!nyckel) {
-        return NextResponse.json(
-          { fel: "Kunde inte läsa personnummer från BankID." },
-          { status: 400 },
-        );
-      }
-      const part: BankIdPart =
-        body.part === "forening" ? "forening" : "foretag";
-      const resultat = signeraDriftAvtalIState(state, token, {
-        namn,
-        personnummerMaskerat: maskeraPersonnummer(pnr),
-        personnummerNyckel: nyckel,
-        tidpunkt: new Date().toISOString(),
-        part,
-      });
-      if (!resultat.ok) {
-        return NextResponse.json({ fel: resultat.fel }, { status: 400 });
-      }
-      await sparaDriftTjanstState(id, resultat.state);
-      return NextResponse.json({ typ: "avtal", avtal: resultat.avtal });
-    }
-
     if (atgard === "kvittera-uppdrag") {
-      const metod = body.metod === "namn" ? "namn" : "bankid";
-      const pnr = body.personnummer?.trim() ?? "";
+      if (body.metod !== "namn") {
+        return NextResponse.json(
+          { fel: "BankID-kvittens signeras via BankID." },
+          { status: 400 },
+        );
+      }
       const resultat = kvitteraUppdragIState(state, token, {
         namn,
-        metod,
+        metod: "namn",
         genomfordaPunktIds: Array.isArray(body.genomfordaPunktIds)
           ? body.genomfordaPunktIds
           : [],
-        personnummerMaskerat:
-          metod === "bankid" && arGiltigtPersonnummer(pnr)
-            ? maskeraPersonnummer(pnr)
-            : undefined,
         personalNamn: Array.isArray(body.personalNamn) ? body.personalNamn : [],
         personalByte: body.personalByte,
         anvanderUnderentreprenor: Boolean(body.anvanderUnderentreprenor),
@@ -156,7 +126,7 @@ export async function POST(
       return NextResponse.json({
         typ: "uppdrag",
         uppdrag: resultat.uppdrag,
-        avtal: tillhor ?? null,
+        avtal: utanToken(tillhor),
       });
     }
 

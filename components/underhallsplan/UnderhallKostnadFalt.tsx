@@ -167,7 +167,7 @@ export function UnderhallKostnadFalt({
                 key={id}
                 className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium ${
                   prisEnhet === id
-                    ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                    ? "border-primary bg-panel-stark text-primary-dark"
                     : "border-border bg-white text-foreground"
                 }`}
               >

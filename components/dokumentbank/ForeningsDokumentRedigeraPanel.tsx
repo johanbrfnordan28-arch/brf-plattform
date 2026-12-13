@@ -34,21 +34,16 @@ type Props = {
   onStang: () => void;
 };
 
-export function ForeningsDokumentRedigeraPanel({
-  dokument,
-  onSpara,
-  onStang,
-}: Props) {
-  if (arEgenkontrollDokument(dokument)) {
-    return (
-      <ForeningsDokumentEgenkontrollPanel
-        dokument={dokument}
-        onSpara={onSpara}
-        onStang={onStang}
-      />
-    );
-  }
+export function ForeningsDokumentRedigeraPanel(props: Props) {
+  // Egna komponenter för de två fallen, så att hooks alltid anropas i samma ordning.
+  return arEgenkontrollDokument(props.dokument) ? (
+    <ForeningsDokumentEgenkontrollPanel {...props} />
+  ) : (
+    <TextDokumentPanel {...props} />
+  );
+}
 
+function TextDokumentPanel({ dokument, onSpara, onStang }: Props) {
   const arAvtal = arEntreprenadAvtalDokument(dokument);
   const [titel, setTitel] = useState(dokument.titel);
   const [status, setStatus] = useState<DokumentStatus>(dokument.status);
@@ -132,7 +127,7 @@ export function ForeningsDokumentRedigeraPanel({
       </div>
 
       {arAvtal && (
-        <div className="rounded-lg border border-primary/25 bg-[#eef6f0]/60 p-3">
+        <div className="rounded-lg border border-primary/25 bg-panel/60 p-3">
           <p className="text-xs font-semibold text-primary-dark">
             Entreprenör / konsult (per projekt)
           </p>
@@ -198,7 +193,7 @@ export function ForeningsDokumentRedigeraPanel({
                 onClick={() => setLayoutTema(key)}
                 className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
                   layoutTema === key
-                    ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                    ? "border-primary bg-panel-stark text-primary-dark"
                     : "border-border text-muted"
                 }`}
               >
@@ -218,7 +213,7 @@ export function ForeningsDokumentRedigeraPanel({
                 "Föreningsuppgifter hämtade från registret (entreprenör oförändrad).",
               );
             }}
-            className="rounded-lg border border-border px-2 py-1 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+            className="rounded-lg border border-border px-2 py-1 text-xs font-medium text-primary-dark hover:bg-panel"
           >
             Uppdatera föreningsuppgifter från registret
           </button>

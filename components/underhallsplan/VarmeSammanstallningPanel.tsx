@@ -140,8 +140,8 @@ const PRINT_CSS = `
   body {
     margin: 0;
     font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    color: #1c1917;
-    background: #f7f5f2;
+    color: #1d2621;
+    background: #f6f7f5;
     line-height: 1.45;
   }
   .sheet {
@@ -149,34 +149,34 @@ const PRINT_CSS = `
     margin: 0 auto;
     padding: 28px 32px 40px;
     background:
-      linear-gradient(180deg, rgba(15, 76, 58, 0.06), transparent 120px),
-      #fffefb;
-    border: 1px solid #d6ddd7;
+      linear-gradient(180deg, rgba(31, 67, 50, 0.06), transparent 120px),
+      #ffffff;
+    border: 1px solid #d5dcd7;
   }
-  .doc-head { margin-bottom: 28px; padding-bottom: 16px; border-bottom: 2px solid #0f4c3a; }
-  .eyebrow { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #0f4c3a; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .doc-head { margin-bottom: 28px; padding-bottom: 16px; border-bottom: 2px solid #1f4332; }
+  .eyebrow { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #1f4332; font-family: ui-sans-serif, system-ui, sans-serif; }
   h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
-  h2 { margin: 28px 0 12px; font-size: 16px; font-family: ui-sans-serif, system-ui, sans-serif; color: #0f4c3a; letter-spacing: 0.02em; text-transform: uppercase; }
+  h2 { margin: 28px 0 12px; font-size: 16px; font-family: ui-sans-serif, system-ui, sans-serif; color: #1f4332; letter-spacing: 0.02em; text-transform: uppercase; }
   h3 { margin: 0; font-size: 18px; }
-  h4 { margin: 14px 0 6px; font-size: 12px; font-family: ui-sans-serif, system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; color: #57534e; }
-  .meta, .under, p { margin: 4px 0; font-size: 13px; color: #44403c; }
+  h4 { margin: 14px 0 6px; font-size: 12px; font-family: ui-sans-serif, system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; color: #55625b; }
+  .meta, .under, p { margin: 4px 0; font-size: 13px; color: #55625b; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
-  .kv span, .ventiler span { display: block; font-size: 11px; color: #78716c; font-family: ui-sans-serif, system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
-  .kv strong, .ventiler strong { font-size: 14px; font-weight: 600; color: #1c1917; }
+  .kv span, .ventiler span { display: block; font-size: 11px; color: #55625b; font-family: ui-sans-serif, system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kv strong, .ventiler strong { font-size: 14px; font-weight: 600; color: #1d2621; }
   .stam {
     break-inside: avoid;
     margin: 0 0 14px;
     padding: 14px 16px;
-    border: 1px solid #d6ddd7;
-    border-left: 3px solid #0f4c3a;
-    background: #fcfbf8;
+    border: 1px solid #d5dcd7;
+    border-left: 3px solid #1f4332;
+    background: #ffffff;
   }
-  .ventiler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #e7e5e4; }
+  .ventiler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #d5dcd7; }
   .lista { margin: 0; padding-left: 18px; }
   .lista li { margin: 3px 0; font-size: 13px; }
-  .tom { font-style: italic; color: #78716c; }
+  .tom { font-style: italic; color: #55625b; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  td { padding: 8px 0; border-bottom: 1px solid #e7e5e4; }
+  td { padding: 8px 0; border-bottom: 1px solid #d5dcd7; }
   td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
   .gap { height: 8px; }
   @media print {
@@ -255,8 +255,8 @@ export function VarmeSammanstallningPanel({
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#c5d9cc] bg-gradient-to-b from-[#f3f8f5] to-white shadow-sm">
-      <div className="border-b border-[#d4e8da] px-4 py-4 sm:px-5">
+    <section className="overflow-hidden rounded-2xl border border-border bg-panel shadow-sm">
+      <div className="border-b border-border px-4 py-4 sm:px-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-primary-dark">
@@ -288,14 +288,14 @@ export function VarmeSammanstallningPanel({
             <button
               type="button"
               onClick={() => void kopiera()}
-              className="rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+              className="rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel"
             >
               {kopierat ? "Kopierat" : "Kopiera"}
             </button>
             <button
               type="button"
               onClick={skrivUtEllerPdf}
-              className="rounded-lg border border-primary/40 bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+              className="rounded-lg border border-primary/40 bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel"
             >
               Skriv ut / PDF
             </button>
@@ -310,7 +310,7 @@ export function VarmeSammanstallningPanel({
             <button
               type="button"
               onClick={() => setVisaSparat((v) => !v)}
-              className="rounded-md border border-border px-2 py-1 font-medium text-primary-dark hover:bg-[#eef6f0]"
+              className="rounded-md border border-border px-2 py-1 font-medium text-primary-dark hover:bg-panel"
             >
               {visaSparat ? "Visa aktuell" : "Öppna sparad"}
             </button>
@@ -338,7 +338,7 @@ export function VarmeSammanstallningPanel({
               {summering.slice(0, 6).map((rad) => (
                 <div
                   key={rad.etikett}
-                  className="rounded-xl border border-[#e2ebe5] bg-white px-3 py-2.5"
+                  className="rounded-xl border border-border bg-white px-3 py-2.5"
                 >
                   <p className="text-[10px] font-medium uppercase tracking-wide text-stone-500">
                     {rad.etikett}
@@ -355,7 +355,7 @@ export function VarmeSammanstallningPanel({
             {oversikter.map((s) => (
               <li
                 key={s.id}
-                className="rounded-xl border border-[#d4e8da] border-l-[3px] border-l-primary bg-white px-3 py-3 sm:px-4"
+                className="rounded-xl border border-border border-l-[3px] border-l-primary bg-white px-3 py-3 sm:px-4"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div>

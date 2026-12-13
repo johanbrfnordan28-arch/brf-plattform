@@ -1,5 +1,6 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
 import { FormEvent, useEffect, useState } from "react";
 import { ABK_09_KORT, ABK_09_LANG, offertMejlMedAbk09 } from "@/lib/abk-09";
 import {
@@ -106,13 +107,14 @@ export function PlattformOffertPanel() {
     <div className="space-y-6">
     <SkapaOffertTillKund />
     <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-foreground">
+      <h2 className="text-lg font-semibold text-foreground">
         Offertförfrågningar (förvaltning & konsult)
       </h2>
+      <EjIBruk>Listan visar bara förfrågningar som gjorts i den här webbläsaren. Kundernas förfrågningar kommer bara som mejl.</EjIBruk>
       <p className="mt-1 text-sm text-muted">
         Syns bara här för inloggad personal. Offert skickas enligt {ABK_09_KORT}
       </p>
-      <p className="mt-2 rounded-lg border border-primary/20 bg-[#eef6f0] px-3 py-2 text-xs text-primary-dark">
+      <p className="mt-2 rounded-lg border border-primary/20 bg-panel px-3 py-2 text-xs text-primary-dark">
         {ABK_09_LANG}
       </p>
 
@@ -145,7 +147,7 @@ export function PlattformOffertPanel() {
 
           {vald && (
             <>
-              <div className="rounded-xl border border-border bg-[#fafcfa] p-4 text-sm">
+              <div className="rounded-xl border border-border bg-background p-4 text-sm">
                 <p>
                   <span className="text-muted">Förening: </span>
                   <span className="font-medium">{vald.foreningsNamn}</span>
@@ -193,7 +195,7 @@ export function PlattformOffertPanel() {
                       onClick={() => sattStatus(s)}
                       className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
                         vald.status === s
-                          ? "border-primary bg-[#eef6f0] text-primary-dark"
+                          ? "border-primary bg-panel text-primary-dark"
                           : "border-border text-muted hover:border-primary/40"
                       }`}
                     >
@@ -205,7 +207,7 @@ export function PlattformOffertPanel() {
 
               <form
                 onSubmit={forberedOffert}
-                className="rounded-xl border border-dashed border-primary/40 bg-[#e8f3ec]/40 p-4"
+                className="rounded-xl border border-dashed border-primary/40 bg-panel/40 p-4"
               >
                 <h3 className="font-semibold text-primary-dark">
                   Skicka offert

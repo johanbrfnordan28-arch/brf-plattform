@@ -36,7 +36,7 @@ export function byggLagratStateFranTestplan(
   if (arSailorForening(options?.foreningId)) {
     grund = normaliseraGrund(appliceraSailorGrund(grund));
   }
-  let synced = synkaUnderhallsplanState(
+  const synced = synkaUnderhallsplanState(
     plan.activeComponents,
     synkaUnderhallsplanState(
       plan.activeComponents,

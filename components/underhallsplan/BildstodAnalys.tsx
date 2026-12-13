@@ -1,5 +1,6 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   bildKomponentAktiv,
@@ -221,6 +222,7 @@ export function BildstodAnalys({
 
   return (
     <div>
+      <EjIBruk>Bildanalysen är påhittad: samma text visas oavsett bild, och bilden sparas inte.</EjIBruk>
       <p className="text-sm leading-relaxed text-muted">
         Ladda upp bilder eller mät ytor med kartor (Google Earth, satellit, Street View).
         För tak och fasad kan du jämföra uppmätt yta med registret och för över m².
@@ -258,7 +260,7 @@ export function BildstodAnalys({
         {unlocked &&
           (activeComponents.includes("Tak") ||
             activeComponents.includes("Fasad")) && (
-            <div className="rounded-xl border-2 border-[#b8d4c4] bg-[#f7fbf8] p-4 sm:p-5">
+            <div className="rounded-xl border-2 border-border bg-background p-4 sm:p-5">
               <GoogleKartLankar
                 adress={hamtaPrimarAdress(grund.adresser)}
                 kontext={
@@ -273,7 +275,7 @@ export function BildstodAnalys({
             </div>
           )}
 
-        <div className="rounded-xl border border-primary/25 bg-[#eef6f0]/50 px-4 py-3">
+        <div className="rounded-xl border border-primary/25 bg-panel/50 px-4 py-3">
           <p className="text-sm font-semibold text-primary-dark">
             Arbetsyta {aktuelltAr}
           </p>
@@ -355,7 +357,7 @@ export function BildstodAnalys({
         <button
           type="button"
           onClick={() => setExtraSlots((count) => count + 1)}
-          className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+          className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
         >
           + Lägg till bildruta
         </button>
@@ -379,7 +381,7 @@ export function BildstodAnalys({
                     <button
                       type="button"
                       onClick={() => setÖppetHistorikAr(isOpen ? null : ar)}
-                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-[#eef6f0]/40"
+                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-panel/40"
                     >
                       <span className="text-sm font-semibold text-foreground">{ar}</span>
                       <span className="text-xs text-muted">
@@ -498,7 +500,7 @@ function BildUppladdningsRuta({
       {kartYtaBlock}
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <label className="inline-flex cursor-pointer rounded-lg border border-dashed border-primary/50 bg-white px-4 py-3 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]">
+        <label className="inline-flex cursor-pointer rounded-lg border border-dashed border-primary/50 bg-white px-4 py-3 text-sm font-medium text-primary-dark hover:bg-panel-stark">
           Välj bild
           <input
             type="file"
@@ -571,7 +573,7 @@ function BildUppladdningsRuta({
                   onClick={() => onBedömning(key)}
                   className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
                     post.bedömning === key
-                      ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                      ? "border-primary bg-panel-stark text-primary-dark"
                       : "border-border bg-background text-foreground hover:border-primary/50"
                   }`}
                 >

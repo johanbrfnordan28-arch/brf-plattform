@@ -1,21 +1,17 @@
 import { NextResponse } from "next/server";
 import { databasArKonfigurerad } from "@/lib/db";
 import { loggaInPlattform } from "@/lib/auth/auth-tjanst";
+import {
+  bokaForsok,
+  FOR_MANGA,
+  inloggningsGranser,
+} from "@/lib/begransning-server";
 import { skrivSessionCookie } from "@/lib/auth/session";
 import { hamtaRequestMeta } from "@/lib/auth/server-hjalp";
 import {
   skapaPlattformDemoSession,
   verifieraPlattformDemoInloggning,
 } from "@/lib/auth/plattform-demo-login";
-
-function basUrlFranRequest(req: Request): string {
-  const env = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (env) return env.replace(/\/$/, "");
-  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
-  const proto = req.headers.get("x-forwarded-proto") || "http";
-  if (host) return `${proto}://${host}`;
-  return "http://127.0.0.1:3010";
-}
 
 export async function POST(req: Request) {
   try {
@@ -30,6 +26,14 @@ export async function POST(req: Request) {
       );
     }
 
+    const meta = hamtaRequestMeta(req);
+    const lamnaTillbaka = await bokaForsok(
+      await inloggningsGranser(body.epost, meta.ip),
+    );
+    if (!lamnaTillbaka) {
+      return NextResponse.json({ fel: FOR_MANGA }, { status: 429 });
+    }
+
     // Demoläge / mässa — när Vercel saknar DATABASE_URL.
     if (!databasArKonfigurerad()) {
       const demo = verifieraPlattformDemoInloggning(body.epost, body.losenord);
@@ -39,6 +43,7 @@ export async function POST(req: Request) {
           { status: 401 },
         );
       }
+      await lamnaTillbaka();
       const { token } = skapaPlattformDemoSession(demo);
       await skrivSessionCookie(token);
       return NextResponse.json({
@@ -49,13 +54,12 @@ export async function POST(req: Request) {
       });
     }
 
-    const meta = hamtaRequestMeta(req);
     const resultat = await loggaInPlattform({
       epost: body.epost,
       losenord: body.losenord,
-      basUrl: basUrlFranRequest(req),
       ...meta,
     });
+    await lamnaTillbaka();
     const { lasOchRensaIduraPending } = await import(
       "@/lib/auth/idura-oauth-cookies"
     );

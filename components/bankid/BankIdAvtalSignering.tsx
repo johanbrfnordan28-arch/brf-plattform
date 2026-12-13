@@ -9,11 +9,16 @@ import {
   type BankIdSignatur,
 } from "@/lib/bankid-signering";
 import {
-  hashaPersonnummer,
   maskeraPersonnummer,
   personnummerFelmeddelande,
 } from "@/lib/personnummer-format";
 import type { StyrelseLedamot } from "@/lib/styrelse-ledamot";
+import type { SigneringsAvsikt } from "@/lib/bankid-avsikt";
+import {
+  lasBankIdSvar,
+  startaBankIdSignering,
+  useIduraAktiv,
+} from "@/lib/auth/idura-klient";
 
 type Props = {
   part: BankIdPart;
@@ -24,10 +29,10 @@ type Props = {
   knaptext?: string;
   /** Styrelsens registrerade namn — väljs som undertecknare. */
   ledamoter?: StyrelseLedamot[];
-  onSignera: (
-    signatur: BankIdSignatur,
-    personnummerKlartext: string,
-  ) => void | Promise<void>;
+  /** Finns den och Idura är påslaget signeras det med riktigt BankID. */
+  avsikt?: SigneringsAvsikt;
+  /** Bara demosimuleringen; riktiga signaturer sparas av servern. */
+  onSignera: (signatur: BankIdSignatur) => void | Promise<void>;
 };
 
 /**
@@ -37,19 +42,26 @@ type Props = {
 export function BankIdAvtalSignering({
   part,
   partEtikett,
-  signaturer,
+  signaturer: allaSignaturer,
   disabled = false,
   disabledOrsak,
   knaptext,
   ledamoter,
+  avsikt,
   onSignera,
 }: Props) {
+  const idura = useIduraAktiv(Boolean(avsikt));
+  const svar = avsikt ? lasBankIdSvar() : null;
   const [namn, setNamn] = useState("");
   const [epost, setEpost] = useState("");
   const [personnummer, setPersonnummer] = useState("");
   const [valdLedamotId, setValdLedamotId] = useState("");
   const [fel, setFel] = useState<string | null>(null);
   const [steg, setSteg] = useState<"idle" | "pagar">("idle");
+  // Demosignaturer räknas inte när riktigt BankID är påslaget.
+  const signaturer = idura
+    ? allaSignaturer.filter((s) => s.verifierad)
+    : allaSignaturer;
   const klart = harTillrackligaBankIdSignaturer(signaturer);
   const namngivna = (ledamoter ?? []).filter((ledamot) => ledamot.namn.trim());
 
@@ -86,22 +98,14 @@ export function BankIdAvtalSignering({
     setSteg("pagar");
     try {
       await new Promise((r) => window.setTimeout(r, 1600));
-      const nyckel = await hashaPersonnummer(personnummer);
-      if (!nyckel) {
-        setFel("Kunde inte läsa personnummer för BankID.");
-        setSteg("idle");
-        return;
-      }
-      await onSignera(
-        {
-          namn: namn.trim(),
-          personnummerMaskerat: maskeraPersonnummer(personnummer),
-          personnummerNyckel: nyckel,
-          tidpunkt: new Date().toISOString(),
-          part,
-        },
-        personnummer.trim(),
-      );
+      await onSignera({
+        namn: namn.trim(),
+        personnummerMaskerat: maskeraPersonnummer(personnummer),
+        // Demo: ingen hash av personnumret sparas, bara den maskerade formen.
+        personnummerNyckel: maskeraPersonnummer(personnummer),
+        tidpunkt: new Date().toISOString(),
+        part,
+      });
       setNamn("");
       setEpost("");
       setPersonnummer("");
@@ -128,7 +132,7 @@ export function BankIdAvtalSignering({
           {signaturer.map((s) => (
             <li
               key={s.personnummerNyckel}
-              className="rounded-lg bg-[#eef6f0] px-3 py-2 text-sm text-primary-dark"
+              className="rounded-lg bg-panel px-3 py-2 text-sm text-primary-dark"
             >
               Signerat: {formateraBankIdSignatur(s)} ·{" "}
               {new Date(s.tidpunkt).toLocaleString("sv-SE")}
@@ -141,6 +145,31 @@ export function BankIdAvtalSignering({
         <p className="mt-3 text-sm font-medium text-primary-dark">
           {partEtikett} har två BankID-signaturer.
         </p>
+      ) : idura === null ? null : idura ? (
+        <>
+          {disabled && disabledOrsak && (
+            <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+              {disabledOrsak}
+            </p>
+          )}
+          {svar && !svar.ok && (
+            <p
+              className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+              role="alert"
+            >
+              {svar.meddelande}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => startaBankIdSignering(avsikt!)}
+            disabled={disabled}
+            className="mt-4 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {knaptext ??
+              `Signera med BankID (${signaturer.length + 1} av ${BANKID_KRAV_SIGNATURER})`}
+          </button>
+        </>
       ) : (
         <>
           {disabled && disabledOrsak && (
@@ -244,7 +273,8 @@ export function BankIdAvtalSignering({
           </button>
           <p className="mt-2 text-xs text-muted">
             Demo: simulerad BankID. Personnumret används för att binda
-            undertecknaren och sparas bara maskerat (sista fyra dolda).
+            undertecknaren och sparas bara maskerat (sista fyra dolda). Signaturen
+            gäller bara i den här webbläsaren.
           </p>
         </>
       )}

@@ -18,7 +18,7 @@ export function ArshjulSigneradeVy() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-primary/25 bg-[#f7fbf8] p-4">
+      <div className="rounded-2xl border border-primary/25 bg-background p-4">
         <p className="text-sm font-semibold text-foreground">
           Signerade dokument per år
         </p>

@@ -14,16 +14,16 @@ import { KUND_LOGIN_PATH, TEST_LOGIN_PATH } from "@/lib/forening-kund";
 import { PLATTFORM_START_PATH } from "@/lib/auth/projekt-admin";
 
 const nav = [
-  { href: "#moduler", label: "Moduler" },
+  { href: "/#moduler", label: "Moduler" },
   { href: "/upphandling", label: "Upphandlingar" },
-  { href: "#intro-film", label: "Film & pris" },
+  { href: "/#intro-film", label: "Film & pris" },
   { href: MEDLEM_FELANMALAN_PATH, label: "Medlem" },
 ];
 
 const knappBas =
   "h-9 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold";
 
-const loggaInKlass = `${knappBas} inline-flex border border-primary/45 bg-white text-primary-dark hover:border-primary hover:bg-[#eef6f0]`;
+const loggaInKlass = `${knappBas} inline-flex border border-primary/45 bg-white text-primary-dark hover:border-primary hover:bg-panel`;
 const skapaKlass = `${knappBas} inline-flex bg-primary text-white hover:bg-primary-dark`;
 
 export function Header() {
@@ -69,17 +69,16 @@ export function Header() {
         ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-surface/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-border bg-surface">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-5 px-4 py-3.5 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2 whitespace-nowrap">
           <span
             className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white"
-            style={{ backgroundColor: "var(--primary)" }}
             aria-hidden
           >
             B
           </span>
-          <span className="text-lg font-semibold tracking-tight text-foreground">
+          <span className="font-serif text-xl font-semibold text-foreground">
             Styrelse-Navet
           </span>
         </Link>

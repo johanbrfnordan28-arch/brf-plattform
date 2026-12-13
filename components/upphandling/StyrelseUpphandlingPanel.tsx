@@ -1,5 +1,6 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
 import { useState } from "react";
 import { BankIdAvtalSignering } from "@/components/bankid/BankIdAvtalSignering";
 import {
@@ -86,7 +87,7 @@ export function StyrelseGodkannandeSektion({
         {godkannanden.map((g) => (
           <li
             key={`${g.ledamotId}-${g.tidpunkt}`}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#eef6f0]/80 px-3 py-2 text-sm"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-panel/80 px-3 py-2 text-sm"
           >
             <span>
               <span className="font-medium text-foreground">{g.namn}</span>
@@ -227,6 +228,7 @@ export function StyrelseBeslutSektion({
         <h4 className="mt-1 text-sm font-semibold text-foreground">
           Godkännande och dokumentation av beslut
         </h4>
+        <EjIBruk>Styrelseledamöterna i listan är påhittade exempel.</EjIBruk>
         <p className="mt-1 text-xs leading-relaxed text-muted">
           Två ledamöter godkänner beslutet efter anbudsutvärdering. Därefter
           tecknas avtalet med BankID: först två personer i valt företag, sedan
@@ -276,7 +278,7 @@ export function StyrelseBeslutSektion({
             type="button"
             onClick={sparaProtokoll}
             disabled={inaktiverad}
-            className="mt-3 rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6] disabled:cursor-not-allowed"
+            className="mt-3 rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark disabled:cursor-not-allowed"
           >
             {beslut.protokollfort ? "Uppdatera protokollfört" : "Registrera protokollfört"}
           </button>
@@ -318,7 +320,7 @@ export function StyrelseBeslutSektion({
             type="button"
             onClick={sparaMejl}
             disabled={inaktiverad}
-            className="mt-3 rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6] disabled:cursor-not-allowed"
+            className="mt-3 rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark disabled:cursor-not-allowed"
           >
             {beslut.mejlbeslut ? "Uppdatera mejlbeslut" : "Registrera mejlbeslut"}
           </button>
@@ -359,7 +361,7 @@ export function StyrelseBeslutSektion({
       )}
 
       {beslut.slutfort && (
-        <p className="rounded-lg bg-[#eef6f0] px-4 py-3 text-sm text-primary-dark">
+        <p className="rounded-lg bg-panel px-4 py-3 text-sm text-primary-dark">
           Beslutet är dokumenterat och låst sedan {formatTidpunkt(beslut.slutfortTidpunkt ?? "")}.
         </p>
       )}
@@ -451,7 +453,7 @@ function UpphandlingAvtalSignering({
             <button
               type="button"
               onClick={sparaForetag}
-              className="rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+              className="rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
             >
               Spara företag
             </button>
@@ -484,7 +486,7 @@ function UpphandlingAvtalSignering({
       />
 
       {avtalKlart && (
-        <p className="rounded-lg bg-[#eef6f0] px-3 py-2 text-sm font-medium text-primary-dark">
+        <p className="rounded-lg bg-panel px-3 py-2 text-sm font-medium text-primary-dark">
           Avtalet med {beslut.valtForetagNamn} är tecknat — två BankID i
           företaget och två i föreningen.
         </p>

@@ -400,7 +400,7 @@ export function RenoveringshistorikKomponentTräd({
                   />
                 </div>
               ) : null}
-              <div className="mb-4 rounded-lg border border-primary/25 bg-[#eef6f0]/40 px-3 py-3">
+              <div className="mb-4 rounded-lg border border-primary/25 bg-panel/40 px-3 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs font-medium text-foreground">
                     {ärTak
@@ -410,7 +410,7 @@ export function RenoveringshistorikKomponentTräd({
                   <button
                     type="button"
                     onClick={() => startaLaggTillHelaKomponenten(namn)}
-                    className="rounded-lg border border-primary px-2.5 py-1 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                    className="rounded-lg border border-primary px-2.5 py-1 text-xs font-medium text-primary-dark hover:bg-panel-stark"
                   >
                     {ärTak
                       ? "+ Lägg till utfört arbete (hela taket)"
@@ -537,7 +537,7 @@ export function RenoveringshistorikKomponentTräd({
                           <button
                             type="button"
                             onClick={() => startaLaggTill(delVal)}
-                            className="rounded-lg border border-primary px-2.5 py-1 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                            className="rounded-lg border border-primary px-2.5 py-1 text-xs font-medium text-primary-dark hover:bg-panel-stark"
                           >
                             {ärBalkonger
                               ? "+ Lägg till utfört arbete (balkong)"
@@ -556,7 +556,7 @@ export function RenoveringshistorikKomponentTräd({
                                   key={post.id}
                                   className={`rounded-md border px-2.5 py-2 text-sm ${
                                     ärRedigering
-                                      ? "border-primary bg-[#eef6f0]/60"
+                                      ? "border-primary bg-panel/60"
                                       : "border-border/80 bg-background"
                                   }`}
                                 >

@@ -163,7 +163,7 @@ export function HissListaPanel({
                 {hissTyper.map((typ) => (
                   <label
                     key={typ.id}
-                    className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-[#fafcfa] px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-[#eef6f0]/50"
+                    className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-panel/50"
                   >
                     <input
                       type="radio"
@@ -207,7 +207,7 @@ export function HissListaPanel({
       <button
         type="button"
         onClick={läggTillHiss}
-        className="w-full rounded-lg border border-dashed border-primary/40 bg-white px-3 py-2.5 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]/40"
+        className="w-full rounded-lg border border-dashed border-primary/40 bg-white px-3 py-2.5 text-sm font-medium text-primary-dark hover:bg-panel/40"
       >
         + Lägg till hiss
       </button>

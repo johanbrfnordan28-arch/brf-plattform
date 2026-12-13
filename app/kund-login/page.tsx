@@ -22,7 +22,7 @@ export default function KundLoginPage() {
         <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark">
           {BRF_NAVET_NAMN} · Kundinloggning
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           {KUND_LOGIN_KNAPP_RUBRIK}
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-base text-muted">

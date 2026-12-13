@@ -75,7 +75,7 @@ export function PlaneradeNastaArRedigering({
       : "Kommande åtgärder i underhållsplanen";
 
   return (
-    <div className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/50 px-3 py-3">
+    <div className="rounded-lg border border-panel-stark bg-panel/50 px-3 py-3">
       <p className="text-xs font-semibold text-primary-dark">{rubrik}</p>
       <p className="mt-1 text-xs text-muted">
         Justera planerat år här. Vill du planera en annan åtgärd än samma typ som

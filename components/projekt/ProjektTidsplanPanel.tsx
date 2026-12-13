@@ -1,5 +1,6 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
 import { useMemo, useState } from "react";
 import {
   appliceraMallPaProjekt,
@@ -166,7 +167,7 @@ export function ProjektTidsplanPanel({
   const startDatum = tidsplan.projektStartDatum ?? idagIso();
 
   return (
-    <details className="group rounded-2xl border border-primary/25 bg-[#eef6f0]/30" open>
+    <details className="group rounded-2xl border border-primary/25 bg-panel/30" open>
       <summary className="cursor-pointer list-none px-4 py-4 sm:px-5 [&::-webkit-details-marker]:hidden">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -193,7 +194,7 @@ export function ProjektTidsplanPanel({
             <button
               type="button"
               onClick={onÖppnaMapp}
-              className="rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+              className="rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel"
             >
               → Mappen Tidsplan
             </button>
@@ -202,7 +203,7 @@ export function ProjektTidsplanPanel({
             <button
               type="button"
               onClick={importeraTillArshjul}
-              className="rounded-lg border border-primary bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+              className="rounded-lg border border-primary bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel"
             >
               Importera till årshjul
             </button>
@@ -229,7 +230,7 @@ export function ProjektTidsplanPanel({
                 key={mall.id}
                 type="button"
                 onClick={() => appliceraMall(mall, startDatum)}
-                className="rounded-full border border-primary/40 bg-[#eef6f0] px-3 py-1 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                className="rounded-full border border-primary/40 bg-panel px-3 py-1 text-xs font-medium text-primary-dark hover:bg-panel-stark"
               >
                 + {mall.titel}
               </button>
@@ -314,6 +315,7 @@ export function ProjektTidsplanPanel({
         </div>
 
         <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3">
+          <EjIBruk>Inbjudan skickas inte. Entreprenörens svar kan bara simuleras.</EjIBruk>
           <p className="text-xs font-semibold text-foreground">Entreprenör fyller i</p>
           <p className="mt-1 text-xs text-muted">
             Skicka en inbjudan (demo) så entreprenören kan föreslå datum per milstolpe.

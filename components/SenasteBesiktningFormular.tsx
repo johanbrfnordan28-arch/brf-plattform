@@ -153,7 +153,7 @@ export function SenasteBesiktningFormular({
         </label>
         <div className="text-sm">
           <span className="font-medium text-foreground">{t.nasta}</span>
-          <p className="mt-1 rounded-lg border border-border bg-[#f7f9f8] px-3 py-2">
+          <p className="mt-1 rounded-lg border border-border bg-background px-3 py-2">
             {nastaDatum ? (
               <span className="font-medium text-foreground">{nastaDatum}</span>
             ) : (

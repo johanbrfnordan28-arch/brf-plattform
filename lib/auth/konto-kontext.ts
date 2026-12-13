@@ -18,8 +18,7 @@ export type KontoKontext = {
   epost: string;
   foreningId: string;
   namn: string;
-  losenord: string | null;
-  /** Server-cookie, lokal session eller sparat konto i webbläsaren. */
+  /** Server-cookie, lokal session eller konto i webbläsaren. */
   kalla: "server" | "lokal-session" | "lokal-konto";
 };
 
@@ -31,7 +30,6 @@ function kontoTillKontext(
     epost: konto.epost,
     foreningId: konto.foreningId,
     namn: konto.namn,
-    losenord: konto.losenord || null,
     kalla,
   };
 }
@@ -64,7 +62,7 @@ function hamtaLokalKontoForAktivForening(): LokalKonto | null {
   return forForening[forForening.length - 1] ?? null;
 }
 
-/** Hämtar e-post + lösenord för den som arbetar i aktiv förening. */
+/** Hämtar e-post för den som arbetar i aktiv förening. */
 export async function hamtaKontoKontext(): Promise<KontoKontext | null> {
   if (typeof window === "undefined") return null;
 
@@ -82,21 +80,10 @@ export async function hamtaKontoKontext(): Promise<KontoKontext | null> {
       const foreningId =
         session.foreningId || lasAktivForeningId() || "";
 
-      let losenord: string | null = null;
-      const losRes = await fetch("/api/auth/mitt-losenord");
-      if (losRes.ok) {
-        const data = (await losRes.json()) as { losenord?: string | null };
-        losenord = data.losenord ?? null;
-      }
-      if (!losenord) {
-        losenord = hamtaLokalKonto(epost, foreningId)?.losenord ?? null;
-      }
-
       return {
         epost,
         foreningId,
         namn: session.namn?.trim() || "",
-        losenord,
         kalla: "server",
       };
     }
@@ -112,7 +99,6 @@ export async function hamtaKontoKontext(): Promise<KontoKontext | null> {
       epost: lokalSession.epost,
       foreningId: lokalSession.foreningId,
       namn: lokalSession.namn,
-      losenord: null,
       kalla: "lokal-session",
     };
   }

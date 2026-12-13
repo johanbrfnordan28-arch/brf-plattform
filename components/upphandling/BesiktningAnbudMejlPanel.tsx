@@ -119,7 +119,7 @@ export function BesiktningAnbudMejlPanel({ kategoriNamn }: Props) {
 
   if (!skapad) {
     return (
-      <div className="rounded-xl border-2 border-dashed border-primary/40 bg-[#eef6f0]/60 p-4">
+      <div className="rounded-xl border-2 border-dashed border-primary/40 bg-panel/60 p-4">
         <p className="text-sm font-semibold text-primary-dark">
           Anbud till entreprenörer — {tjanst.rubrik}
         </p>
@@ -223,7 +223,7 @@ export function BesiktningAnbudMejlPanel({ kategoriNamn }: Props) {
   }
 
   return (
-    <div className="rounded-xl border-2 border-dashed border-primary/40 bg-[#eef6f0]/60 p-4">
+    <div className="rounded-xl border-2 border-dashed border-primary/40 bg-panel/60 p-4">
       <p className="text-sm font-semibold text-primary-dark">
         Anbudsförfrågan — {tjanst.rubrik}
       </p>
@@ -239,7 +239,7 @@ export function BesiktningAnbudMejlPanel({ kategoriNamn }: Props) {
       </p>
 
       {tjanst.id === "ovk" && (
-        <div className="mt-3 rounded-lg border border-primary/25 bg-[#eef6f0]/80 p-3">
+        <div className="mt-3 rounded-lg border border-primary/25 bg-panel/80 p-3">
           <p className="text-xs font-semibold text-primary-dark">OVK-intervall</p>
           <pre className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-primary-dark">
             {ovkIntervallInformationsText(
@@ -303,7 +303,7 @@ export function BesiktningAnbudMejlPanel({ kategoriNamn }: Props) {
               type="button"
               onClick={laggTillFranLista}
               disabled={!valdEpost}
-              className="rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0] disabled:opacity-40"
+              className="rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel disabled:opacity-40"
             >
               Lägg till mottagare
             </button>
@@ -320,7 +320,7 @@ export function BesiktningAnbudMejlPanel({ kategoriNamn }: Props) {
                 <button
                   type="button"
                   onClick={() => vaxlaEpost(epost)}
-                  className="rounded-full bg-[#e2f0e6] px-2.5 py-1 text-xs font-medium text-primary-dark"
+                  className="rounded-full bg-panel-stark px-2.5 py-1 text-xs font-medium text-primary-dark"
                 >
                   {epost} ×
                 </button>
@@ -362,7 +362,7 @@ export function BesiktningAnbudMejlPanel({ kategoriNamn }: Props) {
         <button
           type="button"
           onClick={() => setVisaGranskning((v) => !v)}
-          className="rounded-lg border border-primary bg-white px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+          className="rounded-lg border border-primary bg-white px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel"
         >
           {visaGranskning ? "Dölj granskning" : "Granska mejl innan utskick"}
         </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { OppnaFilKnapp, sparaUppladdadFil, taBortUppladdadFil } from "@/components/UppladdadFil";
 import { useEffect, useState } from "react";
 import { OppnaStangKnapp } from "@/components/OppnaStangKnapp";
 import { DemoFilSparningNotis } from "@/components/DemoFilSparningNotis";
@@ -84,6 +85,7 @@ export function SotningProtokollMappar({ onAntalÄndrat }: SotningProtokollMappa
   }
 
   function taBortMapp(mappId: string) {
+    taBortUppladdadFil(...(state.undermappar[mappId]?.dokument ?? []));
     setState((current) => {
       const { [mappId]: _bort, ...restUndermappar } = current.undermappar;
       return {
@@ -96,11 +98,14 @@ export function SotningProtokollMappar({ onAntalÄndrat }: SotningProtokollMappa
     );
   }
 
-  function läggTillDokument(mappId: string, fil: File | null, datum: string) {
+  async function läggTillDokument(mappId: string, fil: File | null, datum: string) {
     if (!fil || !datum) return;
+    const sparad = await sparaUppladdadFil("sotning", fil);
+    if (!sparad) return;
     const dokument: SotningProtokollDokument = {
       id: skapaSotningDokumentId(),
       filnamn: fil.name,
+      fil: sparad,
       datum,
       uppladdad: new Date().toLocaleDateString("sv-SE"),
     };
@@ -122,6 +127,7 @@ export function SotningProtokollMappar({ onAntalÄndrat }: SotningProtokollMappa
   }
 
   function taBortDokument(mappId: string, dokumentId: string) {
+    taBortUppladdadFil(state.undermappar[mappId]?.dokument.find((d) => d.id === dokumentId));
     setState((current) => {
       const mapp = current.undermappar[mappId];
       if (!mapp) return current;
@@ -220,6 +226,7 @@ export function SotningProtokollMappar({ onAntalÄndrat }: SotningProtokollMappa
                                 {doc.uppladdad}
                               </p>
                             </div>
+                            <OppnaFilKnapp fil={doc.fil} />
                             <button
                               type="button"
                               onClick={() => taBortDokument(mapp.id, doc.id)}
@@ -241,12 +248,12 @@ export function SotningProtokollMappar({ onAntalÄndrat }: SotningProtokollMappa
                           onClick={() =>
                             setPågåendeUppladdning({ mappId: mapp.id, datum: idagIso() })
                           }
-                          className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                          className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
                         >
                           Ladda upp dokument
                         </button>
                       ) : (
-                        <div className="space-y-3 rounded-lg border border-dashed border-primary/40 bg-[#eef6f0]/50 p-3">
+                        <div className="space-y-3 rounded-lg border border-dashed border-primary/40 bg-panel/50 p-3">
                           <label className="block text-sm">
                             <span className="font-medium text-foreground">
                               Datum för protokoll
@@ -319,7 +326,7 @@ export function SotningProtokollMappar({ onAntalÄndrat }: SotningProtokollMappa
         <button
           type="button"
           onClick={läggTillMapp}
-          className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+          className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
         >
           + Undermapp
         </button>

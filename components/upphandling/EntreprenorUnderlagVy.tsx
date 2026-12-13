@@ -1,5 +1,6 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import {
@@ -72,6 +73,7 @@ export function EntreprenorUnderlagVy({ token }: Props) {
   if (!access.ok) {
     return (
       <div className="space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-sm">
+        <EjIBruk>Underlagslänkar fungerar ännu inte mellan olika datorer. Kontakta Styrelse-Navet för underlaget.</EjIBruk>
         <h2 className="text-xl font-semibold text-foreground">Ingen tillgång till underlaget</h2>
         <p className="text-sm text-muted">
           {access.orsak === "ej_godkand"
@@ -103,7 +105,7 @@ export function EntreprenorUnderlagVy({ token }: Props) {
 
   return (
     <div className="space-y-8">
-      <div className="rounded-2xl border border-primary/30 bg-[#eef6f0]/60 p-5">
+      <div className="rounded-2xl border border-primary/30 bg-panel/60 p-5">
         <p className="text-sm text-primary-dark">
           Inbjuden som <strong>{entreprenor.foretagsnamn}</strong> ({entreprenor.epost}).
           Underlaget är endast för godkända, inbjudna entreprenörer.
@@ -114,7 +116,7 @@ export function EntreprenorUnderlagVy({ token }: Props) {
         <p className="text-xs font-medium uppercase tracking-wide text-primary-dark">
           {teaser.kategoriNamn}
         </p>
-        <h2 className="mt-2 text-2xl font-bold text-foreground">{teaser.titel}</h2>
+        <h2 className="mt-2 text-2xl font-semibold text-foreground">{teaser.titel}</h2>
         <p className="mt-2 text-sm text-muted">
           {teaser.ort} · Sista anbudsdag {formatNavetDatum(teaser.sistaAnbudsdag)}
         </p>
@@ -158,7 +160,7 @@ export function EntreprenorUnderlagVy({ token }: Props) {
             Anbudstiden har gått ut.
           </p>
         ) : skickat || egetAnbudSumma !== null ? (
-          <div className="mt-4 rounded-xl border border-primary/30 bg-[#e8f3ec]/60 p-4">
+          <div className="mt-4 rounded-xl border border-primary/30 bg-panel/60 p-4">
             <p className="text-sm text-foreground">
               Anbud mottaget
               {egetAnbudSumma !== null

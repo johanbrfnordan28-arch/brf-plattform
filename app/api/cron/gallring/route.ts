@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rensaGamlaForsok } from "@/lib/begransning-server";
 import { databasArKonfigurerad } from "@/lib/db";
 import { korGallring } from "@/lib/gallring-server";
 
@@ -20,6 +21,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: true, skipped: true });
   }
 
+  await rensaGamlaForsok();
   const resultat = await korGallring();
   console.info("[gallring]", JSON.stringify(resultat));
   return NextResponse.json({ ok: true, resultat });

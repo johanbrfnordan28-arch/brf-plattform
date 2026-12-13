@@ -159,7 +159,7 @@ export function Besiktningar({
               onClick={() => toggleBesiktning(besiktning.id)}
               className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                 isActive
-                  ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                  ? "border-primary bg-panel-stark text-primary-dark"
                   : "border-border bg-background text-foreground hover:border-primary/50"
               }`}
             >
@@ -175,7 +175,7 @@ export function Besiktningar({
           <button
             type="button"
             onClick={() => onChange(taBortSotningOchEldstader(lista))}
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:border-primary/40 hover:bg-[#eef6f0]/40"
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:border-primary/40 hover:bg-panel/40"
           >
             Ta bort sotning / eldstäder
           </button>
@@ -273,7 +273,7 @@ export function Besiktningar({
               <div className="mt-4 space-y-4">
                   {besiktning.id === "ovk" ? (
                     <>
-                      <p className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/50 px-3 py-2 text-xs leading-relaxed text-muted">
+                      <p className="rounded-lg border border-panel-stark bg-panel/50 px-3 py-2 text-xs leading-relaxed text-muted">
                         {ovkIntervallBostadHint(ventilationssystem)}
                       </p>
                       <div className="grid gap-4 sm:grid-cols-2">
@@ -337,7 +337,7 @@ export function Besiktningar({
                     </>
                   ) : besiktning.id === "sba" ? (
                     <>
-                      <p className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/50 px-3 py-2 text-xs leading-relaxed text-muted">
+                      <p className="rounded-lg border border-panel-stark bg-panel/50 px-3 py-2 text-xs leading-relaxed text-muted">
                         Årlig SBA-egenkontroll enligt kontrollmall i komponenten
                         Brandskydd (steg 3). Kontrollera branddörrar, utrymningsvägar
                         och rökgasevakuering i trapphus.
@@ -721,7 +721,7 @@ export function Besiktningar({
 
                   {besiktning.prismodell === "per_lagenhet_och_eldstad" && (
                     <>
-                    <div className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+                    <div className="rounded-lg border border-panel-stark bg-panel/40 p-3">
                       <label className="flex cursor-pointer items-start gap-2">
                         <input
                           type="checkbox"
@@ -852,7 +852,7 @@ export function Besiktningar({
       </div>
 
       {unlocked && (
-        <div className="mt-6 rounded-xl bg-[#eef6f0] p-4">
+        <div className="mt-6 rounded-xl bg-panel p-4">
           <p className="text-sm font-semibold text-primary-dark">
             Förhandsvisning — besiktningar i planen ({planStartAr}–{planSlutAr})
           </p>

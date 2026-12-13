@@ -117,7 +117,7 @@ function uppdateraAvtalPaLagenhet(
 export function signeraOmbyggnadsavtalUndertecknare(
   foreningId: string,
   id: string,
-  personnummerNyckel: string,
+  personnummerMaskerat: string,
   signeradAv: string,
 ):
   | { ok: true; signering: OmbyggnadsavtalSignering }
@@ -130,7 +130,7 @@ export function signeraOmbyggnadsavtalUndertecknare(
 
   const signering = poster[index];
   const undertecknareIndex = signering.undertecknare.findIndex(
-    (u) => u.personnummerNyckel === personnummerNyckel,
+    (u) => u.personnummerMaskerat === personnummerMaskerat,
   );
   if (undertecknareIndex < 0) {
     return {
@@ -197,7 +197,7 @@ export function signeraOmbyggnadsavtalUndertecknare(
         undertecknare:
           avtal.undertecknare.length > 0
             ? avtal.undertecknare.map((u) =>
-                u.personnummerNyckel === personnummerNyckel ? signerad : u,
+                u.personnummerMaskerat === personnummerMaskerat ? signerad : u,
               )
             : undertecknareUppdaterade,
       };

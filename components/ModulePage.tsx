@@ -10,28 +10,18 @@ type ModulePageProps = {
   children: React.ReactNode;
 };
 
-export function ModulePage({ title, icon, intro, children }: ModulePageProps) {
+export function ModulePage({ title, intro, children }: ModulePageProps) {
   return (
     <main>
       <section className="border-b border-border bg-surface/60">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <ModuleBackLink />
-          <div className="mt-6 flex items-start gap-4">
-            <span
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#e8f3ec] text-2xl"
-              aria-hidden
-            >
-              {icon}
-            </span>
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                {title}
-              </h1>
-              <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted">
-                {intro}
-              </p>
-            </div>
-          </div>
+          <h1 className="mt-6 text-3xl font-semibold text-foreground sm:text-4xl">
+            {title}
+          </h1>
+          <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted">
+            {intro}
+          </p>
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">

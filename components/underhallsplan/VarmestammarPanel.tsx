@@ -122,7 +122,7 @@ function InfoSektion({
   text: string;
 }) {
   return (
-    <details className="rounded-lg border border-border/80 bg-[#f7faf8] px-3 py-2">
+    <details className="rounded-lg border border-border/80 bg-background px-3 py-2">
       <summary className="cursor-pointer text-xs font-semibold text-primary-dark">
         {rubrik}
       </summary>
@@ -456,8 +456,8 @@ export function VarmestammarPanel({
                 onClick={() => bytSystemTyp(alt.id)}
                 className={`rounded-lg border px-3 py-3 text-left transition ${
                   vald
-                    ? "border-primary bg-[#eef6f0] ring-1 ring-primary/30"
-                    : "border-border bg-white hover:bg-[#f7faf8]"
+                    ? "border-primary bg-panel ring-1 ring-primary/30"
+                    : "border-border bg-white hover:bg-background"
                 }`}
               >
                 <span className="block text-sm font-semibold text-primary-dark">
@@ -505,7 +505,7 @@ export function VarmestammarPanel({
             {d.horisontellaLedningar.map((ledning, index) => (
               <li
                 key={ledning.id}
-                className="rounded-lg border border-border/80 bg-[#fafcfa] p-3"
+                className="rounded-lg border border-border/80 bg-background p-3"
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-foreground">
@@ -658,7 +658,7 @@ export function VarmestammarPanel({
         <button
           type="button"
           onClick={läggTillLedning}
-          className="mt-3 w-full rounded-lg border border-primary/40 px-3 py-2 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+          className="mt-3 w-full rounded-lg border border-primary/40 px-3 py-2 text-xs font-medium text-primary-dark hover:bg-panel"
         >
           + Lägg till horisontell ledning
         </button>
@@ -893,7 +893,7 @@ export function VarmestammarPanel({
                 <div
                   className={`mt-2 grid gap-3 ${d.systemTyp === "tva-ror" ? "sm:grid-cols-2" : ""}`}
                 >
-                  <div className="rounded-lg border border-border/80 bg-[#fafcfa] p-3">
+                  <div className="rounded-lg border border-border/80 bg-background p-3">
                     <label className="block text-sm">
                       <span className="text-xs font-medium text-muted">
                         {d.systemTyp === "tva-ror"
@@ -974,7 +974,7 @@ export function VarmestammarPanel({
                   </div>
 
                   {d.systemTyp === "tva-ror" ? (
-                    <div className="rounded-lg border border-border/80 bg-[#fafcfa] p-3">
+                    <div className="rounded-lg border border-border/80 bg-background p-3">
                       <label className="block text-sm">
                         <span className="text-xs font-medium text-muted">
                           Returventil (kommer tillbaka)
@@ -1273,7 +1273,7 @@ export function VarmestammarPanel({
                 </div>
 
                 {hojdText && (
-                  <p className="mt-3 rounded-lg border border-primary/20 bg-[#eef6f0]/60 px-3 py-2 text-sm text-primary-dark">
+                  <p className="mt-3 rounded-lg border border-primary/20 bg-panel/60 px-3 py-2 text-sm text-primary-dark">
                     Total stamhöjd: {hojdText}
                   </p>
                 )}
@@ -1320,7 +1320,7 @@ export function VarmestammarPanel({
                       className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
                     />
                   </label>
-                  <div className="rounded-lg border border-primary/20 bg-[#eef6f0]/60 px-3 py-2 text-sm text-primary-dark">
+                  <div className="rounded-lg border border-primary/20 bg-panel/60 px-3 py-2 text-sm text-primary-dark">
                     {varmestamRumVolymKbm(p) > 0 ? (
                       <>
                         Rumvolym: {formatSummeringTal(varmestamRumVolymKbm(p))}{" "}
@@ -1390,7 +1390,7 @@ export function VarmestammarPanel({
                       return (
                       <li
                         key={grupp.id}
-                        className="rounded-lg border border-border bg-[#fafcfa] p-3"
+                        className="rounded-lg border border-border bg-background p-3"
                       >
                         <div className="mb-2 flex items-center justify-between gap-2">
                           <span className="text-xs font-medium text-foreground">
@@ -1588,7 +1588,7 @@ export function VarmestammarPanel({
                       ],
                     })
                   }
-                  className="mt-3 rounded-lg border border-primary/40 px-3 py-2 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                  className="mt-3 rounded-lg border border-primary/40 px-3 py-2 text-xs font-medium text-primary-dark hover:bg-panel"
                 >
                   + Lägg till radiatorer
                 </button>

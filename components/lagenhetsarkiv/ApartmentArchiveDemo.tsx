@@ -1,5 +1,6 @@
 "use client";
 
+import { sparaUppladdadFil } from "@/components/UppladdadFil";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   appliceraLagenhetsnummerByte,
@@ -588,18 +589,19 @@ export function ApartmentArchiveDemo() {
     }));
   }
 
-  function laddaUpSkadebild(
+  async function laddaUpSkadebild(
     apartmentId: number,
     mappId: number,
     punktId: string,
-    filnamn: string,
+    fil: File,
   ) {
-    const trimmed = filnamn.trim();
-    if (!trimmed) return;
+    const sparad = await sparaUppladdadFil("lagenhetsarkiv", fil);
+    if (!sparad) return;
 
     const bild: LagenhetsDokument = {
       id: skapaLagenhetsDokumentId(),
-      filnamn: trimmed,
+      filnamn: fil.name,
+      fil: sparad,
       uppladdad: new Date().toLocaleDateString("sv-SE"),
     };
 
@@ -731,7 +733,7 @@ export function ApartmentArchiveDemo() {
           </p>
         ) : null}
         {apartments.length > 0 && !lagenhetSok.trim() && (
-          <div className="rounded-2xl border border-border bg-[#f7f9f8] p-4">
+          <div className="rounded-2xl border border-border bg-background p-4">
             <label className="block text-sm font-medium text-foreground">
               Öppna lägenheter
               <select
@@ -870,7 +872,7 @@ export function ApartmentArchiveDemo() {
                           className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                             mapp.historisk
                               ? "border-border bg-background text-muted"
-                              : "border-primary/25 bg-[#eef6f0] text-primary-dark"
+                              : "border-primary/25 bg-panel text-primary-dark"
                           }`}
                           title={mapp.name}
                         >
@@ -882,7 +884,7 @@ export function ApartmentArchiveDemo() {
                         <span
                           className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                             avtalStatus === "klart"
-                              ? "border-primary/25 bg-[#eef6f0] text-primary-dark"
+                              ? "border-primary/25 bg-panel text-primary-dark"
                               : "border-amber-200 bg-amber-50 text-amber-950"
                           }`}
                         >
@@ -896,7 +898,7 @@ export function ApartmentArchiveDemo() {
                       <span
                         className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                           avtalStatus === "klart"
-                            ? "border-primary/25 bg-[#eef6f0] text-primary-dark"
+                            ? "border-primary/25 bg-panel text-primary-dark"
                             : "border-amber-200 bg-amber-50 text-amber-950"
                         }`}
                       >
@@ -947,7 +949,7 @@ export function ApartmentArchiveDemo() {
                     }
                   />
 
-                  <p className="rounded-lg border border-border bg-[#fafcfa] px-3 py-2 text-xs text-muted">
+                  <p className="rounded-lg border border-border bg-background px-3 py-2 text-xs text-muted">
                     Dokument för anmälningar, beslut och sluthandlingar läggs i
                     renoveringsmapparna nedan — öppna en mapp och ladda upp där.
                   </p>
@@ -1035,7 +1037,7 @@ export function ApartmentArchiveDemo() {
                         <button
                           type="button"
                           onClick={() => fyllAktuelltNummer(apartment.lagenhetsnummer)}
-                          className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]/60"
+                          className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel/60"
                         >
                           Använd denna lägenhet ({apartment.lagenhetsnummer})
                         </button>
@@ -1056,7 +1058,7 @@ export function ApartmentArchiveDemo() {
 
           {oppenRenoveringLagenhetId === apartment.id && (
           <div>
-          <div className="mt-6 rounded-2xl border border-primary/25 bg-[#fafcfa] p-4">
+          <div className="mt-6 rounded-2xl border border-primary/25 bg-background p-4">
             <h4 className="font-semibold text-foreground">
               Ny renoveringsmapp
             </h4>
@@ -1082,7 +1084,7 @@ export function ApartmentArchiveDemo() {
                       key={mall.id}
                       type="button"
                       onClick={() => skapaMappFranMall(apartment.id, mall.id)}
-                      className="rounded-lg border border-primary bg-[#eef6f0] px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                      className="rounded-lg border border-primary bg-panel px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
                     >
                       + {mall.etikett}
                     </button>
@@ -1142,7 +1144,7 @@ export function ApartmentArchiveDemo() {
                     onClick={() => vaxlaParallellMall(mall.id)}
                     className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
                       parallellVald
-                        ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                        ? "border-primary bg-panel-stark text-primary-dark"
                         : aktiv
                           ? "border-primary/60 bg-white text-primary-dark"
                           : "border-border bg-white text-foreground hover:border-primary/40"
@@ -1289,8 +1291,8 @@ export function ApartmentArchiveDemo() {
                   onSigneraEgenkontroll={(punktId) =>
                     signeraEgenkontroll(apartment.id, mapp.id, punktId)
                   }
-                  onLaddaUpSkadebild={(punktId, filnamn) =>
-                    laddaUpSkadebild(apartment.id, mapp.id, punktId, filnamn)
+                  onLaddaUpSkadebild={(punktId, fil) =>
+                    laddaUpSkadebild(apartment.id, mapp.id, punktId, fil)
                   }
                 />
               ))

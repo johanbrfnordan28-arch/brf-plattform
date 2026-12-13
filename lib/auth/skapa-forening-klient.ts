@@ -10,7 +10,6 @@ import {
   type ForeningProfil,
 } from "@/lib/forening-registry";
 import { sparaServerAccessNyckel } from "@/lib/forening-server-sync";
-import { mejlSkickades } from "@/lib/auth/mejl-konfiguration";
 import {
   skapaTomStyrelseLedamot,
   type StyrelseRoll,
@@ -41,6 +40,7 @@ async function etableraKontoEfterSkapa(opts: {
     namn: opts.namn,
     inloggadTidpunkt: new Date().toISOString(),
   });
+  // Lösenord sparas bara i demoläge; med databas finns kontot på servern.
   if (opts.losenord) {
     sparaLokalKonto({
       epost,
@@ -49,21 +49,15 @@ async function etableraKontoEfterSkapa(opts: {
       namn: opts.namn,
       roll: opts.roll,
     });
-    try {
-      await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ epost, losenord: opts.losenord }),
-      });
-    } catch {
-      /* lokalt konto räcker för Konto-sidan */
-    }
   }
 }
 
 export type SkapaForeningMedKontoResultat = {
   profil: ForeningProfil;
+  /** Endast demoläge: lösenordet skapat i webbläsaren. Annars tomt. */
   tillfalligtLosenord: string;
+  /** Nytt serverkonto — lösenordet har gått via mejl. */
+  losenordViaMejl: boolean;
   mejlVia: "resend" | "smtp" | "outbox" | "lokal";
   meddelande: string;
   epost: string;
@@ -138,7 +132,7 @@ export async function skapaForeningMedKontoKlient(opts: {
   let data: {
     fel?: string;
     accessNyckel?: string;
-    tillfalligtLosenord?: string;
+    nyttKonto?: boolean;
     mejlVia?: "resend" | "outbox";
     meddelande?: string;
     epost?: string;
@@ -189,50 +183,9 @@ export async function skapaForeningMedKontoKlient(opts: {
       foreningId: profil.id,
     });
 
-    let mejlVia: SkapaForeningMedKontoResultat["mejlVia"] = "lokal";
-    let meddelande =
+    const mejlVia: SkapaForeningMedKontoResultat["mejlVia"] = "lokal";
+    const meddelande =
       "Föreningen sparades i den här webbläsaren. Spara lösenordet nedan — det behövs för inloggning.";
-
-    try {
-      const mejlRes = await fetch("/api/auth/skicka-losenord", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          epost: skapareEpost,
-          losenord: tillfalligtLosenord,
-          foreningsNamn: namn,
-          mottagarNamn: skapareNamn,
-        }),
-      });
-      const mejlData = (await mejlRes.json()) as {
-        mejlVia?: "resend" | "smtp" | "outbox" | "ingen";
-        tillfalligtLosenord?: string;
-        meddelande?: string;
-      };
-      if (mejlRes.ok) {
-        if (mejlSkickades(mejlData.mejlVia || "")) {
-          mejlVia = mejlData.mejlVia === "smtp" ? "smtp" : "resend";
-          meddelande =
-            "Föreningen sparades i webbläsaren och lösenordet har mejlats. Spara det också här som backup.";
-        } else if (mejlData.meddelande) {
-          meddelande = mejlData.meddelande;
-        }
-        if (
-          mejlData.tillfalligtLosenord &&
-          mejlData.tillfalligtLosenord !== tillfalligtLosenord
-        ) {
-          sparaLokalKonto({
-            epost: skapareEpost,
-            losenord: mejlData.tillfalligtLosenord,
-            foreningId: profil.id,
-            namn: skapareNamn,
-            roll: String(skapareRoll),
-          });
-        }
-      }
-    } catch {
-      /* mejl är valfritt i demoläge */
-    }
 
     const slutligtLosenord =
       hamtaLokalKonto(skapareEpost, profil.id)?.losenord ?? tillfalligtLosenord;
@@ -248,6 +201,7 @@ export async function skapaForeningMedKontoKlient(opts: {
     return {
       profil,
       tillfalligtLosenord: slutligtLosenord,
+      losenordViaMejl: false,
       mejlVia,
       meddelande,
       epost: skapareEpost.toLowerCase(),
@@ -278,23 +232,13 @@ export async function skapaForeningMedKontoKlient(opts: {
       ? `Föreningen «${namn}» är hämtad till den här webbläsaren.`
       : "");
 
-  if (data.tillfalligtLosenord) {
-    await etableraKontoEfterSkapa({
-      epost: skapareEpost,
-      losenord: data.tillfalligtLosenord,
-      foreningId: profil.id,
-      namn: skapareNamn,
-      roll: String(skapareRoll),
-    });
-  } else {
-    await etableraKontoEfterSkapa({
-      epost: skapareEpost,
-      losenord: hamtaLokalKonto(skapareEpost, profil.id)?.losenord || "",
-      foreningId: profil.id,
-      namn: skapareNamn,
-      roll: String(skapareRoll),
-    });
-  }
+  await etableraKontoEfterSkapa({
+    epost: skapareEpost,
+    losenord: "",
+    foreningId: profil.id,
+    namn: skapareNamn,
+    roll: String(skapareRoll),
+  });
 
   markeraStyrelsemassaLeadLokalSomSkapadeTest({
     epost: skapareEpost,
@@ -303,7 +247,8 @@ export async function skapaForeningMedKontoKlient(opts: {
 
   return {
     profil,
-    tillfalligtLosenord: data.tillfalligtLosenord || "",
+    tillfalligtLosenord: "",
+    losenordViaMejl: data.nyttKonto === true,
     mejlVia: data.mejlVia || "outbox",
     meddelande: klientMeddelande,
     epost: data.epost || skapareEpost.toLowerCase(),

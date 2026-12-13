@@ -80,7 +80,7 @@ export function GoogleKartLankar({
               className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium ${
                 l.rekommenderad
                   ? "bg-primary text-white hover:bg-primary-dark"
-                  : "border border-primary text-primary-dark hover:bg-[#e2f0e6]"
+                  : "border border-primary text-primary-dark hover:bg-panel-stark"
               }`}
             >
               Öppna

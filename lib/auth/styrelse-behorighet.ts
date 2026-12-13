@@ -44,3 +44,38 @@ export async function harStyrelseBehorighet(
   }
   return { ok: false, av: "", epost: "", plattform: false };
 }
+
+export const MEJL_KRAVER_INLOGGNING =
+  "Logga in med e-post och lösenord för att skicka mejl.";
+
+/**
+ * Mejl från domänen kräver en inloggad person. Åtkomstnyckeln räcker inte:
+ * den bevisar inte att någon äger en e-postadress.
+ */
+export async function farSkickaMejl(foreningId: string): Promise<boolean> {
+  const session = await lasSession();
+  if (!session) return false;
+  if (session.typ === "PLATTFORM" || session.foreningId === foreningId) {
+    return true;
+  }
+  const medlem = await prisma.foreningMedlem.findUnique({
+    where: { foreningId_kontoId: { foreningId, kontoId: session.kontoId } },
+  });
+  return medlem !== null;
+}
+
+export const FRITEXT_KRAVER_AVTAL =
+  "Egna utskick kräver att föreningen har signerat avtalet.";
+
+/**
+ * Egen text till valfri mottagare. Vem som helst kan skapa en provförening,
+ * så här krävs även signerat avtal. Personalen är undantagen.
+ */
+export async function farSkickaFritext(foreningId: string): Promise<boolean> {
+  if ((await lasSession())?.typ === "PLATTFORM") return true;
+  const forening = await prisma.forening.findUnique({
+    where: { id: foreningId },
+    select: { avtalGodkant: true, borttagenTidpunkt: true },
+  });
+  return Boolean(forening?.avtalGodkant && !forening.borttagenTidpunkt);
+}

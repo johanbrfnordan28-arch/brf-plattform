@@ -27,7 +27,7 @@ function nivåKlass(nivå: PåminnelseNivå): string {
     case "varning":
       return "border-amber-300 bg-amber-50 text-amber-950";
     default:
-      return "border-primary/30 bg-[#eef6f0] text-primary-dark";
+      return "border-primary/30 bg-panel text-primary-dark";
   }
 }
 
@@ -219,14 +219,14 @@ export function ProjektGarantibesiktningPanel({
               <button
                 type="button"
                 onClick={() => onÖppnaMapp("besiktningar")}
-                className="rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                className="rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel"
               >
                 → Slutbesiktning (mapp)
               </button>
               <button
                 type="button"
                 onClick={() => onÖppnaMapp("garantibesiktning")}
-                className="rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                className="rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel"
               >
                 → Garantibesiktning (mapp)
               </button>
@@ -234,7 +234,7 @@ export function ProjektGarantibesiktningPanel({
           )}
         </div>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-primary/30 bg-[#eef6f0]/50 p-3">
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-primary/30 bg-panel/50 p-3">
           <input
             type="checkbox"
             checked={status.utförd}

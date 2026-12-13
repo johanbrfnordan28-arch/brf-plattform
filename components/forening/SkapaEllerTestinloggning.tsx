@@ -32,7 +32,7 @@ export function SkapaEllerTestinloggning({
   if (harSkapad && !visaSkapa) {
     return (
       <div className={`brf-panel-gron ${kompakt ? "p-5" : "p-6 sm:p-8"}`}>
-        <h2 className="text-lg font-bold text-foreground sm:text-xl">
+        <h2 className="text-lg font-semibold text-foreground sm:text-xl">
           Pröva på föreningen
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">

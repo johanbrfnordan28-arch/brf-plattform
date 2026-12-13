@@ -39,7 +39,7 @@ export function MassaValkommenBanner() {
 
   return (
     <section
-      className="border-b border-primary/25 bg-[#eef6f0]"
+      className="border-b border-primary/25 bg-panel"
       aria-label="Välkommen"
     >
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -48,7 +48,7 @@ export function MassaValkommenBanner() {
             ? texter.massaNamn
             : "Styrelse-Navet"}
         </p>
-        <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+        <h2 className="mt-2 text-2xl font-semibold text-foreground sm:text-3xl">
           {rubrik}
         </h2>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">

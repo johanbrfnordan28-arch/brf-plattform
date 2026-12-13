@@ -1697,7 +1697,7 @@ export function UnderhallsplanWizard() {
                   harOsparadeAndringar
                     ? "bg-amber-100 text-amber-900"
                     : sparadTid
-                      ? "bg-[#dcefe2] text-primary-dark"
+                      ? "bg-panel-stark text-primary-dark"
                       : "bg-border/50 text-muted"
                 }`}
                 role="status"
@@ -1746,14 +1746,14 @@ export function UnderhallsplanWizard() {
           <button
             type="button"
             onClick={sparaUppdateringar}
-            className="rounded-lg border border-primary bg-white px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+            className="rounded-lg border border-primary bg-white px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
           >
             Spara nu
           </button>
         )}
       </div>
 
-      <div className="rounded-xl border border-primary/25 bg-[#eef6f0]/60 px-4 py-4">
+      <div className="rounded-xl border border-primary/25 bg-panel/60 px-4 py-4">
         <p className="text-sm font-semibold text-primary-dark">
           {skrivskyddad
             ? "Central grundmall — skrivskyddad"
@@ -1863,7 +1863,7 @@ export function UnderhallsplanWizard() {
       )}
 
       {grundSaved && !skrivskyddad && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-[#eef6f0]/60 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-panel/60 px-4 py-3">
           <p className="text-sm text-foreground">
             Snabbnavigering — öppna summeringen av er plan när som helst.
           </p>
@@ -1904,7 +1904,7 @@ export function UnderhallsplanWizard() {
             sparadVid={grundDelSparad.plan}
             onSparaDel={() => saveGrundDel("plan")}
           >
-            <div className="rounded-xl border border-[#d4e8da] bg-[#eef6f0]/30 p-4 sm:p-5">
+            <div className="rounded-xl border border-border bg-panel/30 p-4 sm:p-5">
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="text-sm font-medium text-foreground">
@@ -2054,7 +2054,7 @@ export function UnderhallsplanWizard() {
           </GrunduppgifterDelSektion>
         </div>
 
-        <div className="mt-8 rounded-xl border-2 border-primary/30 bg-[#eef6f0]/50 p-4 sm:p-5">
+        <div className="mt-8 rounded-xl border-2 border-primary/30 bg-panel/50 p-4 sm:p-5">
           <p className="text-sm font-semibold text-primary-dark">
             Avsluta steg 1 — grunduppgifter
           </p>
@@ -2219,7 +2219,7 @@ export function UnderhallsplanWizard() {
         )}
 
         {!skrivskyddad && (
-          <p className="mt-3 rounded-lg border border-primary/20 bg-[#eef6f0]/50 px-3 py-2 text-xs leading-relaxed text-muted">
+          <p className="mt-3 rounded-lg border border-primary/20 bg-panel/50 px-3 py-2 text-xs leading-relaxed text-muted">
             <strong className="font-medium text-foreground">K3 från 2026:</strong>{" "}
             Komponentregistret är grunden även för komponentavskrivning. Ange
             avskrivningstid (nyttjandeperiod) per del — den skiljer sig från
@@ -2264,7 +2264,7 @@ export function UnderhallsplanWizard() {
                       onClick={() => toggleComponent(name)}
                       className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
                         isActive
-                          ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                          ? "border-primary bg-panel-stark text-primary-dark"
                           : "border-border bg-background text-foreground hover:border-primary/50"
                       }`}
                     >
@@ -2287,7 +2287,7 @@ export function UnderhallsplanWizard() {
                   key={name}
                   className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-white px-3 py-2"
                 >
-                  <span className="rounded-full border border-primary bg-[#e2f0e6] px-3 py-1 text-sm font-medium text-primary-dark">
+                  <span className="rounded-full border border-primary bg-panel-stark px-3 py-1 text-sm font-medium text-primary-dark">
                     {fastighetsdelVisningsnamn(name)}
                   </span>
                   <button
@@ -2310,7 +2310,7 @@ export function UnderhallsplanWizard() {
                   key={name}
                   className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-white px-3 py-2"
                 >
-                  <span className="rounded-full border border-primary bg-[#e2f0e6] px-3 py-1 text-sm font-medium text-primary-dark">
+                  <span className="rounded-full border border-primary bg-panel-stark px-3 py-1 text-sm font-medium text-primary-dark">
                     ✓ Aktiv · {name}
                   </span>
                   <button
@@ -2331,7 +2331,7 @@ export function UnderhallsplanWizard() {
 
         {!arCentralGrundmall && !skrivskyddad && (
           <p
-            className={`mt-4 rounded-lg border border-dashed border-primary/30 bg-[#eef6f0]/50 px-3 py-3 text-xs leading-relaxed text-muted ${!renoveringarSaved ? "opacity-50" : ""}`}
+            className={`mt-4 rounded-lg border border-dashed border-primary/30 bg-panel/50 px-3 py-3 text-xs leading-relaxed text-muted ${!renoveringarSaved ? "opacity-50" : ""}`}
           >
             Saknas en huvudkomponent i planen? Öppna{" "}
             <strong className="font-medium text-foreground">steg 2 — Fastighetens delar</strong>{" "}

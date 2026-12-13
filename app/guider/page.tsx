@@ -19,7 +19,7 @@ export default function GuiderPage() {
       icon="🎬"
       intro="Korta filmer per modul och praktiska råd om upphandling, rondering och kontakt med entreprenörer. Här ser ni hur verktyget är uppbyggt — själva arbetsytan öppnas efter att styrelsen skapat er förening."
     >
-      <div className="rounded-xl border border-primary/40 bg-[#eef6f0] p-5 sm:p-6">
+      <div className="rounded-xl border border-primary/40 bg-panel p-5 sm:p-6">
         <p className="text-sm font-semibold text-primary-dark">
           Förhandsvisning — inte hela portalen
         </p>
@@ -38,7 +38,7 @@ export default function GuiderPage() {
         </div>
       </ContentSection>
 
-      <div className="rounded-2xl border border-dashed border-primary/40 bg-[#e8f3ec]/50 p-6 sm:p-8">
+      <div className="rounded-2xl border border-dashed border-primary/40 bg-panel/50 p-6 sm:p-8">
         <h3 className="font-semibold text-primary-dark">Redo att prova?</h3>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Skapa er förening på några minuter — då får ni tillgång till alla

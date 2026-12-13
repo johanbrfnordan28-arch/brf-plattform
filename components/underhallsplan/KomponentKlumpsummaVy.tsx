@@ -39,7 +39,7 @@ export function KomponentKlumpsummaVy({
   }
 
   return (
-    <div className="space-y-4 rounded-xl border border-[#d4e8da] bg-[#eef6f0]/40 p-4">
+    <div className="space-y-4 rounded-xl border border-border bg-panel/40 p-4">
       <p className="text-sm font-semibold text-primary-dark">
         Enkel vy — klumpsumma
       </p>
@@ -83,7 +83,7 @@ export function KomponentKlumpsummaVy({
         />
       )}
 
-      <div className="border-t border-[#d4e8da] pt-3">
+      <div className="border-t border-border pt-3">
         <p className="text-xs font-semibold text-primary-dark">
           Planerad kostnad (klumpsumma)
         </p>

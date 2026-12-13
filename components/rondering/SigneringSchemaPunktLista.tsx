@@ -136,7 +136,7 @@ export function SigneringSchemaPunktLista({
                     <button
                       type="button"
                       onClick={() => onToggleGrupp(gruppIds, true)}
-                      className="rounded border border-border px-2 py-0.5 text-[10px] font-medium text-primary-dark hover:bg-[#eef6f0]"
+                      className="rounded border border-border px-2 py-0.5 text-[10px] font-medium text-primary-dark hover:bg-panel"
                     >
                       Alla
                     </button>
@@ -162,7 +162,7 @@ export function SigneringSchemaPunktLista({
                             readonly
                               ? ""
                               : vald
-                                ? "bg-[#eef6f0]/50"
+                                ? "bg-panel/50"
                                 : "hover:bg-background/80"
                           } ${readonly ? "" : "cursor-pointer"}`}
                         >

@@ -102,7 +102,7 @@ export function FasadmaterialPanel({
                 onClick={() => toggleDeltyp(del.id)}
                 className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
                   vald
-                    ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                    ? "border-primary bg-panel-stark text-primary-dark"
                     : "border-border bg-white text-foreground hover:border-primary/50"
                 }`}
               >
@@ -123,7 +123,7 @@ export function FasadmaterialPanel({
       </fieldset>
 
       {onFasadSidorChange && (
-        <fieldset className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3 sm:p-4">
+        <fieldset className="rounded-lg border border-panel-stark bg-panel/40 p-3 sm:p-4">
           <legend className="px-1 text-xs font-semibold text-primary-dark">
             Material per fasad (väderstreck)
           </legend>
@@ -137,7 +137,7 @@ export function FasadmaterialPanel({
               onClick={() =>
                 onFasadSidorChange(föreslaFasadSidorFranGrund(grund))
               }
-              className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+              className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel-stark"
             >
               Hämta sidor från grunduppgifter
             </button>

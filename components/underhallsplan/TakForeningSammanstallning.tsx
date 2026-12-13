@@ -105,7 +105,7 @@ export function TakForeningSammanstallning({
   }).filter((r) => r.summa > 0);
 
   return (
-    <div className="rounded-xl border border-primary/30 bg-[#eef6f0]/50 px-3 py-3">
+    <div className="rounded-xl border border-primary/30 bg-panel/50 px-3 py-3">
       <p className="text-sm font-semibold text-primary-dark">
         Samtliga tak — föreningen
       </p>

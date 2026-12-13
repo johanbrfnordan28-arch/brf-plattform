@@ -400,7 +400,7 @@ export function KomponentDetaljer({
                           onClick={() => toggleDeltyp(del.id)}
                           className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
                             vald
-                              ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                              ? "border-primary bg-panel-stark text-primary-dark"
                               : "border-border text-foreground hover:border-primary/50"
                           }`}
                         >
@@ -469,7 +469,7 @@ export function KomponentDetaljer({
                 <button
                   type="button"
                   onClick={läggTillEgenDeltyp}
-                  className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                  className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
                 >
                   + Typ
                 </button>
@@ -490,7 +490,7 @@ export function KomponentDetaljer({
             onClick={sattEnkelVy}
             className={`rounded-full border px-3 py-1 text-xs font-medium ${
               visaEnkelKlumpsummaVy
-                ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                ? "border-primary bg-panel-stark text-primary-dark"
                 : "border-border bg-white text-foreground hover:border-primary/50"
             }`}
           >
@@ -501,7 +501,7 @@ export function KomponentDetaljer({
             onClick={sattVisaAllaUnderkomponenter}
             className={`rounded-full border px-3 py-1 text-xs font-medium ${
               visaUnderkomponentLista && !visaEnkelKlumpsummaVy
-                ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                ? "border-primary bg-panel-stark text-primary-dark"
                 : "border-border bg-white text-foreground hover:border-primary/50"
             }`}
           >
@@ -924,7 +924,7 @@ export function KomponentDetaljer({
                   tillfallenPriser && (
                   <div
                     id={`underhall-tillfallen-${rad.id}`}
-                    className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4 scroll-mt-4"
+                    className="border-t border-border bg-background px-3 py-3 sm:px-4 scroll-mt-4"
                   >
                     <UnderhallTillfallenPanel
                       komponentNamn={komponentNamn}
@@ -994,7 +994,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "takbelaggning-val" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <TakbelaggningPanel
                       data={data}
                       grund={grund}
@@ -1028,7 +1028,7 @@ export function KomponentDetaljer({
                   rad.aktiv &&
                   (detaljPanel === "fonster-lista" ||
                     detaljPanel === "dorr-lista") && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <FonsterDorrPanel
                       titel={rad.etikett}
                       modulmattTyp={
@@ -1053,7 +1053,7 @@ export function KomponentDetaljer({
                   rad.aktiv &&
                   detaljPanel === "ytskikt-val" &&
                   def?.ytskiktGrupp && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <YtskiktValPanel
                       grupp={def.ytskiktGrupp}
                       ytskikt={
@@ -1119,7 +1119,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "fasad-sockel-val" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <FasadSockelPanel
                       poster={hamtaFasadSockelPoster(data, rad.id)}
                       onChange={(poster) =>
@@ -1132,7 +1132,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "golv-val" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <GolvValPanel
                       material={
                         rad.golvMaterial ?? standardTrapphusGolvMaterial()
@@ -1149,7 +1149,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "lokal-komplement-val" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <LokalKomplementPanel
                       titel={rad.etikett}
                       antalRum={rad.värde}
@@ -1192,7 +1192,7 @@ export function KomponentDetaljer({
                   rad.aktiv &&
                   detaljPanel === "lokal-inventar" &&
                   def?.lokalTyp && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <LokalInventarPanel
                       typ={def.lokalTyp}
                       titel={rad.etikett}
@@ -1211,7 +1211,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "vvs-radiatorer" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <VvsRadiatorPanel
                       data={hamtaVvsRadiatorData(data, rad.id)}
                       onChange={(radiatorData) =>
@@ -1224,7 +1224,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "varmestammar-lista" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <VarmestammarPanel
                       data={hamtaVarmestammarData(data, rad.id)}
                       radiatorTyper={grund.radiatorTyper ?? []}
@@ -1238,7 +1238,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "undercentral" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <UndercentralPanel
                       data={hamtaUndercentralData(data, rad.id)}
                       antal={rad.värde}
@@ -1259,7 +1259,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "stamventiler-lista" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <StamventilerPanel
                       poster={hamtaStamventilPoster(data, rad.id)}
                       onChange={(poster) =>
@@ -1270,7 +1270,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "injusteringsunderlag" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <InjusteringsunderlagPanel
                       kalla={hamtaInjusteringsunderlagKalla(
                         data,
@@ -1301,7 +1301,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "kallare-rum" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <KallareRumPanel
                       poster={hamtaKallareRumPoster(data, rad.id)}
                       onChange={(poster) =>
@@ -1312,7 +1312,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "p-platser-val" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <PPlatserPanel
                       data={hamtaPPlatserData(data, rad.id)}
                       onChange={(pPlatserData) =>
@@ -1325,7 +1325,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "vvs-varme" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <VvsVarmePanel
                       poster={hamtaVvsVarmeStammar(data, rad.id)}
                       adresser={varmeAdresser}
@@ -1337,7 +1337,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "vvs-stambyte" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <StambytePanel
                       data={hamtaVvsStambyteData(data, rad.id)}
                       onChange={(stambyteData) =>
@@ -1352,7 +1352,7 @@ export function KomponentDetaljer({
                 {ärÖppen &&
                   rad.aktiv &&
                   detaljPanel === "tvattstuga-lista" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <TvattstugaListaPanel
                       poster={hamtaTvattstugaPoster(data, rad.id)}
                       onChange={(poster) =>
@@ -1363,7 +1363,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "balkong-lista" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <BalkongerPanel
                       poster={hamtaBalkongPoster(data, rad.id)}
                       egnaTyper={data.egnaBalkongTyper ?? []}
@@ -1378,7 +1378,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "hiss-lista" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <HissListaPanel
                       poster={hamtaHissPoster(data, rad.id)}
                       egnaMarken={data.egnaHissMarken ?? []}
@@ -1395,7 +1395,7 @@ export function KomponentDetaljer({
                 {ärÖppen &&
                   rad.aktiv &&
                   detaljPanel === "ventilation-extra-lista" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <VentilationExtraPanel
                       poster={hamtaVentilationExtraPoster(data, rad.id)}
                       onChange={(poster) =>
@@ -1410,7 +1410,7 @@ export function KomponentDetaljer({
                 {ärÖppen &&
                   rad.aktiv &&
                   detaljPanel === "brandskydd-sba" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <BrandskyddSbaPanel
                       data={hamtaBrandskyddSbaData(data, rad.id)}
                       onChange={(sbaData) =>
@@ -1421,7 +1421,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "stomme-val" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <StommePanel
                       data={hamtaStommeData(data, rad.id)}
                       forslagKvm={(() => {
@@ -1451,7 +1451,7 @@ export function KomponentDetaljer({
                 {ärÖppen &&
                   rad.aktiv &&
                   detaljPanel === "brandskydd-branddorrar" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <BranddorrarPanel
                       data={hamtaBrandskyddBranddorrarData(data, rad.id)}
                       onChange={(branddorrData) =>
@@ -1470,7 +1470,7 @@ export function KomponentDetaljer({
                 {ärÖppen &&
                   rad.aktiv &&
                   detaljPanel === "takfonster-lista" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <TakfonsterListaPanel
                       data={hamtaTakfonsterData(data, rad.id)}
                       foreningsAdresser={foreningsAdresser}
@@ -1483,7 +1483,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "takterrass-val" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <TakterrassPanel
                       poster={hamtaTakterrassPoster(data, rad.id)}
                       onChange={(poster) =>
@@ -1496,7 +1496,7 @@ export function KomponentDetaljer({
                 {ärÖppen &&
                   rad.aktiv &&
                   detaljPanel === "medlemstakterrass-val" && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <MedlemstakterrassPanel
                       poster={hamtaMedlemstakterrassPoster(data, rad.id)}
                       onChange={(poster) =>
@@ -1513,7 +1513,7 @@ export function KomponentDetaljer({
                 )}
 
                 {ärÖppen && rad.aktiv && !detaljPanel && (
-                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                  <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <label className="block text-sm">
                         <span className="text-xs font-medium text-muted">Mått som</span>
@@ -1584,7 +1584,7 @@ export function KomponentDetaljer({
           <button
             type="button"
             onClick={läggTillEgenUnderkomponent}
-            className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+            className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
           >
             + Underkomponent
           </button>

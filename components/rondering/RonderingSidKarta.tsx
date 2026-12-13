@@ -4,7 +4,7 @@ export function RonderingSidKarta() {
   return (
     <nav
       aria-label="Innehåll på ronderingssidan"
-      className="rounded-2xl border-2 border-primary bg-[#eef6f0] p-5 sm:p-6"
+      className="rounded-2xl border-2 border-primary bg-panel p-5 sm:p-6"
     >
       <p className="text-sm font-semibold text-primary-dark">Så här gör ni</p>
       <p className="mt-2 text-sm leading-relaxed text-foreground">

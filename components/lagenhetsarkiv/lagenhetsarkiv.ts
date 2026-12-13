@@ -17,6 +17,7 @@ export type LagenhetsDokument = {
   id: string;
   filnamn: string;
   uppladdad: string;
+  fil?: import("@/lib/forening-fil-lagring").DeladFil;
 };
 
 export type RenoveringsUndermapp = {

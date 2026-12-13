@@ -6,6 +6,7 @@ import {
   sparaDriftTjanstState,
 } from "@/lib/drift-tjanst-server";
 import { arDriftState } from "@/components/rondering/drift-avtal-typer";
+import { avtalForKlient, slaIhopDriftState } from "@/lib/drift-tjanst-logik";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,9 @@ export async function GET(
   }
   try {
     const state = await lasDriftTjanstState(id);
-    return NextResponse.json({ state });
+    return NextResponse.json({
+      state: state && { ...state, avtal: state.avtal.map(avtalForKlient) },
+    });
   } catch (e) {
     return NextResponse.json(
       { fel: e instanceof Error ? e.message : "Kunde inte hämta." },
@@ -53,8 +56,13 @@ export async function PUT(
     if (!arDriftState(body.state)) {
       return NextResponse.json({ fel: "Ogiltig data." }, { status: 400 });
     }
-    const state = await sparaDriftTjanstState(id, body.state);
-    return NextResponse.json({ state });
+    const state = await sparaDriftTjanstState(
+      id,
+      slaIhopDriftState(await lasDriftTjanstState(id), body.state),
+    );
+    return NextResponse.json({
+      state: { ...state, avtal: state.avtal.map(avtalForKlient) },
+    });
   } catch (e) {
     return NextResponse.json(
       { fel: e instanceof Error ? e.message : "Kunde inte spara." },

@@ -58,7 +58,7 @@ export function HeaderMobilMeny({ lankar }: { lankar: Lank[] }) {
               key={l.label}
               href={l.href}
               onClick={() => setOppen(false)}
-              className="block whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-[#e2f0e6]"
+              className="block whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-panel-stark"
             >
               {l.label}
             </Link>

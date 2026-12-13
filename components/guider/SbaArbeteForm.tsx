@@ -127,7 +127,7 @@ export function SbaArbeteForm() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-primary/25 bg-[#fafcfa] p-4 sm:p-5">
+      <div className="rounded-2xl border border-primary/25 bg-background p-4 sm:p-5">
         <h3 className="text-lg font-semibold text-foreground">
           SBA — formulär för egenkontroll
         </h3>
@@ -171,7 +171,7 @@ export function SbaArbeteForm() {
             <p
               className={`mt-3 rounded-lg px-3 py-2 text-xs leading-relaxed ${
                 statistik.projektStatus === "ok"
-                  ? "border border-primary/30 bg-[#eef6f0] text-primary-dark"
+                  ? "border border-primary/30 bg-panel text-primary-dark"
                   : statistik.projektStatus === "varning"
                     ? "border border-amber-200 bg-amber-50 text-amber-950"
                     : "text-muted"
@@ -517,7 +517,7 @@ export function SbaArbeteForm() {
                             <label
                               className={`flex cursor-pointer gap-2 rounded-lg border px-3 py-2.5 text-sm leading-relaxed ${
                                 klar
-                                  ? "border-primary/30 bg-[#fafcfa]"
+                                  ? "border-primary/30 bg-background"
                                   : "border-border"
                               }`}
                             >
@@ -568,7 +568,7 @@ export function SbaArbeteForm() {
             oppen={Boolean(oppnaSektioner.sammanfattning)}
             onVaxla={vaxlaSektion}
           >
-            <div className="rounded-lg border border-border bg-[#fafcfa] p-4 text-sm leading-relaxed">
+            <div className="rounded-lg border border-border bg-background p-4 text-sm leading-relaxed">
               <p>
                 <strong>SBA — {state.ansvarig || "ansvarig ej angiven"}</strong>
               </p>

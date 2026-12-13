@@ -203,7 +203,7 @@ export function KallareRumPanel({ poster, onChange }: KallareRumPanelProps) {
                   {post.innehall.map((rad) => (
                     <li
                       key={rad.id}
-                      className="rounded-md border border-border/80 bg-[#fafcfa] p-2.5"
+                      className="rounded-md border border-border/80 bg-background p-2.5"
                     >
                       <div className="grid gap-2 sm:grid-cols-3">
                         <label className="block text-sm sm:col-span-1">
@@ -320,7 +320,7 @@ export function KallareRumPanel({ poster, onChange }: KallareRumPanelProps) {
                       key={typ}
                       type="button"
                       onClick={() => laggTillInnehall(post.id, typ)}
-                      className="rounded-md border border-primary/30 px-2 py-1 text-[11px] font-medium text-primary-dark hover:bg-[#eef6f0]"
+                      className="rounded-md border border-primary/30 px-2 py-1 text-[11px] font-medium text-primary-dark hover:bg-panel"
                     >
                       +{" "}
                       {
@@ -369,7 +369,7 @@ export function KallareRumPanel({ poster, onChange }: KallareRumPanelProps) {
                     key={t.id}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] ${
                       vald
-                        ? "border-primary/40 bg-[#eef6f0] text-primary-dark"
+                        ? "border-primary/40 bg-panel text-primary-dark"
                         : "border-border bg-white text-muted"
                     }`}
                   >
@@ -403,7 +403,7 @@ export function KallareRumPanel({ poster, onChange }: KallareRumPanelProps) {
               <button
                 type="button"
                 onClick={() => setFilter([])}
-                className="rounded-lg border border-border px-3 py-2 text-sm text-muted hover:bg-[#fafcfa]"
+                className="rounded-lg border border-border px-3 py-2 text-sm text-muted hover:bg-background"
               >
                 Rensa filter
               </button>
@@ -423,7 +423,7 @@ export function KallareRumPanel({ poster, onChange }: KallareRumPanelProps) {
               {detaljer.length > 0 && (
                 <div className="overflow-x-auto rounded-lg border border-border">
                   <table className="min-w-full text-left text-xs">
-                    <thead className="bg-[#f5f8f6] text-muted">
+                    <thead className="bg-background text-muted">
                       <tr>
                         <th className="px-3 py-2 font-medium">Rum</th>
                         <th className="px-3 py-2 font-medium">Innehåll</th>

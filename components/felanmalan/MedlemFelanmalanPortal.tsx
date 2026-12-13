@@ -96,7 +96,7 @@ function MedlemFelanmalanPortalInre() {
   if (valdForening) {
     return (
       <div className="space-y-6">
-        <div className="rounded-xl border border-primary/30 bg-[#eef6f0] px-4 py-3 text-sm">
+        <div className="rounded-xl border border-primary/30 bg-panel px-4 py-3 text-sm">
           <p className="font-semibold text-primary-dark">{valdForening.namn}</p>
           <p className="mt-1 text-muted">
             Fyll i formuläret nedan. Styrelsen och förvaltaren ser ärendet —
@@ -149,7 +149,7 @@ function MedlemFelanmalanPortalInre() {
             <button
               type="button"
               onClick={() => setValdForening({ id: f.id, namn: f.namn })}
-              className="w-full rounded-xl border border-border bg-white px-4 py-3 text-left text-sm font-medium text-foreground hover:border-primary/40 hover:bg-[#eef6f0]"
+              className="w-full rounded-xl border border-border bg-white px-4 py-3 text-left text-sm font-medium text-foreground hover:border-primary/40 hover:bg-panel"
             >
               {f.namn}
             </button>

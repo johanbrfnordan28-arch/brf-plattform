@@ -213,7 +213,7 @@ export function AvtalsUndertecknarePanel({
               <label
                 className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 text-sm ${
                   vald
-                    ? "border-primary/40 bg-[#eef6f0]"
+                    ? "border-primary/40 bg-panel"
                     : "border-border bg-white"
                 } ${!vald && valda.length >= AVTAL_UNDERTECKNARE_ANTAL ? "cursor-not-allowed opacity-60" : ""}`}
               >

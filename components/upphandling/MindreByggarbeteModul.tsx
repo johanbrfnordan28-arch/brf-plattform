@@ -71,7 +71,7 @@ function OffertPanel({ arbete, onSkickat, onStang }: OffertPanelProps) {
   }
 
   return (
-    <div className="rounded-xl border-2 border-primary/30 bg-[#eef6f0] p-5">
+    <div className="rounded-xl border-2 border-primary/30 bg-panel p-5">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h3 className="font-semibold text-foreground">Skicka offertförfrågan</h3>
@@ -201,7 +201,7 @@ function ArbeteKort({ arbete, onUppdatera, onTaBort, onSkickaOffert }: ArbeteKor
           <button
             type="button"
             onClick={onSkickaOffert}
-            className="rounded-lg border border-primary px-3 py-1.5 text-xs font-semibold text-primary-dark hover:bg-[#e2f0e6]"
+            className="rounded-lg border border-primary px-3 py-1.5 text-xs font-semibold text-primary-dark hover:bg-panel-stark"
           >
             Begär offert
           </button>
@@ -327,7 +327,7 @@ function NyttArbeteFormular({ onSpara, onAvbryt }: NyttArbeteFormularProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border-2 border-dashed border-primary/30 bg-[#f7fbf8] p-5">
+    <form onSubmit={handleSubmit} className="rounded-xl border-2 border-dashed border-primary/30 bg-background p-5">
       <p className="mb-4 text-sm font-semibold text-foreground">Nytt arbete</p>
 
       {/* Snabbval */}
@@ -346,7 +346,7 @@ function NyttArbeteFormular({ onSpara, onAvbryt }: NyttArbeteFormularProps) {
               }}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
                 valdTyp === etikett
-                  ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                  ? "border-primary bg-panel-stark text-primary-dark"
                   : "border-border bg-white text-foreground hover:border-primary/40"
               }`}
             >
@@ -500,7 +500,7 @@ export function MindreByggarbeteModul() {
           <button
             type="button"
             onClick={() => setFilterStatus("alla")}
-            className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${filterStatus === "alla" ? "border-primary bg-[#e2f0e6] text-primary-dark" : "border-border text-muted hover:text-foreground"}`}
+            className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${filterStatus === "alla" ? "border-primary bg-panel-stark text-primary-dark" : "border-border text-muted hover:text-foreground"}`}
           >
             Alla ({state.arbeten.length})
           </button>

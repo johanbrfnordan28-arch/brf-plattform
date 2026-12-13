@@ -22,11 +22,7 @@ function formatTid(iso: string | null): string {
   }
 }
 
-/**
- * Lägg till personalanvändare och sätt kod/lösenord.
- * Seif (s.alamerison@sveabygg.se) skapas automatiskt vid plattformsinloggning
- * med lösenord Seif2026.
- */
+/** Lägg till personalanvändare och sätt kod/lösenord. */
 export function PlattformAnvandarePanel() {
   const [anvandare, setAnvandare] = useState<Anvandare[]>([]);
   const [fel, setFel] = useState<string | null>(null);
@@ -142,13 +138,12 @@ export function PlattformAnvandarePanel() {
 
   return (
     <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-foreground">Personalanvändare</h2>
+      <h2 className="text-lg font-semibold text-foreground">Personalanvändare</h2>
       <p className="mt-1 text-sm text-muted">
-        Lägg till kollegor och sätt kod/lösenord. Seif
-        (s.alamerison@sveabygg.se) skapas automatiskt vid personalinloggning med
-        lösenord Seif2026. BankID finns på personalinloggningen. Första gången
-        loggar ni in med e-post och kod direkt efter BankID, så att det kopplas
-        till kontot. Listan visar om kopplingen är gjord.
+        Lägg till kollegor och sätt kod/lösenord. BankID finns på
+        personalinloggningen. Första gången loggar ni in med e-post och kod
+        direkt efter BankID, så att det kopplas till kontot. Listan visar om
+        kopplingen är gjord.
       </p>
 
       {fel ? (
@@ -157,7 +152,7 @@ export function PlattformAnvandarePanel() {
         </p>
       ) : null}
       {ok ? (
-        <p className="mt-3 rounded-lg border border-primary/30 bg-[#eef6f0] px-3 py-2 text-sm text-primary-dark">
+        <p className="mt-3 rounded-lg border border-primary/30 bg-panel px-3 py-2 text-sm text-primary-dark">
           {ok}
         </p>
       ) : null}

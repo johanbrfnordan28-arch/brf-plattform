@@ -1,7 +1,7 @@
 /**
- * Synkar föreningsprofil och avtal till servern (API).
+ * Synkar föreningsprofil till servern (API).
  * localStorage är fortfarande primär lagring i webbläsaren tills
- * full styrelseinloggning finns — servern speglar profil + avtal.
+ * full styrelseinloggning finns — servern speglar profilen.
  */
 
 import type { ForeningServerDto } from "@/lib/forening-server";
@@ -110,9 +110,6 @@ function profilTillPayload(profil: ForeningProfil) {
     ort: profil.ort,
     kontaktperson: profil.kontaktperson,
     grundinfoPaborjad: profil.grundinfoPaborjad,
-    avtalGodkant: profil.avtalGodkant,
-    avtalGodkantTidpunkt: profil.avtalGodkantTidpunkt || null,
-    skapadTidpunkt: profil.skapadTidpunkt,
   };
 }
 
@@ -168,7 +165,7 @@ export async function synkaForeningTillServer(
         return {
           ok: false,
           fel: data.fel || `Kunde inte skapa på servern (${res.status}).`,
-          tillfallig: res.status >= 500,
+          tillfallig: res.status >= 500 || res.status === 429,
         };
       }
 
@@ -195,7 +192,7 @@ export async function synkaForeningTillServer(
       return {
         ok: false,
         fel: data.fel || `Kunde inte uppdatera (${res.status}).`,
-        tillfallig: res.status >= 500,
+        tillfallig: res.status >= 500 || res.status === 429,
       };
     }
 
@@ -205,55 +202,6 @@ export async function synkaForeningTillServer(
     return {
       ok: false,
       fel: "Ingen kontakt med servern — uppgifterna sparades lokalt.",
-      tillfallig: true,
-    };
-  }
-}
-
-export async function synkaAvtalTillServer(
-  foreningId: string,
-  profil?: ForeningProfil,
-): Promise<ServerSyncResultat> {
-  if (typeof window === "undefined") {
-    return { ok: false, fel: "Endast i webbläsaren.", tillfallig: true };
-  }
-
-  let accessNyckel = hamtaServerAccessNyckel(foreningId);
-
-  if (!accessNyckel && profil) {
-    const synk = await synkaForeningTillServer(profil);
-    if (!synk.ok) return synk;
-    accessNyckel = synk.accessNyckel;
-  }
-
-  if (!accessNyckel) {
-    return {
-      ok: false,
-      fel: "Ingen servernyckel — spara föreningsuppgifter igen för att synka.",
-    };
-  }
-
-  try {
-    const res = await fetch(
-      `/api/foreningar/${encodeURIComponent(foreningId)}/avtal`,
-      {
-        method: "POST",
-        headers: { "x-access-nyckel": accessNyckel },
-      },
-    );
-    const data = await lasJson(res);
-    if (!res.ok) {
-      return {
-        ok: false,
-        fel: data.fel || `Kunde inte synka avtal (${res.status}).`,
-        tillfallig: res.status >= 500,
-      };
-    }
-    return { ok: true, accessNyckel };
-  } catch {
-    return {
-      ok: false,
-      fel: "Ingen kontakt med servern — avtalet sparades lokalt.",
       tillfallig: true,
     };
   }

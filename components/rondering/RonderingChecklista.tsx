@@ -94,7 +94,7 @@ export function RonderingChecklista({
 
   return (
     <details
-      className="rounded-2xl border border-primary/20 bg-[#eef6f0]/40"
+      className="rounded-2xl border border-primary/20 bg-panel/40"
       open={defaultÖppen || undefined}
     >
       <summary className="cursor-pointer list-none rounded-2xl px-4 py-4 sm:px-5 sm:py-5 [&::-webkit-details-marker]:hidden">
@@ -109,7 +109,7 @@ export function RonderingChecklista({
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold ${
               alltKlart
-                ? "bg-[#eef6f0] text-primary-dark"
+                ? "bg-panel text-primary-dark"
                 : "bg-amber-50 text-amber-950"
             }`}
           >
@@ -170,7 +170,7 @@ export function RonderingChecklista({
                         <div
                           className={`rounded-lg border ${
                             klar
-                              ? "border-primary/40 bg-[#eef6f0]"
+                              ? "border-primary/40 bg-panel"
                               : "border-border bg-background/50"
                           }`}
                         >

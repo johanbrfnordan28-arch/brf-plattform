@@ -148,7 +148,7 @@ export function NavetBankIdGrind({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/25 bg-[#eef6f0]/70 px-3 py-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/25 bg-panel/70 px-3 py-2 text-sm">
         <p className="text-primary-dark">
           Inloggad med BankID
           {namn ? (

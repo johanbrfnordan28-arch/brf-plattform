@@ -498,7 +498,21 @@ function hamtaForeningIdFranUrl(): string | null {
   if (typeof window === "undefined") return null;
   const id = new URLSearchParams(window.location.search).get("foreningId");
   if (!id || id === GRUNDMALL_FORENING_ID) return null;
-  return id;
+  // En länk får bara välja en förening som redan finns här eller skapades i fliken.
+  const kand = lasForeningRegistryInternt().poster.some((p) => p.id === id);
+  return kand || arSkapadIDennaFlik(id) ? id : null;
+}
+
+/** URL-parametrar kan komma från vem som helst; sessionStorage skrivs bara av sajten. */
+function arSkapadIDennaFlik(id: string): boolean {
+  try {
+    return (
+      sessionStorage.getItem(NYSS_SKAPAD_FLAG_KEY) === id ||
+      sessionStorage.getItem(PENDING_AKTIV_FORENING_KEY) === id
+    );
+  } catch {
+    return false;
+  }
 }
 
 function hamtaPendingForeningId(): string | null {
@@ -604,7 +618,12 @@ export function aktiveraForeningVidSidladdning(): ForeningProfil | null {
   const params = new URLSearchParams(window.location.search);
   const id = profil?.id ?? hamtaAktivForeningId();
 
-  if (params.get("ny") === "1" && id && id !== GRUNDMALL_FORENING_ID) {
+  if (
+    params.get("ny") === "1" &&
+    id &&
+    id !== GRUNDMALL_FORENING_ID &&
+    arSkapadIDennaFlik(id)
+  ) {
     markeraNyssSkapadForening(id);
     kopieraGrundmallOmNyForening(id);
   }
@@ -638,6 +657,7 @@ export function bootstrapForeningFranUrl(): ForeningProfil | null {
   const id = params.get("foreningId");
   const namn = params.get("namn");
   if (!id || id === GRUNDMALL_FORENING_ID || !namn?.trim()) return null;
+  if (!arSkapadIDennaFlik(id)) return null;
 
   repareraForeningRegistry();
   const trimmatNamn = namn.trim();

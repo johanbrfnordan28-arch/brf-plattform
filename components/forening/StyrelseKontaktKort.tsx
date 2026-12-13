@@ -82,7 +82,7 @@ export function StyrelseKontaktKort({
   return (
     <div
       className={`rounded-xl border ${
-        komplett ? "border-primary/30 bg-[#eef6f0]/80" : "border-amber-200 bg-amber-50/90"
+        komplett ? "border-primary/30 bg-panel/80" : "border-amber-200 bg-amber-50/90"
       } p-4 sm:p-5 ${className}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -96,7 +96,7 @@ export function StyrelseKontaktKort({
         </div>
         <Link
           href="/forening/uppgifter"
-          className="rounded-lg border border-primary/40 bg-white px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+          className="rounded-lg border border-primary/40 bg-white px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
         >
           {komplett ? "Uppdatera" : "Fyll i uppgifter"}
         </Link>

@@ -221,7 +221,7 @@ export function UndercentralPanel({
           {uppvarmningKompletterande.map((alt) => (
             <label
               key={alt.id}
-              className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-[#eef6f0]/50"
+              className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-panel/50"
             >
               <input
                 type="checkbox"

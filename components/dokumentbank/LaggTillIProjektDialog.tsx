@@ -65,7 +65,7 @@ export function LaggTillIProjektDialog({
 
   if (projekt.length === 0) {
     return (
-      <div className="mt-3 rounded-lg border border-primary/30 bg-[#f7fbf8] p-4 text-sm">
+      <div className="mt-3 rounded-lg border border-primary/30 bg-background p-4 text-sm">
         <p className="text-foreground">
           Det finns inga projekt ännu. Skapa ett projekt under{" "}
           <Link href="/forening/projekt" className="font-medium text-primary-dark underline">
@@ -86,7 +86,7 @@ export function LaggTillIProjektDialog({
 
   if (klar) {
     return (
-      <div className="mt-3 rounded-lg border border-primary/30 bg-[#eef6f0] p-4 text-sm text-primary-dark">
+      <div className="mt-3 rounded-lg border border-primary/30 bg-panel p-4 text-sm text-primary-dark">
         <p className="font-medium">Dokumentet är tillagt i projektet.</p>
         <Link
           href="/forening/projekt"
@@ -106,7 +106,7 @@ export function LaggTillIProjektDialog({
   }
 
   return (
-    <div className="mt-3 rounded-lg border border-primary/30 bg-[#f7fbf8] p-4">
+    <div className="mt-3 rounded-lg border border-primary/30 bg-background p-4">
       <p className="text-xs font-medium text-muted">Lägg till i projekt</p>
       <p className="mt-1 text-xs text-muted">
         Välj projekt och undermapp. Kopian är redigerbar och knyts till samma

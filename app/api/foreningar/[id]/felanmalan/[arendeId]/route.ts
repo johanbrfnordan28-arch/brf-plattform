@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
+import { arGiltigEpost } from "@/lib/auth/epost";
 import { skickaMejl } from "@/lib/auth/mejl";
+import {
+  FOR_MANGA,
+  inomGranser,
+  mejlTillGrans,
+  TIMME,
+} from "@/lib/begransning-server";
 import { databasArKonfigurerad, prisma } from "@/lib/db";
 import {
   arGiltigOrsak,
@@ -10,7 +17,11 @@ import {
 } from "@/lib/felanmalan/felanmalan-typer";
 import { uppdateraFelanmalan } from "@/lib/felanmalan/felanmalan-server";
 import { byggFelanmalanVidareMejl } from "@/lib/felanmalan/felanmalan-mejl";
-import { harStyrelseBehorighet } from "@/lib/auth/styrelse-behorighet";
+import {
+  farSkickaMejl,
+  harStyrelseBehorighet,
+  MEJL_KRAVER_INLOGGNING,
+} from "@/lib/auth/styrelse-behorighet";
 
 export async function PATCH(
   req: Request,
@@ -40,6 +51,30 @@ export async function PATCH(
       skickaMejlVidare?: boolean;
     };
 
+    const vidare = body.skickaMejlVidare ? body.vidareEpost?.trim() : "";
+    if (vidare) {
+      if (!(await farSkickaMejl(id))) {
+        return NextResponse.json(
+          { fel: MEJL_KRAVER_INLOGGNING },
+          { status: 403 },
+        );
+      }
+      if (!arGiltigEpost(vidare)) {
+        return NextResponse.json(
+          { fel: "Ange en giltig e-postadress att skicka vidare till." },
+          { status: 400 },
+        );
+      }
+      if (
+        !(await inomGranser([
+          { nyckel: `vidare:${id}`, max: 30, fonsterMs: TIMME },
+          mejlTillGrans(vidare),
+        ]))
+      ) {
+        return NextResponse.json({ fel: FOR_MANGA }, { status: 429 });
+      }
+    }
+
     const arende = await uppdateraFelanmalan({
       foreningId: id,
       arendeId,
@@ -59,7 +94,7 @@ export async function PATCH(
       kommentar: body.kommentar,
     });
 
-    if (body.skickaMejlVidare && body.vidareEpost?.trim()) {
+    if (vidare) {
       const forening = await prisma.forening.findUnique({ where: { id } });
       const mejl = byggFelanmalanVidareMejl({
         foreningsNamn: forening?.namn ?? "Föreningen",
@@ -68,7 +103,7 @@ export async function PATCH(
           FELANMALAN_ROLL_ETIKETT[arende.tilldeladRoll] ?? arende.tilldeladRoll,
       });
       await skickaMejl({
-        till: body.vidareEpost.trim(),
+        till: vidare,
         amne: mejl.amne,
         brodtext: mejl.brodtext,
         replyTo: arende.medlemEpost,

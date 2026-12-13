@@ -1,13 +1,21 @@
-import { createHash } from "crypto";
+import { createHmac } from "crypto";
 import { normaliseraPersonnummerSiffror } from "@/lib/personnummer-format";
 
 export { normaliseraPersonnummerSiffror } from "@/lib/personnummer-format";
 
-/** Stabil nyckel för databassökning — lagrar inte klartext personnummer. */
+/**
+ * HMAC med en serverhemlighet: utan den går nyckeln inte att räkna baklänges
+ * från de få möjliga personnumren. Byts hemligheten måste BankID kopplas om.
+ * Bara 12 siffror (så ger BankID det), annars får samma person två nycklar.
+ */
 export function personnummerTillNyckel(raw: string): string | null {
   const digits = normaliseraPersonnummerSiffror(raw);
-  if (!digits) return null;
-  return createHash("sha256").update(digits, "utf8").digest("hex");
+  if (digits?.length !== 12) return null;
+  const hemlighet = process.env.PERSONNUMMER_HEMLIGHET?.trim() ?? "";
+  if (hemlighet.length < 32) {
+    throw new Error("PERSONNUMMER_HEMLIGHET saknas eller är kortare än 32 tecken.");
+  }
+  return createHmac("sha256", hemlighet).update(digits).digest("hex");
 }
 
 /** Hämtar personnummer från Idura/Criipto JWT-claims. */
@@ -25,10 +33,6 @@ export function hamtaPersonnummerFranClaims(
       const nyckel = personnummerTillNyckel(v);
       if (nyckel) return nyckel;
     }
-  }
-  if (typeof claims.sub === "string") {
-    const nyckel = personnummerTillNyckel(claims.sub);
-    if (nyckel) return nyckel;
   }
   return null;
 }

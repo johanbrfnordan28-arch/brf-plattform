@@ -1,5 +1,6 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { DemoFilSparningNotis } from "@/components/DemoFilSparningNotis";
 import {
@@ -496,6 +497,7 @@ export function ArshjulModul() {
 
   return (
     <div className="space-y-6">
+      <EjIBruk>Påminnelser visas bara här i årshjulet. Inga mejl eller aviseringar skickas.</EjIBruk>
       <div className="max-w-3xl space-y-2">
         <p className="text-sm leading-relaxed text-muted">
           Planen räcker {ARSHJUL_PLANERING_AR} år framåt. Standardkategorierna
@@ -559,7 +561,7 @@ export function ArshjulModul() {
         </button>
       </div>
       {handelser.length === 0 && (
-        <div className="rounded-xl border border-primary/30 bg-[#eef6f0] px-4 py-4">
+        <div className="rounded-xl border border-primary/30 bg-panel px-4 py-4">
           <p className="text-sm font-semibold text-primary-dark">
             Årshjulet är tomt
           </p>
@@ -578,14 +580,14 @@ export function ArshjulModul() {
         </div>
       )}
       {importMeddelande && (
-        <p className="rounded-lg border border-primary/30 bg-[#eef6f0] px-3 py-2 text-sm text-primary-dark">
+        <p className="rounded-lg border border-primary/30 bg-panel px-3 py-2 text-sm text-primary-dark">
           {importMeddelande}
         </p>
       )}
 
       <details
         ref={formRef}
-        className="scroll-mt-28 rounded-2xl border border-primary/40 bg-[#eef6f0]"
+        className="scroll-mt-28 rounded-2xl border border-primary/40 bg-panel"
         open={skapaOppen}
       >
         <summary
@@ -1324,7 +1326,7 @@ export function ArshjulModul() {
                             return (
                               <li
                                 key={`${h.id}-${t.serieNummer}`}
-                                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f7f9f8] px-2.5 py-1.5"
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background px-2.5 py-1.5"
                               >
                                 <span
                                   className={`min-w-0 ${t.arKlar ? "text-muted line-through" : "text-foreground"}`}
@@ -1349,7 +1351,7 @@ export function ArshjulModul() {
                                     <button
                                       type="button"
                                       onClick={() => utokaHandelseSerie(h.id, 1)}
-                                      className="rounded-lg border border-primary/40 bg-white px-2 py-1 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                                      className="rounded-lg border border-primary/40 bg-white px-2 py-1 text-xs font-medium text-primary-dark hover:bg-panel"
                                     >
                                       Lägg till möte
                                     </button>
@@ -1394,7 +1396,7 @@ export function ArshjulModul() {
             })}
           </ul>
 
-          <div className="rounded-2xl border-2 border-primary/30 bg-[#eef6f0]/50 p-4 sm:p-6">
+          <div className="rounded-2xl border-2 border-primary/30 bg-panel/50 p-4 sm:p-6">
             <div className="mb-4 text-center">
               <p className="text-3xl font-bold text-primary-dark">{valtAr}</p>
               <p className="text-sm text-muted">
@@ -1491,7 +1493,7 @@ export function ArshjulModul() {
                     ? "border-red-200 bg-red-50"
                     : p.nivå === "varning"
                       ? "border-amber-200 bg-amber-50"
-                      : "border-primary/30 bg-[#eef6f0]"
+                      : "border-primary/30 bg-panel"
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">

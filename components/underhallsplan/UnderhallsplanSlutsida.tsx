@@ -364,7 +364,7 @@ export function UnderhallsplanSlutsida({
   }
 
   return (
-    <section className="rounded-2xl border-2 border-primary bg-surface shadow-md print:border-0 print:shadow-none">
+    <section className="rounded-2xl border-2 border-primary bg-surface print:border-0 print:shadow-none">
       <div className="rounded-t-2xl bg-primary px-6 py-8 text-white sm:px-10 print:rounded-none">
         <p className="text-sm font-medium text-white/80">
           Steg 7 ·{" "}
@@ -372,7 +372,7 @@ export function UnderhallsplanSlutsida({
             ? "Central grundmall"
             : "Föreningens underhållsplan"}
         </p>
-        <h2 className="mt-1 text-2xl font-bold sm:text-3xl">{titel}</h2>
+        <h2 className="mt-1 text-2xl font-semibold sm:text-3xl">{titel}</h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/90">
           {arCentralGrundmall
             ? "Sammanfattning av den centrala grunden. Ändringar här görs bara centralt — föreningar bygger egen plan och kan importera saknade delar."
@@ -439,7 +439,7 @@ export function UnderhallsplanSlutsida({
 
       <div className={`space-y-8 px-6 py-8 sm:px-10 print:px-0 print:py-4 ${lockedClass}`}>
         <PrintSida sidnummer={1} titel="Avsättning och nyckeltal">
-          <p className="rounded-lg border border-primary/20 bg-[#eef6f0]/60 px-4 py-3 text-sm leading-relaxed text-foreground">
+          <p className="rounded-lg border border-primary/20 bg-panel/60 px-4 py-3 text-sm leading-relaxed text-foreground">
             {FORKLARING_ARSBUDGET_VS_PLAN}
           </p>
 
@@ -451,7 +451,7 @@ export function UnderhallsplanSlutsida({
             avsättning kr/m²/år (steg 7 — {PLAN_BEGREPP.arsbudgetStegKort}).
           </p>
 
-          <div className="mt-6 rounded-2xl border-2 border-primary/30 bg-[#eef6f0] p-6 sm:p-8">
+          <div className="mt-6 rounded-2xl border-2 border-primary/30 bg-panel p-6 sm:p-8">
             {avsattningsYtaM2 > 0 && krPerKvmAr > 0 ? (
               <>
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-foreground">
@@ -712,7 +712,7 @@ export function UnderhallsplanSlutsida({
                   </tr>
                 ))}
               </tbody>
-              <tfoot className="border-t-2 border-border bg-[#fafcfa] font-semibold">
+              <tfoot className="border-t-2 border-border bg-background font-semibold">
                 <tr>
                   <td className="px-3 py-2">Summa</td>
                   <td className="px-3 py-2 text-right">
@@ -761,25 +761,25 @@ export function UnderhallsplanSlutsida({
                     aria-hidden
                   >
                     <div
-                      className="bg-[#2d6a4f]"
+                      className="bg-[#0f7b55]"
                       style={{
                         width: `${(rad.avsattning / rad.totaltKassaflode) * 100}%`,
                       }}
                     />
                     <div
-                      className="bg-[#b45309]"
+                      className="bg-[#b34a1f]"
                       style={{
                         width: `${(rad.besiktningar / rad.totaltKassaflode) * 100}%`,
                       }}
                     />
                     <div
-                      className="bg-[#ca8a04]"
+                      className="bg-[#c28f00]"
                       style={{
                         width: `${(rad.direktkostnader / rad.totaltKassaflode) * 100}%`,
                       }}
                     />
                     <div
-                      className="bg-[#5b21b6]"
+                      className="bg-[#3b5bb0]"
                       style={{
                         width: `${(rad.investeringPlan / rad.totaltKassaflode) * 100}%`,
                       }}
@@ -1100,7 +1100,7 @@ export function UnderhallsplanSlutsida({
             </p>
           )}
 
-          <p className="mt-4 rounded-lg border border-primary/15 bg-[#fafcfa] px-3 py-2 text-xs leading-relaxed text-foreground">
+          <p className="mt-4 rounded-lg border border-primary/15 bg-background px-3 py-2 text-xs leading-relaxed text-foreground">
             {K3_FORKLARING.underlag}
           </p>
         </PrintSida>
@@ -1209,7 +1209,7 @@ export function UnderhallsplanSlutsida({
             </p>
           )}
 
-          <p className="mt-4 rounded-lg border border-primary/15 bg-[#fafcfa] px-3 py-2 text-xs leading-relaxed text-foreground">
+          <p className="mt-4 rounded-lg border border-primary/15 bg-background px-3 py-2 text-xs leading-relaxed text-foreground">
             {PLAN_SLUTSIDA_LEVANDE_PLAN}
           </p>
         </PrintSida>
@@ -1219,7 +1219,7 @@ export function UnderhallsplanSlutsida({
           titel="Tips och råd"
           className="print:break-after-auto"
         >
-          <p className="rounded-lg border border-primary/20 bg-[#eef6f0]/60 px-4 py-3 text-sm leading-relaxed text-foreground">
+          <p className="rounded-lg border border-primary/20 bg-panel/60 px-4 py-3 text-sm leading-relaxed text-foreground">
             {PLAN_SLUTSIDA_PROFFS} Planen visar siffror och tider — nedan
             kompletterar erfarenhetsbaserade råd ({PLAN_SLUTSIDA_ERFARENHET.bygg}{" "}
             och {PLAN_SLUTSIDA_ERFARENHET.styrelse}). Använd dem tillsammans med
@@ -1300,7 +1300,7 @@ export function UnderhallsplanSlutsida({
               <button
                 type="button"
                 onClick={() => excelInputRef.current?.click()}
-                className="rounded-lg border border-primary bg-[#eef6f0] px-5 py-2.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                className="rounded-lg border border-primary bg-panel px-5 py-2.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
               >
                 Ladda upp plan från Excel
               </button>

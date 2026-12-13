@@ -37,7 +37,7 @@ function StangArendeForm({
   const [protokoll, setProtokoll] = useState(arende.protokollReferens ?? "");
 
   return (
-    <div className="rounded-xl border-2 border-primary/30 bg-[#f7fbf8] p-4">
+    <div className="rounded-xl border-2 border-primary/30 bg-background p-4">
       <p className="mb-3 font-semibold text-foreground">
         Stäng ärende {arende.arendeNr}
       </p>
@@ -144,7 +144,7 @@ function ArendeDetalj({
             {arende.stangdDatum ? ` · Stängt ${formatDatum(arende.stangdDatum)}` : ""}
           </p>
           {arende.protokollReferens && (
-            <p className="mt-1 rounded-lg border border-primary/20 bg-[#eef6f0] px-2 py-1 text-xs text-primary-dark">
+            <p className="mt-1 rounded-lg border border-primary/20 bg-panel px-2 py-1 text-xs text-primary-dark">
               📋 Protokoll: {arende.protokollReferens}
             </p>
           )}
@@ -172,7 +172,7 @@ function ArendeDetalj({
               <button
                 type="button"
                 onClick={() => setVisaStang(true)}
-                className="rounded-lg border border-primary/30 bg-[#eef6f0] px-3 py-1.5 text-xs font-semibold text-primary-dark hover:bg-[#daeee1]"
+                className="rounded-lg border border-primary/30 bg-panel px-3 py-1.5 text-xs font-semibold text-primary-dark hover:bg-panel-stark"
               >
                 Stäng ärende
               </button>
@@ -215,7 +215,7 @@ function ArendeDetalj({
               key={k.id}
               className={`rounded-xl border p-3 ${
                 k.fran === "styrelse"
-                  ? "border-primary/20 bg-[#eef6f0]"
+                  ? "border-primary/20 bg-panel"
                   : "border-border bg-white"
               }`}
             >
@@ -241,14 +241,14 @@ function ArendeDetalj({
             <button
               type="button"
               onClick={() => setKommentarFran("styrelse")}
-              className={`rounded-full border px-3 py-1 text-xs font-medium ${kommentarFran === "styrelse" ? "border-primary bg-[#e2f0e6] text-primary-dark" : "border-border text-muted"}`}
+              className={`rounded-full border px-3 py-1 text-xs font-medium ${kommentarFran === "styrelse" ? "border-primary bg-panel-stark text-primary-dark" : "border-border text-muted"}`}
             >
               Från styrelsen
             </button>
             <button
               type="button"
               onClick={() => setKommentarFran("medlem")}
-              className={`rounded-full border px-3 py-1 text-xs font-medium ${kommentarFran === "medlem" ? "border-primary bg-[#e2f0e6] text-primary-dark" : "border-border text-muted"}`}
+              className={`rounded-full border px-3 py-1 text-xs font-medium ${kommentarFran === "medlem" ? "border-primary bg-panel-stark text-primary-dark" : "border-border text-muted"}`}
             >
               Registrera svar från medlem
             </button>
@@ -359,7 +359,7 @@ export function ArendeModul({ state, onUppdatera }: Props) {
             key={val}
             type="button"
             onClick={() => { setFilterStatus(val as ArendeStatus | "alla"); setValtArendeId(null); }}
-            className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${filterStatus === val ? "border-primary bg-[#e2f0e6] text-primary-dark" : "border-border text-muted hover:text-foreground"}`}
+            className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${filterStatus === val ? "border-primary bg-panel-stark text-primary-dark" : "border-border text-muted hover:text-foreground"}`}
           >
             {label}
           </button>
@@ -379,7 +379,7 @@ export function ArendeModul({ state, onUppdatera }: Props) {
 
       {/* Nytt ärende-formulär */}
       {visaNyttForm && (
-        <form onSubmit={registreraArende} className="rounded-xl border-2 border-primary/30 bg-[#f7fbf8] p-5 space-y-3">
+        <form onSubmit={registreraArende} className="rounded-xl border-2 border-primary/30 bg-background p-5 space-y-3">
           <div className="flex items-center justify-between">
             <p className="font-semibold text-foreground">Registrera nytt ärende</p>
             <button type="button" onClick={() => setVisaNyttForm(false)} className="text-sm text-muted hover:text-foreground">Avbryt</button>
@@ -442,7 +442,7 @@ export function ArendeModul({ state, onUppdatera }: Props) {
               onClick={() => setValtArendeId(a.id === valtArendeId ? null : a.id)}
               className={`w-full rounded-xl border p-3 text-left transition-colors ${
                 valtArendeId === a.id
-                  ? "border-primary bg-[#eef6f0]"
+                  ? "border-primary bg-panel"
                   : "border-border bg-white hover:border-primary/40"
               }`}
             >

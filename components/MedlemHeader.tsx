@@ -41,7 +41,7 @@ export function MedlemHeader() {
         {styrelseInloggad ? (
           <Link
             href="/forening"
-            className="inline-flex h-9 shrink-0 items-center rounded-lg border border-primary/45 bg-white px-3.5 text-sm font-semibold text-primary-dark hover:border-primary hover:bg-[#eef6f0]"
+            className="inline-flex h-9 shrink-0 items-center rounded-lg border border-primary/45 bg-white px-3.5 text-sm font-semibold text-primary-dark hover:border-primary hover:bg-panel"
           >
             Tillbaka till föreningen
           </Link>

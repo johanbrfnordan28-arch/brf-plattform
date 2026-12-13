@@ -141,7 +141,7 @@ export function MedlemsRegisterModul({ state, onUppdatera }: Props) {
 
       {/* Nytt formulär */}
       {visaNyttForm ? (
-        <div className="rounded-xl border-2 border-primary/30 bg-[#f7fbf8] p-5 space-y-3">
+        <div className="rounded-xl border-2 border-primary/30 bg-background p-5 space-y-3">
           <div className="flex items-center justify-between">
             <p className="font-semibold text-foreground">Ny medlem</p>
             <button type="button" onClick={() => { setVisaNyttForm(false); resetForm(); }} className="text-sm text-muted hover:text-foreground">Avbryt</button>
@@ -180,7 +180,7 @@ export function MedlemsRegisterModul({ state, onUppdatera }: Props) {
         )}
         {filtrerade.map((m) =>
           redigerarId === m.id ? (
-            <div key={m.id} className="rounded-xl border-2 border-primary/30 bg-[#f7fbf8] p-4 space-y-3">
+            <div key={m.id} className="rounded-xl border-2 border-primary/30 bg-background p-4 space-y-3">
               {FormularRader}
               <div className="flex gap-2">
                 <button type="button" onClick={sparaRedigering} disabled={!formNamn.trim()} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-40">Spara</button>
@@ -204,7 +204,7 @@ export function MedlemsRegisterModul({ state, onUppdatera }: Props) {
                 <button
                   type="button"
                   onClick={() => toggleAktiv(m.id)}
-                  className={`rounded-full border px-2 py-0.5 text-xs font-medium transition-colors ${m.aktiv ? "border-primary/30 bg-[#eef6f0] text-primary-dark" : "border-border bg-surface text-muted"}`}
+                  className={`rounded-full border px-2 py-0.5 text-xs font-medium transition-colors ${m.aktiv ? "border-primary/30 bg-panel text-primary-dark" : "border-border bg-surface text-muted"}`}
                 >
                   {m.aktiv ? "Aktiv" : "Inaktiv"}
                 </button>

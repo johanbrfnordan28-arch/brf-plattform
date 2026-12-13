@@ -18,7 +18,7 @@ export function ForeningHeroEtikett() {
   }, []);
 
   return (
-    <p className="inline-flex rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-primary-dark">
+    <p className="text-sm text-muted">
       {inloggad
         ? "Inloggad · er föreningssida"
         : "Er föreningssida · inte inloggad än"}

@@ -10,6 +10,7 @@ import {
   laggTillBankIdSignatur,
   normaliseraBankIdSignaturer,
   sammanfattaBankIdSignaturer,
+  utanPersonnummerNyckel,
   type BankIdSignatur,
 } from "@/lib/bankid-signering";
 
@@ -69,6 +70,16 @@ export function signeraDriftAvtalIState(
   if (!avtal) return { ok: false, fel: "Avtalet hittades inte." };
   if (avtal.status === "godkant") {
     return { ok: true, state, avtal };
+  }
+
+  // Med verifierat BankID kan en och samma person inte företräda båda parter.
+  const motpart =
+    signatur.part === "foretag" ? avtal.foreningSignaturer : avtal.foretagSignaturer;
+  if (
+    signatur.verifierad &&
+    motpart?.some((s) => s.personnummerNyckel === signatur.personnummerNyckel)
+  ) {
+    return { ok: false, fel: "Du har redan signerat för den andra parten." };
   }
 
   if (signatur.part === "foretag") {
@@ -226,5 +237,88 @@ export function kvitteraUppdragIState(
       ...state,
       uppdrag: state.uppdrag.map((u) => (u.id === uppdrag.id ? uppdaterat : u)),
     },
+  };
+}
+
+/** Tar bort demosignaturer från ett oavslutat avtal innan en riktig läggs till. */
+export function baraVerifieradeSignaturer(state: DriftState): DriftState {
+  return {
+    ...state,
+    avtal: state.avtal.map((a) => {
+      if (a.status === "godkant") return a;
+      const foretag = (a.foretagSignaturer ?? []).filter((s) => s.verifierad);
+      return {
+        ...a,
+        status: harTillrackligaBankIdSignaturer(foretag) ? "foretag_signerat" : "skickat",
+        foretagSignaturer: foretag,
+        foreningSignaturer: (a.foreningSignaturer ?? []).filter((s) => s.verifierad),
+      };
+    }),
+  };
+}
+
+/**
+ * Styrelsens webbläsare skickar hela läget. Signaturer, status och kvittenser
+ * tas ändå alltid från serverns eget läge, och signerade avtal ändras inte.
+ */
+export function slaIhopDriftState(
+  server: DriftState | null,
+  klient: DriftState,
+): DriftState {
+  const serverAvtal = server?.avtal ?? [];
+  const serverUppdrag = server?.uppdrag ?? [];
+  const arPaborjat = (a: DriftAvtal) =>
+    a.status !== "skickat" ||
+    Boolean(a.foretagSignaturer?.length || a.foreningSignaturer?.length);
+
+  const avtal = klient.avtal.map((k): DriftAvtal => {
+    const s = serverAvtal.find((a) => a.id === k.id);
+    if (s && arPaborjat(s)) return s;
+    return {
+      ...k,
+      token: s?.token ?? k.token,
+      status: "skickat",
+      godkantNamn: undefined,
+      godkantTidpunkt: undefined,
+      foretagSignaturer: [],
+      foreningSignaturer: [],
+    };
+  });
+  // Kvittenser görs bara via uppdragslänken, aldrig via styrelsens PUT.
+  const uppdrag = klient.uppdrag.map((k): DriftUppdrag => {
+    const s = serverUppdrag.find((u) => u.id === k.id);
+    if (s?.status === "utfort") return s;
+    return {
+      ...k,
+      token: s?.token ?? k.token,
+      status: "vantar",
+      metod: undefined,
+      genomfordaPunktIds: undefined,
+      signeradNamn: undefined,
+      signeradTidpunkt: undefined,
+      signeradPersonnummerMaskerat: undefined,
+    };
+  });
+
+  // En webbläsare med gammal kopia får inte radera det som redan är signerat.
+  const saknadeAvtal = serverAvtal.filter(
+    (s) => arPaborjat(s) && !avtal.some((a) => a.id === s.id),
+  );
+  const saknadeUppdrag = serverUppdrag.filter(
+    (s) => s.status === "utfort" && !uppdrag.some((u) => u.id === s.id),
+  );
+  return {
+    ...klient,
+    avtal: [...avtal, ...saknadeAvtal],
+    uppdrag: [...uppdrag, ...saknadeUppdrag],
+  };
+}
+
+/** Avtalet som det får skickas till en webbläsare. */
+export function avtalForKlient(avtal: DriftAvtal): DriftAvtal {
+  return {
+    ...avtal,
+    foretagSignaturer: utanPersonnummerNyckel(avtal.foretagSignaturer),
+    foreningSignaturer: utanPersonnummerNyckel(avtal.foreningSignaturer),
   };
 }

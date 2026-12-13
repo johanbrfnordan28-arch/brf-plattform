@@ -43,10 +43,10 @@ export function YtaAiForslagKnapp({
         onClick={() => setVisar((v) => !v)}
         className="text-[10px] font-medium text-primary-dark underline decoration-primary/40 hover:decoration-primary"
       >
-        AI-förslag
+        Förslag (schablon, ej AI)
       </button>
       {visar && (
-        <div className="mt-1 rounded-md border border-[#d4e8da] bg-[#eef6f0]/80 px-2 py-1.5 text-[10px] text-foreground">
+        <div className="mt-1 rounded-md border border-border bg-panel/80 px-2 py-1.5 text-[10px] text-foreground">
           <p className="font-semibold text-primary-dark">
             Förslag: {forslag.kvm.toLocaleString("sv-SE")} m²
           </p>
@@ -57,7 +57,7 @@ export function YtaAiForslagKnapp({
               onApply(String(forslag.kvm));
               setVisar(false);
             }}
-            className="mt-1.5 rounded border border-primary bg-white px-2 py-0.5 text-[10px] font-medium text-primary-dark hover:bg-[#e2f0e6]"
+            className="mt-1.5 rounded border border-primary bg-white px-2 py-0.5 text-[10px] font-medium text-primary-dark hover:bg-panel-stark"
           >
             Använd förslag
           </button>

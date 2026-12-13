@@ -22,7 +22,7 @@ export default function StyrelseLoginPage() {
         <p className="text-xs font-semibold uppercase tracking-widest text-amber-800">
           {BRF_NAVET_NAMN} · Testperiod
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Logga in på er testförening
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-base text-muted">

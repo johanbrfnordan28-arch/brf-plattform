@@ -108,7 +108,7 @@ export function ArshjulBilagor({
           {bilagor.map((bilaga) => (
             <li
               key={bilaga.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f7f9f8] px-2.5 py-1.5"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background px-2.5 py-1.5"
             >
               <button
                 type="button"
@@ -144,7 +144,7 @@ export function ArshjulBilagor({
         <button
           type="button"
           onClick={() => setVisarUppladdning(true)}
-          className="mt-2 rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+          className="mt-2 rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel"
         >
           {uppladdningsEtikett}
         </button>

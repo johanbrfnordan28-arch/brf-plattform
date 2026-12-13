@@ -4,46 +4,34 @@ type ModuleCardProps = {
   title: string;
   description: string;
   href?: string;
-  icon: string;
 };
 
-const cardClassName =
-  "group flex h-full min-h-[15rem] flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm transition-all";
+const radKlass =
+  "group grid content-start gap-x-6 gap-y-1 border-b border-border py-5 sm:grid-cols-[12rem_1fr]";
 
-export function ModuleCard({ title, description, href, icon }: ModuleCardProps) {
+/** En rad i modulregistret («porttavlan»). Läggs i ett grid utan radavstånd. */
+export function ModuleCard({ title, description, href }: ModuleCardProps) {
   const body = (
     <>
-      <span
-        className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#e8f3ec] text-xl"
-        aria-hidden
-      >
-        {icon}
-      </span>
       <h3
-        className={`text-lg font-semibold text-foreground ${
-          href ? "group-hover:text-primary-dark" : ""
+        className={`font-serif text-xl font-semibold ${
+          href
+            ? "text-primary-dark underline-offset-4 group-hover:underline"
+            : "text-foreground"
         }`}
       >
         {title}
       </h3>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{description}</p>
-      {href ? (
-        <span className="mt-4 text-sm font-medium text-primary group-hover:text-primary-dark">
-          Öppna modul →
-        </span>
-      ) : null}
+      <p className="text-sm leading-relaxed text-muted">{description}</p>
     </>
   );
 
   if (!href) {
-    return <div className={cardClassName}>{body}</div>;
+    return <div className={radKlass}>{body}</div>;
   }
 
   return (
-    <Link
-      href={href}
-      className={`${cardClassName} hover:border-primary/40 hover:shadow-md`}
-    >
+    <Link href={href} className={`${radKlass} transition-colors hover:bg-panel`}>
       {body}
     </Link>
   );

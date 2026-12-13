@@ -112,7 +112,7 @@ export async function skickaForeningFakturaKlient(opts: {
   };
   if (access) headers["x-access-nyckel"] = access;
 
-  const res = await fetch(`/api/foreningar/${opts.foreningId}/faktura`, {
+  const res = await fetch(`/api/foreningar/${encodeURIComponent(opts.foreningId)}/faktura`, {
     method: "POST",
     headers,
     body: JSON.stringify({

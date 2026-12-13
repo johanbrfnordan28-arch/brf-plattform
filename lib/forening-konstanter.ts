@@ -1,6 +1,11 @@
 /** Delad konstant — undvik cirkulära importer mellan registry och kopiera-grundmall. */
 export const GRUNDMALL_FORENING_ID = "grundmall";
 
+/** Id:n hamnar i URL:er och lagringsnycklar: bara det skapaForeningIdFranNamn ger. */
+export function arGiltigtForeningId(id: unknown): id is string {
+  return typeof id === "string" && /^[a-z0-9-]{1,64}$/.test(id);
+}
+
 /** Fasta demoföreningar vid inloggning — tomt: användare skapar egna via Prova gratis. */
 export const STANDARD_TESTFORENING_IDS = [] as const;
 

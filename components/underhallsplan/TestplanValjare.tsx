@@ -21,7 +21,7 @@ export function TestplanValjare({
   if (planer.length === 0) return null;
 
   return (
-    <div className="rounded-2xl border border-dashed border-primary/50 bg-[#eef6f0] p-5 sm:p-6">
+    <div className="rounded-2xl border border-dashed border-primary/50 bg-panel p-5 sm:p-6">
       <p className="text-sm font-semibold text-primary-dark">
         Central grundmall för underhållsplanen
       </p>
@@ -73,7 +73,7 @@ export function TestplanValjare({
             className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
               aktivPlan === plan.id
                 ? "bg-primary text-white"
-                : "border border-primary bg-white text-primary-dark hover:bg-[#e2f0e6]"
+                : "border border-primary bg-white text-primary-dark hover:bg-panel-stark"
             }`}
           >
             Epokmall · {plan.kortNamn}

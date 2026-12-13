@@ -59,7 +59,7 @@ export const ARENDE_STATUS_ETIKETTER: Record<ArendeStatus, string> = {
 export const ARENDE_STATUS_FARGER: Record<ArendeStatus, string> = {
   oppet: "bg-amber-50 text-amber-800 border-amber-200",
   pagaende: "bg-blue-50 text-blue-800 border-blue-200",
-  stangt: "bg-[#eef6f0] text-primary-dark border-primary/30",
+  stangt: "bg-panel text-primary-dark border-primary/30",
 };
 
 export type ArendePrioritet = "lag" | "normal" | "hog";

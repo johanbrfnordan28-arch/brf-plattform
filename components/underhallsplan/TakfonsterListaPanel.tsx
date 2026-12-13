@@ -142,7 +142,7 @@ export function TakfonsterListaPanel({
 
   return (
     <div className="space-y-6">
-      <fieldset className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3 sm:p-4">
+      <fieldset className="rounded-lg border border-panel-stark bg-panel/40 p-3 sm:p-4">
         <legend className="px-1 text-xs font-semibold text-primary-dark">
           Del 1 — Singelfönster
         </legend>
@@ -295,13 +295,13 @@ export function TakfonsterListaPanel({
               ],
             })
           }
-          className="mt-3 w-full rounded-lg border border-dashed border-primary/40 bg-white px-3 py-2.5 text-sm font-medium text-primary hover:bg-[#eef6f0]/50"
+          className="mt-3 w-full rounded-lg border border-dashed border-primary/40 bg-white px-3 py-2.5 text-sm font-medium text-primary hover:bg-panel/50"
         >
           + Lägg till singelfönster
         </button>
       </fieldset>
 
-      <fieldset className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3 sm:p-4">
+      <fieldset className="rounded-lg border border-panel-stark bg-panel/40 p-3 sm:p-4">
         <legend className="px-1 text-xs font-semibold text-primary-dark">
           Del 2 — Kombinationer
         </legend>
@@ -493,14 +493,14 @@ export function TakfonsterListaPanel({
               ],
             })
           }
-          className="mt-3 w-full rounded-lg border border-dashed border-primary/40 bg-white px-3 py-2.5 text-sm font-medium text-primary hover:bg-[#eef6f0]/50"
+          className="mt-3 w-full rounded-lg border border-dashed border-primary/40 bg-white px-3 py-2.5 text-sm font-medium text-primary hover:bg-panel/50"
         >
           + Lägg till kombination
         </button>
       </fieldset>
 
       {!steg2Lage && totaltKr > 0 && (
-        <p className="rounded-lg border border-primary/30 bg-[#eef6f0]/50 px-3 py-2 text-sm">
+        <p className="rounded-lg border border-primary/30 bg-panel/50 px-3 py-2 text-sm">
           <span className="font-semibold text-primary-dark">
             Totalt takfönster: {formatKr(totaltKr)}
           </span>

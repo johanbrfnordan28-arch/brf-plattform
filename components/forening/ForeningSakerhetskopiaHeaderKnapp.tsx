@@ -9,7 +9,7 @@ import {
 } from "@/lib/forening-registry";
 
 const knappKlass =
-  "inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-primary/45 bg-white px-3 text-sm font-semibold text-primary-dark hover:border-primary hover:bg-[#eef6f0] disabled:opacity-50";
+  "inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-primary/45 bg-white px-3 text-sm font-semibold text-primary-dark hover:border-primary hover:bg-panel disabled:opacity-50";
 
 /** Synlig säkerhetskopia bredvid inloggning / utloggning i headern. */
 export function ForeningSakerhetskopiaHeaderKnapp() {

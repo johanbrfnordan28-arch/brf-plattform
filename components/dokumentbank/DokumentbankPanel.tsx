@@ -1,5 +1,6 @@
 "use client";
 
+import { OppnaFilKnapp, sparaUppladdadFil } from "@/components/UppladdadFil";
 import { useEffect, useState } from "react";
 import type { DokumentbankMall } from "@/components/dokumentbank/mallar";
 import {
@@ -35,14 +36,16 @@ export function DokumentbankPanel({ onVälj, aktivVal }: DokumentbankPanelProps)
     return () => window.removeEventListener(DOKUMENTBANK_EGNA_EVENT, ladda);
   }, []);
 
-  function laddaUppEgen(fil: File | null) {
+  async function laddaUppEgen(fil: File | null) {
     if (!fil) return;
-    läggTillEgenDokumentbankMall(fil.name);
+    const sparad = await sparaUppladdadFil("dokumentbank", fil);
+    if (!sparad) return;
+    läggTillEgenDokumentbankMall(fil.name, undefined, undefined, sparad);
     ladda();
   }
 
   return (
-    <div className="rounded-xl border border-primary/20 bg-[#eef6f0] p-4 sm:p-5">
+    <div className="rounded-xl border border-primary/20 bg-panel p-4 sm:p-5">
       <p className="text-sm font-semibold text-primary-dark">Dokumentbank</p>
       <p className="mt-1 text-sm leading-relaxed text-muted">
         Gemensam bank med BRF Företags mallar plus era egna uppladdningar. Välj en
@@ -55,7 +58,7 @@ export function DokumentbankPanel({ onVälj, aktivVal }: DokumentbankPanelProps)
         <p className="mt-1 text-xs text-muted">
           Uppladdade filer sparas per förening och syns bara i er dokumentbank.
         </p>
-        <label className="mt-3 inline-flex cursor-pointer rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]">
+        <label className="mt-3 inline-flex cursor-pointer rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark">
           Ladda upp till dokumentbanken
           <input
             type="file"
@@ -74,6 +77,7 @@ export function DokumentbankPanel({ onVälj, aktivVal }: DokumentbankPanelProps)
                 <span>
                   {mall.titel} · uppladdad {mall.uppladdad}
                 </span>
+                <OppnaFilKnapp fil={mall.fil} />
                 <button
                   type="button"
                   onClick={() => {
@@ -113,7 +117,7 @@ export function DokumentbankPanel({ onVälj, aktivVal }: DokumentbankPanelProps)
             <button
               type="button"
               onClick={() => onVälj(mall)}
-              className="shrink-0 rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+              className="shrink-0 rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
             >
               Använd mall
             </button>

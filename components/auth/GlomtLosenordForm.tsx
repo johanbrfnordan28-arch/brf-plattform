@@ -3,16 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { hamtaKontoKontext } from "@/lib/auth/konto-kontext";
-import {
-  begärLokaltNyttLosenord,
-  sparaNyttLosenordFranServer,
-} from "@/lib/auth/lokal-aterstallning";
-import { hamtaLokalKonto } from "@/lib/auth/lokal-konto";
-import {
-  mejlLeveransMeddelande,
-  mejlSkickades,
-} from "@/lib/auth/mejl-konfiguration";
-import { lasForeningProfil } from "@/lib/forening-registry";
+import { begärLokaltNyttLosenord } from "@/lib/auth/lokal-aterstallning";
 
 export function GlomtLosenordForm() {
   const [epost, setEpost] = useState("");
@@ -40,59 +31,21 @@ export function GlomtLosenordForm() {
     setLosenord(null);
     setLaddar(true);
 
-    const lokalKonto = hamtaLokalKonto(epost);
-    const profil = lasForeningProfil(lokalKonto?.foreningId);
-
     try {
       const res = await fetch("/api/auth/glomt-losenord", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          epost,
-          namn: lokalKonto?.namn || profil?.kontaktperson,
-          foreningsNamn: profil?.namn,
-        }),
+        body: JSON.stringify({ epost }),
       });
-      const data = (await res.json()) as {
-        fel?: string;
-        meddelande?: string;
-        tillfalligtLosenord?: string;
-        mejlVia?: string;
-      };
-
-      if (data.tillfalligtLosenord) {
-        sparaNyttLosenordFranServer(
-          epost,
-          data.tillfalligtLosenord,
-          lokalKonto?.foreningId || profil?.id,
-          lokalKonto?.namn,
-        );
-        setLosenord(data.tillfalligtLosenord);
-        setMeddelande(
-          data.meddelande || mejlLeveransMeddelande(data.mejlVia || ""),
-        );
-        return;
-      }
+      const data = (await res.json()) as { fel?: string; meddelande?: string };
 
       if (res.ok) {
-        const lokal = begärLokaltNyttLosenord(epost);
-        if (lokal.ok) {
-          setLosenord(lokal.losenord);
-          setMeddelande(
-            mejlSkickades(data.mejlVia || "")
-              ? data.meddelande || lokal.meddelande
-              : `${lokal.meddelande} ${data.meddelande || ""}`.trim(),
-          );
-          return;
-        }
-        setMeddelande(
-          data.meddelande ||
-            "Om kontot finns skickas ett nytt tillfälligt lösenord till e-postadressen.",
-        );
+        setMeddelande(data.meddelande || "Kontrollera din e-post.");
         return;
       }
 
-      if (res.status === 503 || /databas/i.test(data.fel || "")) {
+      // Demoläge utan databas: kontot finns bara i den här webbläsaren.
+      if (res.status === 503) {
         const lokal = begärLokaltNyttLosenord(epost);
         if (!lokal.ok) {
           setFel(lokal.fel);
@@ -103,15 +56,9 @@ export function GlomtLosenordForm() {
         return;
       }
 
-      setFel(data.fel || "Kunde inte skicka nytt lösenord.");
+      setFel(data.fel || "Kunde inte skicka återställningslänken.");
     } catch {
-      const lokal = begärLokaltNyttLosenord(epost);
-      if (!lokal.ok) {
-        setFel(lokal.fel);
-      } else {
-        setLosenord(lokal.losenord);
-        setMeddelande(lokal.meddelande);
-      }
+      setFel("Kunde inte nå servern.");
     } finally {
       setLaddar(false);
     }
@@ -122,10 +69,10 @@ export function GlomtLosenordForm() {
       onSubmit={skicka}
       className="mx-auto max-w-md space-y-4 rounded-2xl border border-border bg-white p-6 shadow-sm"
     >
-      <h1 className="text-xl font-bold text-foreground">Glömt lösenord</h1>
+      <h1 className="text-xl font-semibold text-foreground">Glömt lösenord</h1>
       <p className="text-sm text-muted">
-        Ange e-postadressen som användes när föreningen skapades. Ett nytt
-        tillfälligt lösenord skickas till mejlen. Du behöver inte det gamla
+        Ange e-postadressen som användes när föreningen skapades. En
+        återställningslänk skickas till mejlen. Du behöver inte det gamla
         lösenordet. Redan inne i föreningen? Gå till{" "}
         <Link href="/forening/konto" className="font-medium underline">
           Konto → Byt lösenord
@@ -153,7 +100,7 @@ export function GlomtLosenordForm() {
       ) : null}
       {meddelande ? (
         <p
-          className="rounded-lg border border-primary/30 bg-[#eef6f0] px-3 py-2 text-sm text-primary-dark"
+          className="rounded-lg border border-primary/30 bg-panel px-3 py-2 text-sm text-primary-dark"
           role="status"
         >
           {meddelande}
@@ -183,7 +130,7 @@ export function GlomtLosenordForm() {
         disabled={laddar}
         className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-50"
       >
-        {laddar ? "Skickar …" : "Skicka nytt lösenord"}
+        {laddar ? "Skickar …" : "Skicka återställningslänk"}
       </button>
       <Link
         href="/styrelse-login"

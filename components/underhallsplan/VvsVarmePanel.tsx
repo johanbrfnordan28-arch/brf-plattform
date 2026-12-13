@@ -153,7 +153,7 @@ export function VvsVarmePanel({
         kostnad. Stamventiler registreras under VVS → Stamventiler.
       </p>
 
-      <div className="flex flex-wrap items-end gap-2 rounded-lg border border-primary/30 bg-[#fafcfa] p-3">
+      <div className="flex flex-wrap items-end gap-2 rounded-lg border border-primary/30 bg-background p-3">
         <p className="mr-auto text-sm font-medium text-primary-dark">
           Antal värmestammar: {rader.length} st
         </p>
@@ -396,7 +396,7 @@ export function VvsVarmePanel({
                 </div>
               </div>
               {formateraVarmeStamHojd(post) && (
-                <p className="mt-3 rounded-lg border border-primary/20 bg-[#eef6f0]/60 px-3 py-2 text-sm text-primary-dark">
+                <p className="mt-3 rounded-lg border border-primary/20 bg-panel/60 px-3 py-2 text-sm text-primary-dark">
                   Total stamhöjd: {formateraVarmeStamHojd(post)}
                 </p>
               )}
@@ -421,7 +421,7 @@ export function VvsVarmePanel({
                     {post.radiatorGrupper.map((grupp, gruppIndex) => (
                       <li
                         key={grupp.id}
-                        className="rounded-lg border border-border bg-[#fafcfa] p-3"
+                        className="rounded-lg border border-border bg-background p-3"
                       >
                         <div className="mb-2 flex items-center justify-between gap-2">
                           <span className="text-xs font-medium text-foreground">
@@ -551,7 +551,7 @@ export function VvsVarmePanel({
                       ],
                     })
                   }
-                  className="mt-3 rounded-lg border border-primary/40 px-3 py-2 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                  className="mt-3 rounded-lg border border-primary/40 px-3 py-2 text-xs font-medium text-primary-dark hover:bg-panel"
                 >
                   + Lägg till radiatorer
                 </button>

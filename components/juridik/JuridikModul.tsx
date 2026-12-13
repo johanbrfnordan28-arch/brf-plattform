@@ -1,5 +1,7 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
+import { OppnaFilKnapp, sparaUppladdadFil, taBortUppladdadFil } from "@/components/UppladdadFil";
 import { useEffect, useRef, useState } from "react";
 import {
   domMappar,
@@ -80,11 +82,14 @@ export function JuridikModul() {
     }));
   }
 
-  function läggTillDom(mappId: string, fil: File | null) {
+  async function läggTillDom(mappId: string, fil: File | null) {
     if (!fil) return;
+    const sparad = await sparaUppladdadFil("juridik", fil);
+    if (!sparad) return;
     const dokument: JuridikUppladdatDokument = {
       id: skapaDokumentId(),
       filnamn: fil.name,
+      fil: sparad,
       uppladdad: new Date().toLocaleDateString("sv-SE"),
     };
     setBibliotek((current) => ({
@@ -100,6 +105,7 @@ export function JuridikModul() {
   }
 
   function taBortDom(mappId: string, dokumentId: string) {
+    taBortUppladdadFil(bibliotek.mappar[mappId]?.dokument.find((d) => d.id === dokumentId));
     setBibliotek((current) => ({
       ...current,
       mappar: {
@@ -113,10 +119,12 @@ export function JuridikModul() {
     }));
   }
 
-  function läggTillTips(fil?: File | null) {
+  async function läggTillTips(fil?: File | null) {
     const titel = tipsTitel.trim();
     const text = tipsText.trim();
     if (!titel || !text) return;
+    const sparad = fil ? await sparaUppladdadFil("juridik", fil) : null;
+    if (fil && !sparad) return;
     const tips: JuridikTipsRad = {
       id: skapaJuridikId("tips"),
       titel,
@@ -124,6 +132,7 @@ export function JuridikModul() {
       kategori: tipsKategori,
       uppladdad: new Date().toLocaleDateString("sv-SE"),
       filnamn: fil?.name,
+      fil: sparad ?? undefined,
     };
     setBibliotek((current) => ({
       ...current,
@@ -136,6 +145,7 @@ export function JuridikModul() {
   }
 
   function taBortTips(id: string) {
+    taBortUppladdadFil(bibliotek.tips.find((t) => t.id === id));
     setBibliotek((current) => ({
       ...current,
       tips: current.tips.filter((t) => t.id !== id),
@@ -150,11 +160,11 @@ export function JuridikModul() {
 
   return (
     <div className="space-y-10">
-      <section className="rounded-2xl border-2 border-primary/35 bg-[#eef6f0] p-5 sm:p-6">
+      <section className="rounded-2xl border-2 border-primary/35 bg-panel p-5 sm:p-6">
         <p className="text-xs font-semibold uppercase tracking-wide text-primary-dark">
           Viktigt att veta
         </p>
-        <h2 className="mt-2 text-xl font-bold text-foreground">
+        <h2 className="mt-2 text-xl font-semibold text-foreground">
           {juridikStyrelseAnsvar.rubrik}
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-foreground">
@@ -255,7 +265,7 @@ export function JuridikModul() {
                 </p>
                 {tips.filnamn && (
                   <p className="mt-2 text-xs text-muted">
-                    Bilaga: {tips.filnamn} · {tips.uppladdad}
+                    Bilaga: {tips.filnamn} · {tips.uppladdad} <OppnaFilKnapp fil={tips.fil} />
                   </p>
                 )}
                 {!tips.filnamn && (
@@ -277,12 +287,12 @@ export function JuridikModul() {
             <button
               type="button"
               onClick={() => setVisarTipsForm(true)}
-              className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+              className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
             >
               Lägg till tips eller råd
             </button>
           ) : (
-            <div className="rounded-xl border border-dashed border-primary/40 bg-[#eef6f0]/50 p-4 sm:p-5">
+            <div className="rounded-xl border border-dashed border-primary/40 bg-panel/50 p-4 sm:p-5">
               <p className="text-sm font-semibold text-foreground">
                 Nytt tips till biblioteket
               </p>
@@ -394,7 +404,7 @@ function DomMappRad({
         aria-expanded={öppen}
       >
         <span
-          className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#e2f0e6] text-sm text-primary-dark"
+          className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-panel-stark text-sm text-primary-dark"
           aria-hidden
         >
           {öppen ? "−" : "+"}
@@ -405,7 +415,7 @@ function DomMappRad({
           </span>
           <span className="mt-1 block text-sm text-muted">{mapp.beskrivning}</span>
           {antal > 0 && (
-            <span className="mt-2 inline-block rounded-full bg-[#eef6f0] px-2.5 py-0.5 text-xs font-medium text-primary-dark">
+            <span className="mt-2 inline-block rounded-full bg-panel px-2.5 py-0.5 text-xs font-medium text-primary-dark">
               {antal} {antal === 1 ? "dom" : "domar"}
             </span>
           )}
@@ -425,7 +435,7 @@ function DomMappRad({
               {plattformDomar.map((dom) => (
                 <li
                   key={dom.id}
-                  className="rounded-lg border border-primary/30 bg-[#eef6f0]/60 px-3 py-3 sm:px-4"
+                  className="rounded-lg border border-primary/30 bg-panel/60 px-3 py-3 sm:px-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
@@ -467,6 +477,7 @@ function DomMappRad({
                     </p>
                     <p className="text-xs text-muted">Uppladdad {doc.uppladdad}</p>
                   </div>
+                  <OppnaFilKnapp fil={doc.fil} />
                   <button
                     type="button"
                     onClick={() => onTaBort(doc.id)}
@@ -488,18 +499,19 @@ function DomMappRad({
               <button
                 type="button"
                 onClick={onVisaUppladdning}
-                className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
               >
                 Ladda upp ytterligare vägledande dom
               </button>
             ) : (
-              <div className="rounded-lg border border-dashed border-primary/40 bg-[#eef6f0]/50 p-4">
+              <div className="rounded-lg border border-dashed border-primary/40 bg-panel/50 p-4">
                 <p className="text-sm font-medium text-foreground">
                   Ladda upp dom till gemensamt bibliotek
                 </p>
                 <p className="mt-1 text-xs text-muted">
                   PDF eller annat dokument — syns för alla föreningar (demo).
                 </p>
+                <EjIBruk>Det gemensamma biblioteket delas inte: domen syns bara i den här webbläsaren.</EjIBruk>
                 <label className="mt-3 inline-flex cursor-pointer rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark">
                   Välj fil
                   <input

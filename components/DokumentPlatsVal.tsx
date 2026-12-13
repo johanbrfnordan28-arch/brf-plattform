@@ -66,7 +66,7 @@ export function DokumentPlatsVal({ typer, aktuellNyckel, onChange, disabled }: P
   if (synligaTyper.length === 0) return null;
 
   return (
-    <fieldset className="space-y-2 rounded-lg border border-border bg-[#f7f9f8] p-3" disabled={disabled}>
+    <fieldset className="space-y-2 rounded-lg border border-border bg-background p-3" disabled={disabled}>
       <legend className="px-1 text-xs font-medium text-foreground">
         Visa även i (valfritt)
       </legend>

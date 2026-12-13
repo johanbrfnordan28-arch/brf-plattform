@@ -115,7 +115,7 @@ export function BesiktningUpphandlingPanel({
   }
 
   return (
-    <div className="mt-4 space-y-4 rounded-xl border border-primary/30 bg-[#eef6f0] p-4">
+    <div className="mt-4 space-y-4 rounded-xl border border-primary/30 bg-panel p-4">
       <div>
         <h3 className="text-sm font-semibold text-primary-dark">
           Upphandla {tjanst.rubrik.toLowerCase()}
@@ -181,7 +181,7 @@ export function BesiktningUpphandlingPanel({
                   <button
                     type="button"
                     onClick={() => onOppnaProtokoll(rad.filnamn!)}
-                    className="mt-1 mr-3 rounded-lg border border-primary/40 px-3 py-1 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                    className="mt-1 mr-3 rounded-lg border border-primary/40 px-3 py-1 text-xs font-medium text-primary-dark hover:bg-panel"
                   >
                     Öppna
                   </button>
@@ -205,7 +205,7 @@ export function BesiktningUpphandlingPanel({
         )}
         {onLaddaUppProtokollFil ? (
           <label
-            className={`mt-3 inline-flex cursor-pointer rounded-lg border border-primary bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0] ${laddarUpp ? "pointer-events-none opacity-50" : ""}`}
+            className={`mt-3 inline-flex cursor-pointer rounded-lg border border-primary bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel ${laddarUpp ? "pointer-events-none opacity-50" : ""}`}
           >
             {laddarUpp ? "Laddar upp…" : "Ladda upp nytt protokoll"}
             <input
@@ -254,7 +254,7 @@ export function BesiktningUpphandlingPanel({
               <summary className="cursor-pointer text-xs font-medium text-primary-dark">
                 Visa FFU — förfrågningsunderlag
               </summary>
-              <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-[#f7f9f8] p-2 text-xs text-muted">
+              <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-background p-2 text-xs text-muted">
                 {genereraBesiktningUnderlagText(tjanstId, uppladdadeFilnamn)}
               </pre>
             </details>
@@ -262,7 +262,7 @@ export function BesiktningUpphandlingPanel({
               <summary className="cursor-pointer text-xs font-medium text-primary-dark">
                 Visa anbudsformulär (det entreprenören fyller i)
               </summary>
-              <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-[#f7f9f8] p-2 text-xs text-muted">
+              <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-background p-2 text-xs text-muted">
                 {genereraBesiktningAnbudsformularText(tjanstId, uppladdadeFilnamn)}
               </pre>
             </details>
@@ -325,7 +325,7 @@ export function BesiktningUpphandlingPanel({
                   }
                   ladda();
                 }}
-                className="rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0] sm:col-span-2 sm:w-fit"
+                className="rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel sm:col-span-2 sm:w-fit"
               >
                 {bestallning?.status === "godkant" ? "Skapa ny beställning" : "Skapa beställning"}
               </button>

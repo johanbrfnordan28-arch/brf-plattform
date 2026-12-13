@@ -776,7 +776,7 @@ export function ForeningGrunduppgifterPanel() {
         </button>
         <Link
           href="/forening/underhallsplan#grund"
-          className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+          className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
         >
           Öppna underhållsplan steg 1
         </Link>

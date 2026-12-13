@@ -88,7 +88,7 @@ export function UtfördaBesiktningarPanel({
               onClick={() => toggleBesiktning(besiktning.id)}
               className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                 isActive
-                  ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                  ? "border-primary bg-panel-stark text-primary-dark"
                   : "border-border bg-background text-foreground hover:border-primary/50"
               }`}
             >
@@ -121,7 +121,7 @@ export function UtfördaBesiktningarPanel({
 
               <div className="mt-3 space-y-3">
                 {besiktning.id === "sotning" && (
-                  <div className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+                  <div className="rounded-lg border border-panel-stark bg-panel/40 p-3">
                     <label className="flex cursor-pointer items-start gap-2">
                       <input
                         type="checkbox"

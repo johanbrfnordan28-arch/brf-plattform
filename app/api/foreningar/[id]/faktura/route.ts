@@ -1,5 +1,14 @@
 import { NextResponse } from "next/server";
-import { harStyrelseBehorighet } from "@/lib/auth/styrelse-behorighet";
+import { enRad } from "@/lib/auth/epost";
+import {
+  FOR_MANGA,
+  inomGranser,
+  TIMME,
+} from "@/lib/begransning-server";
+import {
+  farSkickaMejl,
+  MEJL_KRAVER_INLOGGNING,
+} from "@/lib/auth/styrelse-behorighet";
 import { meddelaSigneratKundavtal } from "@/lib/forening-avtal-meddelande";
 import type { ForeningFakturaUppgifter } from "@/lib/forening-faktura";
 
@@ -43,9 +52,8 @@ export async function POST(
   ctx: { params: Promise<{ id: string }> },
 ) {
   const { id } = await ctx.params;
-  const behorighet = await harStyrelseBehorighet(req, id);
-  if (!behorighet.ok) {
-    return NextResponse.json({ fel: "Saknar behörighet." }, { status: 403 });
+  if (!(await farSkickaMejl(id))) {
+    return NextResponse.json({ fel: MEJL_KRAVER_INLOGGNING }, { status: 403 });
   }
 
   try {
@@ -56,8 +64,17 @@ export async function POST(
       antalLagenheter?: number;
       undertecknare?: unknown;
     };
+    // Mottagarna är fasta (ekonomi och personal), så gränsen gäller per förening.
+    if (
+      !(await inomGranser([
+        { nyckel: `faktura:${id}`, max: 5, fonsterMs: 24 * TIMME },
+      ]))
+    ) {
+      return NextResponse.json({ fel: FOR_MANGA }, { status: 429 });
+    }
+
     const resultat = await meddelaSigneratKundavtal({
-      foreningsNamn: body.foreningsNamn?.trim() || "Föreningen",
+      foreningsNamn: enRad(body.foreningsNamn) || "Föreningen",
       organisationsnummer: body.organisationsnummer?.trim() ?? "",
       faktura: lasFaktura(body.faktura),
       antalLagenheter: Number(body.antalLagenheter) || 0,

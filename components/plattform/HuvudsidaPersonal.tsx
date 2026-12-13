@@ -35,7 +35,7 @@ export function HuvudsidaPersonal() {
       {personal ? (
         <section
           id="personal-foreningar"
-          className="scroll-mt-24 border-t border-border bg-[#f4f6f5]"
+          className="scroll-mt-24 border-t border-border bg-background"
           aria-label="Föreningar i databasen"
         >
           <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
@@ -44,7 +44,7 @@ export function HuvudsidaPersonal() {
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                   Personal · Styrelse-Navet
                 </p>
-                <h2 className="mt-1 text-xl font-bold text-foreground">
+                <h2 className="mt-1 text-xl font-semibold text-foreground">
                   Föreningar i databasen
                 </h2>
                 <p className="mt-1 text-sm text-muted">
@@ -55,7 +55,7 @@ export function HuvudsidaPersonal() {
               </div>
               <Link
                 href={PLATTFORM_START_PATH}
-                className="inline-flex shrink-0 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-foreground hover:border-primary/40 hover:bg-[#eef6f0]"
+                className="inline-flex shrink-0 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-foreground hover:border-primary/40 hover:bg-panel"
               >
                 Övrig personalöversikt
               </Link>

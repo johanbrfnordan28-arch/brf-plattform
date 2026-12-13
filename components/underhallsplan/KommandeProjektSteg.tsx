@@ -169,7 +169,7 @@ export function KommandeProjektSteg({
         </p>
       )}
 
-      <div className="rounded-xl border border-[#d4e8da] bg-[#eef6f0]/50 px-4 py-3">
+      <div className="rounded-xl border border-border bg-panel/50 px-4 py-3">
         <p className="text-sm font-semibold text-primary-dark">
           Länkning från underhållsplanen
         </p>
@@ -208,7 +208,7 @@ export function KommandeProjektSteg({
                       const p = projekt.find((x) => x.id === öppetProjektId);
                       if (p) flyttaAtgardTill(p, a);
                     }}
-                    className="shrink-0 rounded border border-primary px-2 py-0.5 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                    className="shrink-0 rounded border border-primary px-2 py-0.5 text-xs font-medium text-primary-dark hover:bg-panel-stark"
                   >
                     → öppet projekt
                   </button>
@@ -358,7 +358,7 @@ export function KommandeProjektSteg({
                             {p.atgarder.map((a) => (
                               <li
                                 key={`${a.komponent}-${a.underkomponentId}`}
-                                className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#eef6f0]/60 px-2.5 py-1.5 text-sm"
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-panel/60 px-2.5 py-1.5 text-sm"
                               >
                                 <span>
                                   {a.planeratAr} · {a.komponent} — {a.etikett}
@@ -390,7 +390,7 @@ export function KommandeProjektSteg({
                               <button
                                 type="button"
                                 onClick={() => flyttaAtgardTill(p, a)}
-                                className="w-full rounded-md border border-dashed border-primary/40 px-2.5 py-1.5 text-left text-xs hover:bg-[#e2f0e6]"
+                                className="w-full rounded-md border border-dashed border-primary/40 px-2.5 py-1.5 text-left text-xs hover:bg-panel-stark"
                               >
                                 + {a.planeratAr} · {a.komponent} — {a.etikett}
                               </button>

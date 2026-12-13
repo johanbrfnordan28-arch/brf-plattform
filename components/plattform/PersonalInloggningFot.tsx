@@ -9,12 +9,12 @@ export function PersonalInloggningFot() {
   return (
     <section
       id="personal"
-      className="scroll-mt-24 border-t border-border bg-[#f4f6f5]"
+      className="scroll-mt-24 border-t border-border bg-background"
       aria-label="Personalinloggning"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+          <p className="text-sm font-semibold text-muted">
             Personal · Styrelse-Navet
           </p>
           <p className="mt-1 max-w-xl text-sm text-muted">
@@ -24,7 +24,7 @@ export function PersonalInloggningFot() {
         </div>
         <Link
           href={PLATTFORM_LOGIN_PATH}
-          className="inline-flex shrink-0 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-[#eef6f0]"
+          className="inline-flex shrink-0 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-panel"
         >
           Logga in som personal
         </Link>

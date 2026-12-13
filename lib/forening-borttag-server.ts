@@ -130,6 +130,7 @@ export async function raderaForeningMedKonton(foreningId: string): Promise<void>
   await prisma.foreningMedlem.deleteMany({ where: { foreningId } });
   await prisma.inloggningsHistorik.deleteMany({ where: { foreningId } });
   await prisma.forening.delete({ where: { id: foreningId } });
+  await raderaForeningFilerIMolnet(foreningId).catch((e) => console.error("Filstädning misslyckades", foreningId, e));
 
   for (const m of medlemmar) {
     const kvar = await prisma.foreningMedlem.count({

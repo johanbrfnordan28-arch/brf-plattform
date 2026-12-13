@@ -84,7 +84,7 @@ function ForeningKort({
   const visaDemo = !egen && !arSailorForening(forening.id);
 
   return (
-    <div className="overflow-hidden rounded-2xl border-2 border-border bg-white shadow-sm transition-shadow hover:shadow-md">
+    <div className="overflow-hidden rounded-2xl border-2 border-border bg-white shadow-sm transition-shadow">
       <div className="flex items-center gap-4 p-5">
         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary text-2xl font-bold text-white shadow-sm">
           {ini}
@@ -94,7 +94,7 @@ function ForeningKort({
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-lg font-bold text-foreground">{forening.namn}</p>
             {kund ? (
-              <span className="rounded-full border border-primary/40 bg-[#eef6f0] px-2 py-0.5 text-xs font-semibold text-primary-dark">
+              <span className="rounded-full border border-primary/40 bg-panel px-2 py-0.5 text-xs font-semibold text-primary-dark">
                 Kund
               </span>
             ) : egen ? (
@@ -408,15 +408,9 @@ export function StyrelseLoginModul({ lage = "test" }: StyrelseLoginModulProps) {
         if (data.forening) {
           importeraForeningFranServer(data.forening, data.accessNyckel);
         }
-        // Spara lösenordet lokalt så det syns under Konto även om kuvert saknas
         const sparadEpost = (data.epost || epost).trim().toLowerCase();
-        sparaLokalKonto({
-          epost: sparadEpost,
-          losenord,
-          foreningId: data.foreningId,
-          namn: "",
-          roll: "Ledamot",
-        });
+        const { taBortLokaltKonto } = await import("@/lib/auth/lokal-konto");
+        taBortLokaltKonto(sparadEpost);
         sparaLokalSession({
           epost: sparadEpost,
           foreningId: data.foreningId,
@@ -557,7 +551,7 @@ export function StyrelseLoginModul({ lage = "test" }: StyrelseLoginModulProps) {
         <label className="block">
           <span className="sr-only">Sök förening</span>
           <div className="flex overflow-hidden rounded-2xl border-2 border-primary/40 bg-white shadow-sm focus-within:border-primary">
-            <span className="flex items-center bg-[#eef6f0] px-3 text-sm font-semibold text-primary-dark">
+            <span className="flex items-center bg-panel px-3 text-sm font-semibold text-primary-dark">
               Sök
             </span>
             <input
@@ -720,7 +714,7 @@ export function StyrelseLoginModul({ lage = "test" }: StyrelseLoginModulProps) {
             </p>
           </div>
         ) : null}
-        <h2 className="text-base font-bold text-foreground">
+        <h2 className="text-base font-semibold text-foreground">
           Logga in med e-post och lösenord
         </h2>
         <p className="mt-1 text-sm text-muted">
@@ -755,7 +749,7 @@ export function StyrelseLoginModul({ lage = "test" }: StyrelseLoginModulProps) {
               <button
                 type="button"
                 onClick={() => setVisaLosenord((synlig) => !synlig)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-xs font-medium text-primary-dark hover:bg-panel"
                 aria-pressed={visaLosenord}
                 aria-label={visaLosenord ? "Dölj lösenord" : "Visa lösenord"}
               >
@@ -799,7 +793,7 @@ export function StyrelseLoginModul({ lage = "test" }: StyrelseLoginModulProps) {
           </button>
         </form>
         {bankidKopplaMeddelande ? (
-          <p className="mt-3 rounded-lg border border-primary/30 bg-[#eef6f0] px-3 py-2 text-sm text-primary-dark">
+          <p className="mt-3 rounded-lg border border-primary/30 bg-panel px-3 py-2 text-sm text-primary-dark">
             {bankidKopplaMeddelande}
           </p>
         ) : null}
@@ -815,7 +809,7 @@ export function StyrelseLoginModul({ lage = "test" }: StyrelseLoginModulProps) {
           </p>
           <a
             href={bankidStartUrl}
-            className="mt-3 inline-flex w-full items-center justify-center rounded-lg border-2 border-primary/40 bg-white px-4 py-2.5 text-sm font-semibold text-primary-dark hover:bg-[#eef6f0]"
+            className="mt-3 inline-flex w-full items-center justify-center rounded-lg border-2 border-primary/40 bg-white px-4 py-2.5 text-sm font-semibold text-primary-dark hover:bg-panel"
           >
             Identifiera med BankID
           </a>

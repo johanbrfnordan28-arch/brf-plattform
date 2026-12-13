@@ -36,7 +36,7 @@ export function PlattformGdprPanel() {
       }
       const r = data.resultat;
       setMeddelande(
-        `Klart. Konto ${r.kontoRaderat ? "raderat" : "fanns inte"}, ${r.inloggningar} inloggningar, ${r.intresseanmalningar} intresseanmälningar och ${r.mejl} mejl raderade, ${r.felanmalningarAnonymiserade} felanmälningar anonymiserade.`,
+        `Klart. Konto ${r.kontoRaderat ? "raderat" : "fanns inte"}, ${r.inloggningar} inloggningar, ${r.intresseanmalningar} intresseanmälningar och ${r.mejl} mejl raderade, ${r.felanmalningarAnonymiserade} felanmälningar anonymiserade, ${r.foreningskontakter} föreningskontakter rensade (be styrelsen byta även i sin webbläsare, annars kan de gamla uppgifterna sparas tillbaka).${r.sakerhetskopiorKvar ? ` OBS: ${r.sakerhetskopiorKvar} säkerhetskopior kan fortfarande innehålla adressen och får hanteras för hand.` : ""}`,
       );
       setBekrafta("");
     } catch {
@@ -48,14 +48,14 @@ export function PlattformGdprPanel() {
 
   return (
     <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-foreground">
+      <h2 className="text-lg font-semibold text-foreground">
         Personuppgifter på begäran
       </h2>
       <p className="mt-1 text-sm text-muted">
         När någon begär ut eller vill få sina uppgifter raderade. Sök på
         e-postadressen. Exporten innehåller konto, styrelseuppdrag,
-        inloggningshistorik, intresseanmälningar, felanmälningar och skickade
-        mejl. Gäller begäran en hel förening använder ni «Exportera data» i
+        inloggningshistorik, intresseanmälningar, felanmälningar, mejlkopior,
+        föreningsuppgifter, signaturer och en lista över säkerhetskopior. Gäller begäran en hel förening använder ni «Exportera data» i
         föreningslistan ovan.
       </p>
 
@@ -96,7 +96,9 @@ export function PlattformGdprPanel() {
         <p className="text-sm font-semibold text-red-950">Radera personen</p>
         <p className="mt-1 text-xs text-red-900">
           Raderar konto, inloggningshistorik, intresseanmälningar och mejl.
-          Felanmälningar tillhör föreningen och anonymiseras i stället. Gäller
+          Felanmälningar tillhör föreningen och anonymiseras i stället.
+          Avtalssignaturer, godkända villkor, säkerhetskopior och data i
+          användarnas webbläsare raderas inte. Gäller
           det en boende bör begäran normalt komma via föreningen. Går inte att
           ångra.
         </p>

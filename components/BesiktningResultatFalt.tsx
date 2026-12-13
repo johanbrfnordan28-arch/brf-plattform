@@ -46,7 +46,7 @@ export function BesiktningResultatFalt({ typ, varden, onChange }: Props) {
   }
 
   return (
-    <div className="space-y-3 rounded-lg border border-border bg-[#f7f9f8] p-3">
+    <div className="space-y-3 rounded-lg border border-border bg-background p-3">
       {typ === "ovk" ? (
         <div>
           <p className="text-sm font-medium text-foreground">Antal anmärkningar i protokollet</p>

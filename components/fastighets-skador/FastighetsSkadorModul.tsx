@@ -189,7 +189,7 @@ export function FastighetsSkadorModul() {
     <div className="space-y-8">
       {/* Information */}
       <div className="space-y-4">
-        <div className="rounded-xl border border-primary/25 bg-[#eef6f0]/50 p-4 sm:p-5">
+        <div className="rounded-xl border border-primary/25 bg-panel/50 p-4 sm:p-5">
           <p className="text-sm font-semibold text-foreground">
             Vägledning för styrelsen
           </p>

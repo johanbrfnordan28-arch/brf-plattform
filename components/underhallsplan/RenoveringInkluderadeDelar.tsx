@@ -31,7 +31,7 @@ export function RenoveringInkluderadeDelar({
   }
 
   return (
-    <div className="rounded-lg border border-[#d4e8da] bg-white px-3 py-3">
+    <div className="rounded-lg border border-border bg-white px-3 py-3">
       <p className="text-xs font-semibold text-primary-dark">
         Ingick i samma projekt (valfritt)
       </p>

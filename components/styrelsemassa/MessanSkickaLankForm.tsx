@@ -73,7 +73,7 @@ export function MessanSkickaLankForm({
       className={
         inlagd
           ? "mt-4 space-y-3"
-          : `space-y-4 rounded-2xl border border-dashed border-primary/40 bg-[#eef6f0]/60 p-5 shadow-sm ${kompakt ? "" : "sm:p-6"}`
+          : `space-y-4 rounded-2xl border border-dashed border-primary/40 bg-panel/60 p-5 shadow-sm ${kompakt ? "" : "sm:p-6"}`
       }
     >
       {!inlagd ? (
@@ -156,7 +156,7 @@ export function MessanSkickaLankForm({
         className={
           inlagd
             ? "brf-knapp-neutral mt-1 px-5 py-2.5 text-sm disabled:opacity-60"
-            : "rounded-lg border border-primary bg-white px-5 py-2.5 text-sm font-semibold text-primary-dark hover:bg-[#e2f0e6] disabled:opacity-60"
+            : "rounded-lg border border-primary bg-white px-5 py-2.5 text-sm font-semibold text-primary-dark hover:bg-panel-stark disabled:opacity-60"
         }
       >
         {skickar ? "Skickar…" : "Mejla länk till mig"}

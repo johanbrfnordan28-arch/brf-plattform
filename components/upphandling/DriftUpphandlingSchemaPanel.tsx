@@ -78,7 +78,7 @@ export function DriftUpphandlingSchemaPanel({ kategoriNamn }: Props) {
   }
 
   return (
-    <div className="rounded-xl border-2 border-dashed border-primary/40 bg-[#eef6f0]/60 p-4">
+    <div className="rounded-xl border-2 border-dashed border-primary/40 bg-panel/60 p-4">
       <p className="text-sm font-semibold text-primary-dark">
         Schema och avtalsvillkor — {kategori}
       </p>
@@ -130,7 +130,7 @@ export function DriftUpphandlingSchemaPanel({ kategoriNamn }: Props) {
         <button
           type="button"
           onClick={uppdateraFranRondering}
-          className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+          className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
         >
           Hämta aktuellt schema från rondering
         </button>
@@ -139,7 +139,7 @@ export function DriftUpphandlingSchemaPanel({ kategoriNamn }: Props) {
             <button
               type="button"
               onClick={() => laddaNedBilaga(bilaga, "komplett")}
-              className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+              className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
             >
               Ladda ner schema + villkor
             </button>

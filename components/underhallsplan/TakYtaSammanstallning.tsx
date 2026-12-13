@@ -44,7 +44,7 @@ export function TakYtaSammanstallning({
   }
 
   return (
-    <div className="mt-3 rounded-lg border border-[#d4e8da] bg-[#eef6f0]/30 px-3 py-2">
+    <div className="mt-3 rounded-lg border border-border bg-panel/30 px-3 py-2">
       <p className="text-xs font-semibold text-primary-dark">
         Sammanställning takyta
       </p>
@@ -89,7 +89,7 @@ export function TakYtaSammanstallning({
             onClick={() =>
               onApplyGrundSummaTillRegister(String(Math.round(grundKvm)))
             }
-            className="mt-2 rounded border border-primary px-2 py-1 text-[10px] font-medium text-primary-dark hover:bg-[#e2f0e6]"
+            className="mt-2 rounded border border-primary px-2 py-1 text-[10px] font-medium text-primary-dark hover:bg-panel-stark"
           >
             För över grundsumma till takyta
           </button>

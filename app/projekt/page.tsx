@@ -44,7 +44,7 @@ export default function ProjektPage() {
       icon="📐"
       intro="Större åtgärder behöver inte börja i kaos. Styrelsen gör ett enkelt förarbete — vi hjälper till med struktur, dokument och uppföljning resten av vägen."
     >
-      <div className="rounded-xl border border-primary/40 bg-[#eef6f0] p-5 sm:p-6">
+      <div className="rounded-xl border border-primary/40 bg-panel p-5 sm:p-6">
         <p className="text-sm font-semibold text-primary-dark">Stöd och hjälp finns</p>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Ni behöver inte bygga hela projektpaketet själva från dag ett. Börja med det
@@ -75,7 +75,7 @@ export default function ProjektPage() {
               key={punkt.titel}
               className="flex gap-4 rounded-xl border border-border bg-background/80 p-4"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e8f3ec] text-sm font-bold text-primary-dark">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-panel text-sm font-bold text-primary-dark">
                 {index + 1}
               </span>
               <div>
@@ -121,7 +121,7 @@ export default function ProjektPage() {
         </ul>
       </ContentSection>
 
-      <div className="rounded-2xl border border-dashed border-primary/40 bg-[#e8f3ec]/50 p-6 sm:p-8">
+      <div className="rounded-2xl border border-dashed border-primary/40 bg-panel/50 p-6 sm:p-8">
         <h3 className="font-semibold text-primary-dark">Vill ni komma igång?</h3>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Skapa er förening och börja med ett enkelt förarbete — eller prata med oss om

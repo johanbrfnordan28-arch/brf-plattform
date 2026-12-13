@@ -1,5 +1,6 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
 import { useMemo, useState } from "react";
 import { OppnaStangKnapp } from "@/components/OppnaStangKnapp";
 import {
@@ -21,6 +22,7 @@ import {
 } from "@/components/medlemmar/renovering-medlems-signering-lager";
 import {
   byggOverenskommelseBrodtext,
+  MEJL_EJ_SKICKAT,
   registreraOverenskommelseMejl,
 } from "@/components/lagenhetsarkiv/overenskommelse-mejl";
 
@@ -156,11 +158,15 @@ export function MedlemsKravPanel({
       });
 
       for (const till of styrelseEposter) {
-        await registreraOverenskommelseMejl({
+        const post = await registreraOverenskommelseMejl({
           till,
           amne: `Överenskommelse renovering — lght ${lagenhetsnummer} (styrelsegranskning)`,
           brodtext,
         });
+        if (post.via === "lokal") {
+          setMeddelande(MEJL_EJ_SKICKAT);
+          return;
+        }
       }
 
       uppdatera({
@@ -228,11 +234,15 @@ export function MedlemsKravPanel({
         signeringLank: lank,
       });
 
-      await registreraOverenskommelseMejl({
+      const post = await registreraOverenskommelseMejl({
         till: epost,
         amne: `Överenskommelse renovering — lght ${lagenhetsnummer} (signera med BankID)`,
         brodtext,
       });
+      if (post.via === "lokal") {
+        setMeddelande(MEJL_EJ_SKICKAT);
+        return;
+      }
 
       uppdatera({
         ...medlemsKrav,
@@ -250,7 +260,8 @@ export function MedlemsKravPanel({
   }
 
   return (
-    <div className="rounded-2xl border border-primary/25 bg-[#fafcfa] p-4">
+    <div className="rounded-2xl border border-primary/25 bg-background p-4">
+      <EjIBruk>Länken till medlemmen fungerar bara i den här webbläsaren, inte på medlemmens egen enhet.</EjIBruk>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h4 className="font-semibold text-foreground">
@@ -365,7 +376,7 @@ export function MedlemsKravPanel({
                         key={punkt.id}
                         className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 ${
                           punkt.ingar
-                            ? "border-primary/30 bg-[#fafcfa]"
+                            ? "border-primary/30 bg-background"
                             : "border-border bg-background"
                         }`}
                       >
@@ -421,7 +432,7 @@ export function MedlemsKravPanel({
                         onClick={() =>
                           laggTillPunkt(grupp.sektionId, grupp.sektionEtikett)
                         }
-                        className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                        className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel"
                       >
                         Lägg till punkt
                       </button>
@@ -463,7 +474,7 @@ export function MedlemsKravPanel({
               type="button"
               disabled={skickar || !redanStyrelse}
               onClick={() => void mejlaTillMedlem()}
-              className="rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary-dark hover:bg-[#eef6f0] disabled:opacity-50"
+              className="rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary-dark hover:bg-panel disabled:opacity-50"
             >
               {redanSkickad
                 ? "Mejla uppdaterad version till medlem"

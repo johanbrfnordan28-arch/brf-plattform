@@ -54,7 +54,7 @@ export function DokumentSparaVal({
   const valgKlass = (aktiv: boolean) =>
     `flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${
       aktiv
-        ? "border-primary bg-[#eef6f0] ring-1 ring-primary/25"
+        ? "border-primary bg-panel ring-1 ring-primary/25"
         : "border-border bg-white hover:border-primary/40"
     }`;
 

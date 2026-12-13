@@ -142,22 +142,22 @@ function gemensamDokumentCss(tema: DokumentLayoutTema): string {
   const { namn, tagline, webb } = STYRELSE_NAVET_DOC;
   return `
     .doc-tema { ${temaVariabler(tema)} font-family: var(--doc-font); font-size: var(--doc-base); }
-    body.doc-root { line-height: 1.55; color: #1a2e22; }
+    body.doc-root { line-height: 1.55; color: #1d2621; }
     .doc-sheet { max-width: 760px; margin: 0 auto; }
     .doc-ram {
-      border: 2px solid #5a9a6e;
+      border: 2px solid #2f5d46;
       border-radius: 12px;
       background: #fff;
       box-shadow:
-        0 4px 28px rgba(26, 46, 34, 0.08),
-        inset 0 0 0 4px #eef6f0;
+        0 4px 28px rgba(29, 38, 33, 0.08),
+        inset 0 0 0 4px #e9eeea;
       overflow: hidden;
     }
     .doc-header {
-      background: linear-gradient(120deg, #1a2e22 0%, #2a6b42 55%, #3d8f5c 100%);
+      background: #1f4332;
       color: #fff;
       padding: 1rem var(--doc-pad-x) 1.15rem;
-      border-bottom: 4px solid #7bc995;
+      border-bottom: 4px solid #2f5d46;
     }
     .doc-brand-rad {
       display: flex;
@@ -196,22 +196,22 @@ function gemensamDokumentCss(tema: DokumentLayoutTema): string {
     }
     .doc-body {
       padding: var(--doc-pad-y) var(--doc-pad-x);
-      background: linear-gradient(180deg, #fcfdfc 0%, #fff 48px);
+      background: #fff;
     }
     .doc-h1 { font-size: var(--doc-h1); font-weight: 700; margin: 0 0 1rem; }
-    .doc-h2 { font-size: 1.08rem; font-weight: 650; margin: 1.35rem 0 0.55rem; color: #1a3d28; }
-    .doc-h3 { font-size: 1rem; font-weight: 600; margin: 1.1rem 0 0.4rem; color: #234832; }
+    .doc-h2 { font-size: 1.08rem; font-weight: 650; margin: 1.35rem 0 0.55rem; color: #1f4332; }
+    .doc-h3 { font-size: 1rem; font-weight: 600; margin: 1.1rem 0 0.4rem; color: #1f4332; }
     .doc-p { margin: 0; font-size: inherit; }
     .doc-para { margin: 0.65rem 0; text-align: left; }
     .doc-para:first-child { margin-top: 0; }
-    .doc-label { margin: 0.85rem 0 0.2rem; font-weight: 600; font-size: 0.88rem; color: #2d5a3d; }
-    .doc-meta { font-size: 0.82rem; color: #5a6b60; margin-bottom: 1rem; }
+    .doc-label { margin: 0.85rem 0 0.2rem; font-weight: 600; font-size: 0.88rem; color: #1f4332; }
+    .doc-meta { font-size: 0.82rem; color: #55625b; margin-bottom: 1rem; }
     .doc-sid-info {
       font-family: system-ui, sans-serif;
       font-size: 0.82rem;
-      color: #2d5a3d;
-      background: #eef6f0;
-      border: 1px solid #c5d9cc;
+      color: #1f4332;
+      background: #e9eeea;
+      border: 1px solid #d5dcd7;
       border-radius: 8px;
       padding: 0.5rem 0.75rem;
       margin: 0 auto 1rem;
@@ -225,11 +225,11 @@ function gemensamDokumentCss(tema: DokumentLayoutTema): string {
       gap: 0.5rem;
       padding: 0.65rem var(--doc-pad-x);
       font-size: 0.75rem;
-      color: #5a6b60;
-      background: #f4f9f6;
-      border-top: 1px solid #d8e8de;
+      color: #55625b;
+      background: #f6f7f5;
+      border-top: 1px solid #d5dcd7;
     }
-    .doc-sheet-footer strong { color: #1a3d28; font-weight: 650; }
+    .doc-sheet-footer strong { color: #1f4332; font-weight: 650; }
     @media print {
       body.doc-root {
         padding: 0 !important;
@@ -240,8 +240,8 @@ function gemensamDokumentCss(tema: DokumentLayoutTema): string {
       .doc-ram {
         box-shadow: none;
         border-radius: 0;
-        border: 1.5pt solid #5a9a6e;
-        box-shadow: inset 0 0 0 3pt #eef6f0;
+        border: 1.5pt solid #2f5d46;
+        box-shadow: inset 0 0 0 3pt #e9eeea;
       }
       .doc-body { background: #fff; }
       .doc-sheet-footer { display: none !important; }
@@ -254,8 +254,8 @@ function gemensamDokumentCss(tema: DokumentLayoutTema): string {
         justify-content: space-between;
         align-items: center;
         font-size: 8.5pt;
-        color: #3d5246;
-        border-top: 0.5pt solid #5a9a6e;
+        color: #55625b;
+        border-top: 0.5pt solid #2f5d46;
         padding-top: 2mm;
         font-family: system-ui, sans-serif;
       }
@@ -267,8 +267,8 @@ function gemensamDokumentCss(tema: DokumentLayoutTema): string {
         right: 12mm;
         justify-content: space-between;
         font-size: 8pt;
-        color: #2d5a3d;
-        border-bottom: 0.5pt solid #c5d9cc;
+        color: #1f4332;
+        border-bottom: 0.5pt solid #d5dcd7;
         padding-bottom: 2mm;
         font-family: system-ui, sans-serif;
       }
@@ -377,9 +377,9 @@ export function byggDokumentPreviewHtml(options: ByggDokumentPreviewOptions): st
   <title>${escapeHtml(options.titel)} — ${escapeHtml(STYRELSE_NAVET_DOC.namn)}</title>
   <style>
     * { box-sizing: border-box; }
-    body.doc-root { margin: 0; min-height: 100vh; padding: 1.25rem 1rem 2rem; background: linear-gradient(180deg, #e8f2ec 0%, #f4f8f5 160px); }
+    body.doc-root { margin: 0; min-height: 100vh; padding: 1.25rem 1rem 2rem; background: #f6f7f5; }
     .doc-verktyg { font-family: system-ui, sans-serif; font-size: 0.85rem; margin: 0 auto 1rem; max-width: 760px; }
-    .doc-verktyg button { padding: 0.45rem 0.9rem; cursor: pointer; border-radius: 8px; border: 1px solid #5a9a6e; background: #eef6f0; font-weight: 600; color: #1a3d28; }
+    .doc-verktyg button { padding: 0.45rem 0.9rem; cursor: pointer; border-radius: 8px; border: 1px solid #2f5d46; background: #e9eeea; font-weight: 600; color: #1f4332; }
     @page { size: A4; margin: 18mm 14mm 22mm 14mm; }
     ${gemensamDokumentCss(tema)}
   </style>
@@ -410,16 +410,16 @@ export function dokumentRedigerareCss(tema: DokumentLayoutTema): string {
     .doc-edit-root .doc-sheet { margin: 0; max-width: none; }
     .doc-edit-root .doc-ram { box-shadow: none; }
     .doc-edit-root .doc-sid-info { display: none; }
-    .doc-avsnitt-wrap { margin-top: 1rem; border-top: 1px dashed #c5d9cc; padding-top: 1rem; }
+    .doc-avsnitt-wrap { margin-top: 1rem; border-top: 1px dashed #d5dcd7; padding-top: 1rem; }
     .doc-avsnitt-rad { margin-bottom: 0.75rem; }
     .doc-avsnitt-rad textarea {
       width: 100%; min-height: 4.5rem; resize: vertical;
-      border: 1px solid #d8e4dc; border-radius: 8px; padding: 0.65rem 0.75rem;
-      font-family: inherit; font-size: 0.92rem; line-height: 1.5; color: #1a2e22;
-      background: #fcfdfc;
+      border: 1px solid #d5dcd7; border-radius: 8px; padding: 0.65rem 0.75rem;
+      font-family: inherit; font-size: 0.92rem; line-height: 1.5; color: #1d2621;
+      background: #fff;
     }
-    .doc-avsnitt-rad textarea:focus { outline: 2px solid rgba(90,154,110,0.35); border-color: #5a9a6e; }
-    .doc-avsnitt-hint { font-size: 0.75rem; color: #5a6b60; margin-top: 0.25rem; }
+    .doc-avsnitt-rad textarea:focus { outline: 2px solid rgba(47,93,70,0.35); border-color: #2f5d46; }
+    .doc-avsnitt-hint { font-size: 0.75rem; color: #55625b; margin-top: 0.25rem; }
   `;
 }
 

@@ -370,7 +370,7 @@ export function Renoveringshistorik({
 
       <div className={`mt-6 space-y-6 ${lockedClass}`}>
         {renoveringar.some((r) => (r.kostnadKr ?? 0) > 0) && planKostnader && (
-          <p className="rounded-lg border border-primary/20 bg-[#eef6f0]/60 px-3 py-2 text-xs leading-relaxed text-foreground">
+          <p className="rounded-lg border border-primary/20 bg-panel/60 px-3 py-2 text-xs leading-relaxed text-foreground">
             Planeringsunderlag från steg 1: index per år, upphandling{" "}
             {planKostnader.upphandlingProcent}% och projektledning{" "}
             {planKostnader.projektledningProcent}% på entreprenadkostnaden.
@@ -394,7 +394,7 @@ export function Renoveringshistorik({
                     onClick={() => onToggleKomponent(name)}
                     className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                       isActive
-                        ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                        ? "border-primary bg-panel-stark text-primary-dark"
                         : "border-border bg-background text-foreground hover:border-primary/50"
                     }`}
                   >
@@ -693,7 +693,7 @@ export function Renoveringshistorik({
                   </>
                   )}
                   {oppenRenoveringId === item.id && listRedigerarId !== item.id && planerade.length > 0 && (
-                    <div className="mt-3 rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/50 px-3 py-2.5">
+                    <div className="mt-3 rounded-lg border border-panel-stark bg-panel/50 px-3 py-2.5">
                       <p className="text-xs font-semibold text-primary-dark">
                         {planerade.length === 1
                           ? "Kommande åtgärd i underhållsplanen"
@@ -896,7 +896,7 @@ export function Renoveringshistorik({
           </div>
           <button
             type="submit"
-            className="mt-4 rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+            className="mt-4 rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
           >
             Spara utfört arbete
           </button>

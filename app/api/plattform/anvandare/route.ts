@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
 import { databasArKonfigurerad } from "@/lib/db";
-import { lasSession } from "@/lib/auth/session";
+import { fornyaSessionCookie, lasSession } from "@/lib/auth/session";
 import {
   listaPlattformAnvandare,
   skapaPlattformAnvandare,
   uppdateraPlattformAnvandare,
 } from "@/lib/auth/auth-tjanst";
-import {
-  hamtaPersonalStartkonto,
-  listaPlattformAdminEposter,
-} from "@/lib/auth/projekt-admin";
+import { listaPlattformAdminEposter } from "@/lib/auth/projekt-admin";
 
 async function kravPlattformSession() {
   const session = await lasSession();
@@ -26,19 +23,16 @@ export async function GET() {
   }
 
   if (!databasArKonfigurerad()) {
-    const anvandare = listaPlattformAdminEposter().map((epost) => {
-      const special = hamtaPersonalStartkonto(epost);
-      return {
-        id: `demo-${epost}`,
-        epost,
-        namn: special?.namn || "Plattformsadmin",
-        aktiv: true,
-        senasteInloggning: null,
-        skapadTidpunkt: new Date().toISOString(),
-        arAllowlist: true,
-        bankidKopplad: false,
-      };
-    });
+    const anvandare = listaPlattformAdminEposter().map((epost) => ({
+      id: `demo-${epost}`,
+      epost,
+      namn: "Plattformsadmin",
+      aktiv: true,
+      senasteInloggning: null,
+      skapadTidpunkt: new Date().toISOString(),
+      arAllowlist: true,
+      bankidKopplad: false,
+    }));
     return NextResponse.json({ anvandare, demoLage: true });
   }
 
@@ -106,12 +100,22 @@ export async function PATCH(req: Request) {
     if (!body.kontoId?.trim()) {
       return NextResponse.json({ fel: "Ange kontoId." }, { status: 400 });
     }
+    const egetKonto = body.kontoId === session.kontoId;
+    if (egetKonto && body.aktiv !== undefined) {
+      return NextResponse.json(
+        { fel: "Du kan inte ändra status på ditt eget konto." },
+        { status: 400 },
+      );
+    }
     const anvandare = await uppdateraPlattformAnvandare({
       kontoId: body.kontoId,
       namn: body.namn,
       losenord: body.losenord,
       aktiv: body.aktiv,
     });
+    if (egetKonto && body.losenord) {
+      await fornyaSessionCookie(session, anvandare.sessionVersion);
+    }
     return NextResponse.json({ ok: true, anvandare });
   } catch (e) {
     return NextResponse.json(

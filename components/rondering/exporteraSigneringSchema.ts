@@ -111,11 +111,11 @@ export function oppnaSchemaGranskningPdf(
   <meta charset="utf-8" />
   <title>Granska schema — ${escapeHtml(foreningsNamn)}</title>
   <style>
-    body { font-family: Georgia, "Times New Roman", serif; color: #1a2e22; margin: 2rem auto; max-width: 760px; line-height: 1.45; }
+    body { font-family: Georgia, "Times New Roman", serif; color: #1d2621; margin: 2rem auto; max-width: 760px; line-height: 1.45; }
     h1 { font-size: 1.45rem; margin-bottom: 0.2rem; }
-    h2 { font-size: 1.15rem; margin: 1.6rem 0 0.2rem; border-bottom: 1px solid #c5d5cb; padding-bottom: 0.2rem; }
+    h2 { font-size: 1.15rem; margin: 1.6rem 0 0.2rem; border-bottom: 1px solid #d5dcd7; padding-bottom: 0.2rem; }
     h3 { font-size: 1rem; margin: 1rem 0 0.3rem; }
-    .meta, .roll { color: #3d5246; font-size: 0.92rem; }
+    .meta, .roll { color: #55625b; font-size: 0.92rem; }
     ol { padding-left: 1.2rem; }
     li { margin: 0.45rem 0; }
     .beskrivning { font-size: 0.92rem; margin-top: 0.15rem; }

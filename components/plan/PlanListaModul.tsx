@@ -123,7 +123,7 @@ function ValjByggnadsPeriod({ grundmall, onKlar }: ValjByggnadsPeriodProps) {
             key={mall.id}
             type="button"
             onClick={() => { setValdMall(mall); setBekrafta(true); }}
-            className="group flex flex-col rounded-lg border border-border bg-white p-3 text-left transition-colors hover:border-primary/50 hover:bg-[#f7fbf8]"
+            className="group flex flex-col rounded-lg border border-border bg-white p-3 text-left transition-colors hover:border-primary/50 hover:bg-background"
           >
             <span className="text-xs font-semibold text-primary-dark">
               {mall.period}
@@ -205,7 +205,7 @@ export function PlanListaModul() {
           Grundmall
         </h2>
         {grundmall && (
-          <div className="rounded-xl border-2 border-primary/30 bg-[#eef6f0] p-5">
+          <div className="rounded-xl border-2 border-primary/30 bg-panel p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -240,7 +240,7 @@ export function PlanListaModul() {
                 <button
                   type="button"
                   onClick={() => setVisaPeriodValjare((v) => !v)}
-                  className="rounded-lg border border-primary/30 bg-white px-3 py-2 text-sm font-medium text-primary-dark transition-colors hover:bg-[#daeee1]"
+                  className="rounded-lg border border-primary/30 bg-white px-3 py-2 text-sm font-medium text-primary-dark transition-colors hover:bg-panel-stark"
                   title="Välj byggnadsperiod för förifyllning"
                 >
                   {visaPeriodValjare ? "Dölj ↑" : "Välj period ▾"}
@@ -248,7 +248,7 @@ export function PlanListaModul() {
                 <button
                   type="button"
                   onClick={() => router.push(`/forening/plan/${GRUNDMALL_PLAN_ID}`)}
-                  className="rounded-lg border border-primary/30 bg-white px-3 py-2 text-sm font-medium text-primary-dark transition-colors hover:bg-[#daeee1]"
+                  className="rounded-lg border border-primary/30 bg-white px-3 py-2 text-sm font-medium text-primary-dark transition-colors hover:bg-panel-stark"
                 >
                   Redigera
                 </button>
@@ -360,7 +360,7 @@ export function PlanListaModul() {
 
           {/* Skapa ny plan */}
           {skaparPlan ? (
-            <div className="rounded-xl border-2 border-dashed border-primary/30 bg-[#f7fbf8] p-4">
+            <div className="rounded-xl border-2 border-dashed border-primary/30 bg-background p-4">
               <p className="mb-2 text-sm font-medium text-foreground">
                 Namn på den nya planen
               </p>

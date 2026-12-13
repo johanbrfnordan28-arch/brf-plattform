@@ -142,7 +142,7 @@ export function PlattformStyrelsemassaPanel() {
 
   return (
     <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-foreground">
+      <h2 className="text-lg font-semibold text-foreground">
         Inbjudningar och mässa
       </h2>
       <p className="mt-1 text-sm text-muted">
@@ -168,7 +168,7 @@ export function PlattformStyrelsemassaPanel() {
         ).map(([etikett, varde]) => (
           <div
             key={etikett}
-            className="rounded-xl border border-border bg-[#fafcfa] px-3 py-4 text-center"
+            className="rounded-xl border border-border bg-background px-3 py-4 text-center"
           >
             <p className="text-2xl font-bold text-foreground">{varde}</p>
             <p className="text-xs text-muted">{etikett}</p>
@@ -215,7 +215,7 @@ export function PlattformStyrelsemassaPanel() {
                   <span
                     className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
                       rad.status === "skapade_test"
-                        ? "bg-[#eef6f0] text-primary-dark"
+                        ? "bg-panel text-primary-dark"
                         : "bg-amber-50 text-amber-900"
                     }`}
                   >

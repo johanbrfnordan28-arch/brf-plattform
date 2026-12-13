@@ -56,7 +56,7 @@ export function RonderingForeningEgenskaper({
   }
 
   return (
-    <div className="rounded-xl border border-primary/20 bg-[#eef6f0]/50 p-4 sm:p-5">
+    <div className="rounded-xl border border-primary/20 bg-panel/50 p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold text-foreground">
@@ -71,7 +71,7 @@ export function RonderingForeningEgenskaper({
           <button
             type="button"
             onClick={hamtaFranUnderhallsplan}
-            className="rounded-lg border border-primary bg-white px-3 py-2 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+            className="rounded-lg border border-primary bg-white px-3 py-2 text-xs font-medium text-primary-dark hover:bg-panel"
           >
             Hämta från underhållsplan
           </button>

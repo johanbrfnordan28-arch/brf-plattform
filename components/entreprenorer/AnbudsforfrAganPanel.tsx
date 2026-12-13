@@ -73,7 +73,7 @@ export function AnbudsforfrAganPanel({ valda, onStang }: Props) {
     "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
 
   return (
-    <div className="rounded-xl border-2 border-primary/30 bg-[#eef6f0] p-5 shadow-sm">
+    <div className="rounded-xl border-2 border-primary/30 bg-panel p-5 shadow-sm">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold text-foreground">
@@ -206,7 +206,7 @@ export function AnbudsforfrAganPanel({ valda, onStang }: Props) {
       </div>
 
       <p className="mt-3 text-xs text-muted">
-        "Öppna i e-postklient" öppnar din e-post med mottagarna och meddelandet
+        ”Öppna i e-postklient” öppnar din e-post med mottagarna och meddelandet
         förifyllt. Du kan granska och skicka därifrån.
       </p>
     </div>

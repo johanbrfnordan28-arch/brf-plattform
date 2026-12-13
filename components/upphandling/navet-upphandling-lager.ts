@@ -37,6 +37,7 @@ export type NavetUnderlagDokument = {
   /** Valfri data-URL för mindre filer i demo (localStorage). */
   dataUrl?: string;
   uppladdad?: string;
+  fil?: import("@/lib/forening-fil-lagring").DeladFil;
 };
 
 export type NavetUnderlag = {

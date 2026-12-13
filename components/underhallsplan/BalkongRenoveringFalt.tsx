@@ -54,7 +54,7 @@ export function BalkongRenoveringFalt({
   }
 
   return (
-    <div className="rounded-lg border border-primary/25 bg-[#fafcfa] p-3 space-y-3">
+    <div className="rounded-lg border border-primary/25 bg-background p-3 space-y-3">
       <p className="text-xs font-semibold text-primary-dark">
         Balkong — typ och åtgärd
       </p>

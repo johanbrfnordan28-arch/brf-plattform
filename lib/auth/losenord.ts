@@ -1,3 +1,4 @@
+import { hashSync, verifySync } from "@node-rs/argon2";
 import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 
 const SCRYPT_N = 16384;
@@ -17,20 +18,28 @@ export function genereraTillfalligtLosenord(langd = 12): string {
   return ut;
 }
 
+/** argon2id (bibliotekets standard: 19 MiB, 2 varv). */
 export function hashLosenord(losenord: string): string {
-  const salt = randomBytes(16).toString("hex");
-  const hash = scryptSync(losenord, salt, KEYLEN, {
-    N: SCRYPT_N,
-    r: SCRYPT_R,
-    p: SCRYPT_P,
-  }).toString("hex");
-  return `scrypt$${salt}$${hash}`;
+  return hashSync(losenord);
 }
 
+/** Äldre scrypt-hashar byts ut vid nästa lyckade inloggning. */
+export function behoverNyHash(lagratHash: string): boolean {
+  return !lagratHash.startsWith("$argon2id$");
+}
+
+// Synkron med flit: en Promise i «if (!verifieraLosenord(…))» skulle släppa in alla.
 export function verifieraLosenord(
   losenord: string,
   lagratHash: string,
 ): boolean {
+  if (!behoverNyHash(lagratHash)) {
+    try {
+      return verifySync(lagratHash, losenord);
+    } catch {
+      return false;
+    }
+  }
   const delar = lagratHash.split("$");
   if (delar.length !== 3 || delar[0] !== "scrypt") return false;
   const salt = delar[1]!;

@@ -20,7 +20,7 @@ export function Footer() {
   const brand = isForening ? foreningsNamn : "Styrelse-Navet";
 
   return (
-    <footer className="border-t border-border bg-surface">
+    <footer className="border-t border-border bg-panel">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>

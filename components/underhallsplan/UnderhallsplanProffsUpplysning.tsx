@@ -5,7 +5,7 @@
 export function UnderhallsplanProffsUpplysning() {
   return (
     <aside
-      className="scroll-mt-24 rounded-2xl border border-primary/30 bg-gradient-to-b from-[#eef6f0] to-white p-5 sm:p-6"
+      className="scroll-mt-24 rounded-2xl border border-primary/30 bg-panel p-5 sm:p-6"
       aria-labelledby="underhallsplan-proffs-rubrik"
     >
       <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary-dark">
@@ -13,7 +13,7 @@ export function UnderhallsplanProffsUpplysning() {
       </p>
       <h2
         id="underhallsplan-proffs-rubrik"
-        className="mt-2 text-lg font-bold text-foreground sm:text-xl"
+        className="mt-2 text-lg font-semibold text-foreground sm:text-xl"
       >
         Låt en professionell part ta fram planen — sedan blir den levande
       </h2>

@@ -30,10 +30,10 @@ export function SkapaForeningPaForeningssidan() {
   if (!visaSkapa) return null;
 
   return (
-    <div className="border-b border-primary/30 bg-[#eef6f0]">
+    <div className="border-b border-primary/30 bg-panel">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <p className="text-sm font-semibold text-primary-dark">Ny förening</p>
-        <h2 className="mt-1 text-2xl font-bold text-foreground">
+        <h2 className="mt-1 text-2xl font-semibold text-foreground">
           Skapa vår förening
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-muted">

@@ -266,7 +266,7 @@ export function PlattformBjudInForeningPanel() {
 
   return (
     <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-foreground">Bjud in föreningar</h2>
+      <h2 className="text-lg font-semibold text-foreground">Bjud in föreningar</h2>
       <p className="mt-1 text-sm text-muted">
         Skapa en personlig mall, skicka inbjudan till en namngiven person, eller
         dela mäss-länk till huvudsidan.
@@ -459,7 +459,7 @@ export function PlattformBjudInForeningPanel() {
             <p className="text-sm text-muted">Inga sparade mallar ännu.</p>
           )}
 
-          <form onSubmit={(e) => void sparaMall(e)} className="space-y-3 rounded-xl border border-dashed border-primary/30 bg-[#fafcfa] p-4">
+          <form onSubmit={(e) => void sparaMall(e)} className="space-y-3 rounded-xl border border-dashed border-primary/30 bg-background p-4">
             <h3 className="font-semibold text-foreground">
               {redigerarMallId ? "Redigera mall" : "Ny personlig mall"}
             </h3>
@@ -550,7 +550,7 @@ export function PlattformBjudInForeningPanel() {
             Efter styrelsemässan: dela länken muntligt, QR eller mejla via
             formuläret på huvudsidan.
           </p>
-          <div className="rounded-xl border border-border bg-[#fafcfa] p-4">
+          <div className="rounded-xl border border-border bg-background p-4">
             <p className="font-medium text-foreground">Länk till huvudsidan (mässa)</p>
             <p className="mt-1 break-all font-mono text-xs text-muted">
               {massaLank || "—"}
@@ -565,7 +565,7 @@ export function PlattformBjudInForeningPanel() {
               </button>
             ) : null}
           </div>
-          <div className="rounded-xl border border-border bg-[#fafcfa] p-4">
+          <div className="rounded-xl border border-border bg-background p-4">
             <p className="font-medium text-foreground">Kort QR-länk (/massa)</p>
             <p className="mt-1 break-all font-mono text-xs text-muted">
               {massaQrLank || "—"}

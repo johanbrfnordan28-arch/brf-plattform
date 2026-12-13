@@ -36,7 +36,7 @@ export const STATUS_FARGER: Record<ByggarbeteStatus, string> = {
   "offert-skickad": "bg-amber-50 text-amber-800 border-amber-200",
   "offert-mottagen": "bg-sky-50 text-sky-800 border-sky-200",
   pagaende: "bg-blue-50 text-blue-800 border-blue-200",
-  klar: "bg-[#eef6f0] text-primary-dark border-primary/30",
+  klar: "bg-panel text-primary-dark border-primary/30",
 };
 
 export const STATUS_IKONER: Record<ByggarbeteStatus, string> = {

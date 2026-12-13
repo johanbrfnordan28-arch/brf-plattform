@@ -223,7 +223,7 @@ export function RenoveringDelFormular({
               key={typ.id}
               className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs ${
                 form.arbetsTyp === typ.id
-                  ? "border-primary bg-[#e2f0e6] font-medium text-primary-dark"
+                  ? "border-primary bg-panel-stark font-medium text-primary-dark"
                   : "border-border"
               }`}
             >
@@ -299,7 +299,7 @@ export function RenoveringDelFormular({
               )}
             </label>
             {form.underhallAtgardId === "fonster-malning" && (
-              <p className="rounded-md bg-[#f7fbf8] px-2.5 py-1.5 text-xs text-muted sm:col-span-2">
+              <p className="rounded-md bg-background px-2.5 py-1.5 text-xs text-muted sm:col-span-2">
                 Efter 2–3 målningsomgångar rekommenderas normalt en renovering.
                 Ange målarens rekommendation nedan så planeras rätt åtgärd nästa
                 gång.
@@ -371,7 +371,7 @@ export function RenoveringDelFormular({
               key={alt.id}
               className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs ${
                 form.underhallBesiktning === alt.id
-                  ? "border-primary bg-[#e2f0e6] font-medium text-primary-dark"
+                  ? "border-primary bg-panel-stark font-medium text-primary-dark"
                   : "border-border"
               }`}
             >

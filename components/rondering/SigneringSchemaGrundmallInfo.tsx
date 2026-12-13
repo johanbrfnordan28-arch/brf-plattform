@@ -1,7 +1,7 @@
 /** Kort vägledning — själva schemat ligger i hopfällbara sektioner under. */
 export function SigneringSchemaGrundmallInfo() {
   return (
-    <div className="rounded-xl border border-primary/30 bg-[#eef6f0] p-4 text-sm">
+    <div className="rounded-xl border border-primary/30 bg-panel p-4 text-sm">
       <p className="font-semibold text-primary-dark">Schemat är uppdelat i delar</p>
       <p className="mt-2 leading-relaxed text-foreground">
         Öppna en sektion i taget (till exempel Utvändigt, Invändigt eller

@@ -95,7 +95,7 @@ export function OffertForfraganForm() {
           {OFFERT_KONTAKTPERSONER.map((person) => (
             <label
               key={person.id}
-              className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-white px-3 py-2.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-[#eef6f0]"
+              className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-white px-3 py-2.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-panel"
             >
               <input
                 type="radio"
@@ -201,7 +201,7 @@ export function OffertForfraganForm() {
         />
       </label>
 
-      <p className="rounded-lg border border-primary/20 bg-[#eef6f0] px-3 py-2 text-xs text-primary-dark">
+      <p className="rounded-lg border border-primary/20 bg-panel px-3 py-2 text-xs text-primary-dark">
         {ABK_09_LANG}
       </p>
 

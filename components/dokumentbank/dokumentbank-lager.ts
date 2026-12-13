@@ -1,3 +1,4 @@
+import { taBortUppladdadFil } from "@/components/UppladdadFil";
 import type { DokumentbankMall } from "@/components/dokumentbank/mallar";
 import { filtreraMallarForUpphandling } from "@/components/dokumentbank/mallar";
 import { safeSetLocalStorage } from "@/lib/localStorage";
@@ -13,6 +14,7 @@ export function dokumentbankEgnaStorageKey(): string {
 
 export type EgenDokumentbankMall = DokumentbankMall & {
   uppladdad: string;
+  fil?: import("@/lib/forening-fil-lagring").DeladFil;
 };
 
 export function skapaEgenMallId(): string {
@@ -57,11 +59,13 @@ export function läggTillEgenDokumentbankMall(
   filnamn: string,
   titel?: string,
   textInnehall?: string,
+  fil?: EgenDokumentbankMall["fil"],
 ): EgenDokumentbankMall {
   const mall: EgenDokumentbankMall = {
     id: skapaEgenMallId(),
     titel: titel?.trim() || filnamn.replace(/\.[^.]+$/, ""),
     filnamn: filnamn.trim(),
+    fil,
     beskrivning: "Uppladdad av styrelsen i er förenings dokumentbank.",
     omrade: "ovrig",
     uppladdad: new Date().toLocaleDateString("sv-SE"),
@@ -73,6 +77,7 @@ export function läggTillEgenDokumentbankMall(
 }
 
 export function taBortEgenDokumentbankMall(id: string): void {
+  taBortUppladdadFil(lasEgnaDokumentbankMallar().find((m) => m.id === id));
   sparaEgnaDokumentbankMallar(
     lasEgnaDokumentbankMallar().filter((m) => m.id !== id),
   );

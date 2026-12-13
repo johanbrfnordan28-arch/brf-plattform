@@ -13,6 +13,12 @@ import {
  * Körs före React på /forening/aktivera och /forening?ny=1.
  */
 const INLINE_AKTIVERA_BODY = `
+    var skapadHar = false;
+    try {
+      skapadHar = sessionStorage.getItem("${NYSS_SKAPAD_FLAG_KEY}") === id ||
+        sessionStorage.getItem("${PENDING_AKTIV_FORENING_KEY}") === id;
+    } catch (eFlik) {}
+    if (skapadHar) {
     var profilKey = "brf-f-" + id + "--${FORENING_PROFIL_BASE_KEY}";
     function lasProfilJson(raw) {
       if (!raw) return null;
@@ -98,6 +104,7 @@ const INLINE_AKTIVERA_BODY = `
           "brf_senast_profil=" + encodeURIComponent(profilJson) + ";path=/;max-age=7200;SameSite=Lax";
       }
     } catch (e3) {}
+    }
 `;
 
 /**
@@ -116,7 +123,7 @@ export function genereraForeningAktiveraInlineScript(): string {
     }
 ${INLINE_AKTIVERA_BODY}
     var mal = new URLSearchParams({ ny: "1", foreningId: id, namn: namn });
-    window.location.replace("/forening?" + mal.toString());
+    window.location.replace(skapadHar ? "/forening?" + mal.toString() : "/forening");
   } catch (err) {
     console.error("[brf aktivera]", err);
   }

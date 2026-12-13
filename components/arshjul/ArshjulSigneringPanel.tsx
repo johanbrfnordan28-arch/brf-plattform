@@ -112,7 +112,7 @@ export function ArshjulSigneringPanel({ handelse, onSpara }: Props) {
 
   if (bilagor.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-border bg-[#f7f9f8] p-3 text-sm text-muted">
+      <div className="rounded-xl border border-dashed border-border bg-background p-3 text-sm text-muted">
         Ladda upp dagordning eller protokoll ovan innan ni kan begära BankID-godkännande.
       </div>
     );
@@ -123,7 +123,7 @@ export function ArshjulSigneringPanel({ handelse, onSpara }: Props) {
     lasningOk && !signering?.klar && valtBilaga;
 
   return (
-    <div className="rounded-xl border border-primary/25 bg-[#f7fbf8] p-3 space-y-4">
+    <div className="rounded-xl border border-primary/25 bg-background p-3 space-y-4">
       <div>
         <p className="text-sm font-medium text-foreground">
           BankID-godkännande kopplat till dokument
@@ -162,7 +162,7 @@ export function ArshjulSigneringPanel({ handelse, onSpara }: Props) {
           <button
             type="button"
             onClick={() => oppnaArshjulBilaga(valtBilaga)}
-            className="rounded-lg border border-primary/50 bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+            className="rounded-lg border border-primary/50 bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel"
           >
             Öppna och läs dokument
           </button>
@@ -276,7 +276,7 @@ export function ArshjulSigneringPanel({ handelse, onSpara }: Props) {
       )}
 
       {signering?.klar && signering.signeradBilagaId && (
-        <div className="rounded-lg border border-primary/30 bg-[#eef6f0] px-3 py-2 text-sm text-primary-dark">
+        <div className="rounded-lg border border-primary/30 bg-panel px-3 py-2 text-sm text-primary-dark">
           <p className="font-medium">Signering klar och dokument sparat.</p>
           {bilagor.find((b) => b.id === signering.signeradBilagaId) && (
             <a

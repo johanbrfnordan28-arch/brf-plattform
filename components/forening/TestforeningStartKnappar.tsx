@@ -30,10 +30,10 @@ export function TestforeningStartKnappar({ variant }: { variant: Variant }) {
     variant === "hero"
       ? harSkapad
         ? "brf-knapp-gron px-7 py-3.5 text-base"
-        : "rounded-lg border-2 border-primary bg-white px-7 py-3.5 text-base font-semibold text-primary-dark transition-colors hover:bg-[#eef6f0]"
+        : "rounded-lg border-2 border-primary bg-white px-7 py-3.5 text-base font-semibold text-primary-dark transition-colors hover:bg-panel"
       : harSkapad
         ? "brf-knapp-gron px-5 py-2.5 text-sm"
-        : "rounded-lg border border-primary bg-white px-5 py-2.5 text-sm font-semibold text-primary-dark hover:bg-[#eef6f0]";
+        : "rounded-lg border border-primary bg-white px-5 py-2.5 text-sm font-semibold text-primary-dark hover:bg-panel";
 
   return (
     <>

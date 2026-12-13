@@ -56,7 +56,7 @@ export function PlanKostnadsparametrarPanel({
   }
 
   return (
-    <div className="rounded-xl border border-[#d4e8da] bg-[#eef6f0]/40 p-4 sm:p-5">
+    <div className="rounded-xl border border-border bg-panel/40 p-4 sm:p-5">
       <p className="text-sm font-semibold text-primary-dark">
         Kostnadsparametrar för planering
       </p>
@@ -127,7 +127,7 @@ export function PlanKostnadsparametrarPanel({
         </label>
       </div>
 
-      <div className="mt-5 border-t border-[#d4e8da] pt-4">
+      <div className="mt-5 border-t border-border pt-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-foreground">
@@ -166,7 +166,7 @@ export function PlanKostnadsparametrarPanel({
               <button
                 type="button"
                 onClick={fyllAllaIndex}
-                className="rounded-lg border border-primary bg-white px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+                className="rounded-lg border border-primary bg-white px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel"
               >
                 Fyll alla år
               </button>

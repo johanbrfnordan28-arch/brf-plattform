@@ -111,7 +111,7 @@ export function ForeningPrisPanel({
     <div
       className={
         variant === "avtal"
-          ? "mt-4 rounded-xl border border-primary/30 bg-[#eef6f0] px-4 py-4"
+          ? "mt-4 rounded-xl border border-primary/30 bg-panel px-4 py-4"
           : "rounded-xl border border-primary/30 bg-white/80 px-4 py-4"
       }
     >

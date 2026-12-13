@@ -108,10 +108,10 @@ export function ForeningAvtalsdokument({
 
   return (
     <article
-      className="overflow-hidden rounded-2xl border border-[#c5d9cc] bg-gradient-to-b from-[#f7fbf8] to-white shadow-sm"
+      className="overflow-hidden rounded-2xl border border-border bg-background shadow-sm"
       aria-labelledby="avtalsdokument-rubrik"
     >
-      <header className="border-b border-[#c5d9cc] bg-[#eef6f0] px-5 py-5 sm:px-7 sm:py-6">
+      <header className="border-b border-border bg-panel px-5 py-5 sm:px-7 sm:py-6">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-dark">
           Kundavtal · Styrelse-Navet
         </p>
@@ -279,7 +279,7 @@ export function ForeningAvtalsdokument({
           </section>
         ))}
 
-        <aside className="rounded-xl border border-primary/25 bg-[#eef6f0]/80 px-4 py-3 text-sm text-primary-dark">
+        <aside className="rounded-xl border border-primary/25 bg-panel/80 px-4 py-3 text-sm text-primary-dark">
           <p className="font-semibold">Pris &amp; KPI</p>
           <p className="mt-1 text-muted">
             Årsavtal ger {ARSAVTAL_RABATT_PROCENT}&nbsp;% rabatt mot
@@ -298,7 +298,7 @@ export function ForeningAvtalsdokument({
           <button
             type="button"
             onClick={sparaAvtalet}
-            className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+            className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel"
           >
             Spara i Styrning och Dokument
           </button>

@@ -88,7 +88,7 @@ export function HissBildMiniatyr({ bild }: { bild: HissBild }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img src={url} alt={alt} className="h-28 w-full rounded object-cover" />
   ) : (
-    <div className="flex h-28 w-full items-center justify-center rounded bg-[#f7f9f8] text-xs text-muted">
+    <div className="flex h-28 w-full items-center justify-center rounded bg-background text-xs text-muted">
       {bild.fil ? "Laddar bild …" : "Ingen förhandsvisning"}
     </div>
   );
@@ -281,7 +281,7 @@ export function HissReparationerPanel() {
         {rader.length > 0 ? (
           <ul className="space-y-2">
             {rader.map((rad) => (
-              <li key={rad.id} className="rounded-lg border border-border bg-[#f7f9f8] p-3 text-sm">
+              <li key={rad.id} className="rounded-lg border border-border bg-background p-3 text-sm">
                 <p className="font-medium text-foreground">
                   {rad.hissNamn} · {rad.komponent}
                 </p>
@@ -384,7 +384,7 @@ export function HissReparationerPanel() {
             {lager.materialfakturor.map((rad) => (
               <li
                 key={rad.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f7f9f8] px-2.5 py-1.5 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background px-2.5 py-1.5 text-sm"
               >
                 <span>
                   {rad.datum || "Datum saknas"} · {rad.beskrivning || rad.filnamn}
@@ -403,7 +403,7 @@ export function HissReparationerPanel() {
                         const fil = rad.fil!;
                         void oppnaFilIFlik(() => hamtaForeningFilUrlFranPlats(deladFilPlats(fil)));
                       }}
-                      className="rounded-lg border border-primary/40 px-3 py-1 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                      className="rounded-lg border border-primary/40 px-3 py-1 text-xs font-medium text-primary-dark hover:bg-panel"
                     >
                       Öppna
                     </button>

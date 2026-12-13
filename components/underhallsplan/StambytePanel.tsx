@@ -105,7 +105,7 @@ export function StambytePanel({ data, onChange }: StambytePanelProps) {
         separat nedan.
       </p>
 
-      <fieldset className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+      <fieldset className="rounded-lg border border-panel-stark bg-panel/40 p-3">
         <legend className="px-1 text-xs font-semibold text-primary-dark">
           Rum
         </legend>
@@ -363,7 +363,7 @@ export function StambytePanel({ data, onChange }: StambytePanelProps) {
         </label>
       )}
 
-      <fieldset className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+      <fieldset className="rounded-lg border border-panel-stark bg-panel/40 p-3">
         <legend className="px-1 text-xs font-semibold text-primary-dark">
           Ytor i badrum (m²)
         </legend>
@@ -451,7 +451,7 @@ export function StambytePanel({ data, onChange }: StambytePanelProps) {
         </ul>
       </fieldset>
 
-      <fieldset className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+      <fieldset className="rounded-lg border border-panel-stark bg-panel/40 p-3">
         <legend className="px-1 text-xs font-semibold text-primary-dark">
           Tappvatten
         </legend>
@@ -467,7 +467,7 @@ export function StambytePanel({ data, onChange }: StambytePanelProps) {
           {vattenMaterialAlternativ.map((alt) => (
             <label
               key={alt.id}
-              className="flex cursor-pointer items-start gap-2 rounded-lg border border-border px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-[#eef6f0]/50"
+              className="flex cursor-pointer items-start gap-2 rounded-lg border border-border px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-panel/50"
             >
               <input
                 type="radio"
@@ -577,7 +577,7 @@ export function StambytePanel({ data, onChange }: StambytePanelProps) {
         </div>
       </fieldset>
 
-      <fieldset className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+      <fieldset className="rounded-lg border border-panel-stark bg-panel/40 p-3">
         <legend className="px-1 text-xs font-semibold text-primary-dark">
           Teknikskåp
         </legend>
@@ -603,7 +603,7 @@ export function StambytePanel({ data, onChange }: StambytePanelProps) {
         </label>
       </fieldset>
 
-      <fieldset className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+      <fieldset className="rounded-lg border border-panel-stark bg-panel/40 p-3">
         <legend className="px-1 text-xs font-semibold text-primary-dark">
           Avloppsledning
         </legend>
@@ -619,7 +619,7 @@ export function StambytePanel({ data, onChange }: StambytePanelProps) {
           {avloppMaterialAlternativ.map((alt) => (
             <label
               key={alt.id}
-              className="flex cursor-pointer items-start gap-2 rounded-lg border border-border px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-[#eef6f0]/50"
+              className="flex cursor-pointer items-start gap-2 rounded-lg border border-border px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-panel/50"
             >
               <input
                 type="radio"

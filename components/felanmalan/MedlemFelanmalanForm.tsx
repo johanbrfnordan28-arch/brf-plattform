@@ -113,7 +113,7 @@ export function MedlemFelanmalanForm({ foreningId }: Props) {
 
   if (klart) {
     return (
-      <div className="rounded-xl border border-primary/30 bg-[#eef6f0] p-5">
+      <div className="rounded-xl border border-primary/30 bg-panel p-5">
         <p className="font-semibold text-primary-dark">Tack — er felanmälan är mottagen</p>
         <p className="mt-2 text-sm text-muted">
           Ärendenummer:{" "}

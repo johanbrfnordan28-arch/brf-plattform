@@ -71,10 +71,10 @@ export function InvesterarDemo() {
     <main>
       <section className="border-b border-border bg-surface/80">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-          <p className="inline-flex rounded-full border border-primary/30 bg-[#e2f0e6] px-3 py-1 text-xs font-semibold text-primary-dark">
+          <p className="inline-flex rounded-full border border-primary/30 bg-panel-stark px-3 py-1 text-xs font-semibold text-primary-dark">
             Investerardemo · Prototyp
           </p>
-          <h1 className="mt-4 max-w-3xl text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             BRF-plattformen — guidad visning
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
@@ -141,7 +141,7 @@ export function InvesterarDemo() {
                 type="button"
                 disabled={Boolean(laddar)}
                 onClick={() => startaDemo(profil.id)}
-                className="mt-4 rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6] disabled:opacity-60"
+                className="mt-4 rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark disabled:opacity-60"
               >
                 {laddar === profil.id ? "Laddar…" : `Ladda ${profil.titel}`}
               </button>
@@ -158,7 +158,7 @@ export function InvesterarDemo() {
               <Link
                 key={lank.href}
                 href={lank.href}
-                className="group rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all hover:border-primary/40 hover:shadow-md"
+                className="group rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all hover:border-primary/40"
               >
                 <span className="text-2xl" aria-hidden>
                   {lank.icon}
@@ -189,7 +189,7 @@ export function InvesterarDemo() {
               Visa därefter <strong>Upphandling</strong> och hur styrelsen publicerar
               med Upphandla-knappen.
             </li>
-            <li>Uppladdade filer visar filnamn (inte full PDF-lagring i demo).</li>
+            <li>Uppladdade filer sparas i webbläsaren (ingen molnlagring i demo).</li>
           </ul>
         </div>
       </section>

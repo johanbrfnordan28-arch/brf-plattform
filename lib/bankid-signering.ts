@@ -13,6 +13,10 @@ export type BankIdSignatur = {
   personnummerNyckel: string;
   tidpunkt: string;
   part: BankIdPart;
+  /** Sätts bara av servern efter verifierad Idura-token. */
+  verifierad?: boolean;
+  /** Texten som visades i BankID-appen (årsavtalet). */
+  innehall?: string;
 };
 
 export function arBankIdSignatur(value: unknown): value is BankIdSignatur {
@@ -29,7 +33,19 @@ export function arBankIdSignatur(value: unknown): value is BankIdSignatur {
 
 export function normaliseraBankIdSignaturer(raw: unknown): BankIdSignatur[] {
   if (!Array.isArray(raw)) return [];
-  return raw.filter(arBankIdSignatur);
+  // Demosignaturer har burit en osaltad hash av personnumret; den släpps här.
+  return raw
+    .filter(arBankIdSignatur)
+    .map((s) => (s.verifierad ? s : utanNyckel(s)));
+}
+
+function utanNyckel(s: BankIdSignatur): BankIdSignatur {
+  return { ...s, personnummerNyckel: s.personnummerMaskerat };
+}
+
+/** Serverns personnummernyckel lämnar aldrig servern. */
+export function utanPersonnummerNyckel(raw: unknown): BankIdSignatur[] {
+  return normaliseraBankIdSignaturer(raw).map(utanNyckel);
 }
 
 export function harTillrackligaBankIdSignaturer(
@@ -68,6 +84,8 @@ export function laggTillBankIdSignatur(
         personnummerNyckel: ny.personnummerNyckel,
         tidpunkt: ny.tidpunkt || new Date().toISOString(),
         part: ny.part,
+        ...(ny.verifierad && { verifierad: true }),
+        ...(ny.innehall && { innehall: ny.innehall }),
       },
     ],
   };

@@ -48,7 +48,7 @@ export function RenoveringYtaAiSektion({
   }
 
   return (
-    <div className="mb-6 space-y-4 rounded-xl border border-[#b8d4c4] bg-[#f7fbf8] p-4 sm:p-5">
+    <div className="mb-6 space-y-4 rounded-xl border border-border bg-background p-4 sm:p-5">
       <p className="text-sm font-semibold text-primary-dark">
         Kart- och AI-stöd inför historik
       </p>

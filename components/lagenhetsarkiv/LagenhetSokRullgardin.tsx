@@ -186,8 +186,8 @@ export function LagenhetSokRullgardin({
                     onClick={() => valj(a.id)}
                     className={`flex w-full items-start justify-between gap-2 px-3 py-2 text-left text-sm ${
                       aktivRad
-                        ? "bg-[#eef6f0] text-foreground"
-                        : "text-foreground hover:bg-[#eef6f0]"
+                        ? "bg-panel text-foreground"
+                        : "text-foreground hover:bg-panel"
                     }`}
                   >
                     <span className="min-w-0">

@@ -87,7 +87,7 @@ export function KartYtaHjalp({
     (parseKvm(manuellGata) ?? 0) + (parseKvm(manuellGard) ?? 0) || null;
 
   return (
-    <div className="mt-4 space-y-4 rounded-xl border border-[#b8d4c4] bg-[#f7fbf8] p-4">
+    <div className="mt-4 space-y-4 rounded-xl border border-border bg-background p-4">
       <div>
         <p className="text-sm font-semibold text-primary-dark">
           Kart- och ythjälp — {typ}
@@ -125,7 +125,7 @@ export function KartYtaHjalp({
         <button
           type="button"
           onClick={anvandCanvasVarde}
-          className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+          className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel-stark"
         >
           Använd beräknad yta ({canvasKvm.toLocaleString("sv-SE")} m²) som uppmätt
         </button>
@@ -216,7 +216,7 @@ export function KartYtaHjalp({
             <button
               type="button"
               onClick={() => onOverforTillRegister(summeradFasad, "total")}
-              className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+              className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
             >
               För över summa gata+gård ({summeradFasad.toLocaleString("sv-SE")} m²)
             </button>
@@ -262,7 +262,7 @@ function RegisterJamforelse({
         status === "varning"
           ? "border-amber-300 bg-amber-50"
           : status === "ok"
-            ? "border-[#d4e8da] bg-white"
+            ? "border-border bg-white"
             : "border-border bg-white"
       }`}
     >

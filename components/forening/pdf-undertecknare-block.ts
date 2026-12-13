@@ -103,17 +103,17 @@ function escapeHtml(value: string): string {
 }
 
 export const PDF_UNDERTECKNARE_PRINT_CSS = `
-  .undertecknare-block { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 2px solid #1a2e22; page-break-inside: avoid; }
+  .undertecknare-block { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 2px solid #1d2621; page-break-inside: avoid; }
   .undertecknare-block h2 { font-size: 1.05rem; margin: 0 0 0.35rem; }
-  .undertecknare-block .intro { font-size: 0.88rem; color: #3d5246; margin: 0 0 1rem; }
+  .undertecknare-block .intro { font-size: 0.88rem; color: #55625b; margin: 0 0 1rem; }
   .undertecknare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
   @media (max-width: 560px) { .undertecknare-grid { grid-template-columns: 1fr; } }
-  .undertecknare-kolumn h3 { font-size: 0.95rem; margin: 0 0 0.5rem; border-bottom: 1px solid #c5d5cb; padding-bottom: 0.2rem; }
+  .undertecknare-kolumn h3 { font-size: 0.95rem; margin: 0 0 0.5rem; border-bottom: 1px solid #d5dcd7; padding-bottom: 0.2rem; }
   .signatur-rad { margin: 0.65rem 0; font-size: 0.88rem; }
   .signatur-rad .namn { font-weight: 600; min-height: 1.2em; }
-  .signatur-rad .meta { color: #3d5246; font-size: 0.82rem; margin-top: 0.1rem; }
-  .signatur-linje { margin-top: 0.45rem; border-bottom: 1px solid #1a2e22; height: 1.6rem; }
-  .signatur-etikett { font-size: 0.75rem; color: #5a6b60; margin-top: 0.15rem; }
+  .signatur-rad .meta { color: #55625b; font-size: 0.82rem; margin-top: 0.1rem; }
+  .signatur-linje { margin-top: 0.45rem; border-bottom: 1px solid #1d2621; height: 1.6rem; }
+  .signatur-etikett { font-size: 0.75rem; color: #55625b; margin-top: 0.15rem; }
   .mejl-signering { margin-top: 1rem; font-size: 0.88rem; }
 `;
 

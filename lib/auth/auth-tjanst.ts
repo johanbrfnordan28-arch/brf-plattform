@@ -1,13 +1,20 @@
+import { arGiltigtForeningId } from "@/lib/forening-konstanter";
 import { prisma } from "@/lib/db";
 import { arGiltigEpost, normaliseraEpost } from "@/lib/auth/epost";
 import {
+  behoverNyHash,
   genereraTillfalligtLosenord,
   hashLosenord,
   valideraLosenordStyrka,
   verifieraLosenord,
 } from "@/lib/auth/losenord";
-import { krypteraLosenordForVisning } from "@/lib/auth/losenord-kuvert";
-import { byggLosenordMejl, skickaMejl, type MejlLeveransVia } from "@/lib/auth/mejl";
+import {
+  byggAterstallningsMejl,
+  byggLosenordMejl,
+  skickaMejl,
+  skickaMejlDirekt,
+  type MejlLeveransVia,
+} from "@/lib/auth/mejl";
 import {
   skapaSessionToken,
   skapaId,
@@ -17,6 +24,7 @@ import {
   hashToken,
   loggaInloggning,
   sakraPlattformAdminKonton,
+  skapaAterstallningsToken,
 } from "@/lib/auth/server-hjalp";
 import {
   arPlattformAdminEpost,
@@ -33,6 +41,7 @@ import {
   normaliseraNamnNyckel,
   tillDto,
   type ForeningServerDto,
+  kravAvtalsuppgifter,
 } from "@/lib/forening-server";
 import { markeraStyrelsemassaLeadSomSkapadeTest } from "@/lib/styrelsemassa-lead-server";
 import { VILLKOR_VERSION } from "@/lib/juridik";
@@ -68,19 +77,23 @@ export type SkapaForeningAuthResultat = {
   forening: ForeningServerDto;
   accessNyckel: string;
   epost: string;
-  tillfalligtLosenord: string;
+  /** Nytt konto: det tillfälliga lösenordet går bara via mejl. */
+  nyttKonto: boolean;
   mejlVia: MejlLeveransVia;
   kontoId: string;
   /** Föreningen fanns redan på servern — hämtad till webbläsaren. */
   aterkopplad?: boolean;
 };
 
-/** Hämtar befintlig förening till samma e-post (t.ex. efter rensad webbläsare). */
+/**
+ * Hämtar en förening till webbläsaren igen (t.ex. efter rensad webbläsare).
+ * Endast för den inloggade som redan är medlem. Ingen går med den här vägen:
+ * föreningens e-postadress är inget bevis.
+ */
 async function aterkopplaBefintligForening(opts: {
-  forening: { id: string; namn: string; epost: string };
+  forening: { id: string };
   epost: string;
   skapareNamn: string;
-  roll: string;
   konto: { id: string; namn: string } | null;
   inloggadKontoId?: string | null;
 }): Promise<SkapaForeningAuthResultat | null> {
@@ -88,7 +101,6 @@ async function aterkopplaBefintligForening(opts: {
   // Utan inloggning räcker inte e-postadressen: den kan vara känd för vem som helst.
   if (!opts.inloggadKontoId || opts.inloggadKontoId !== opts.konto.id) return null;
 
-  const foreningEpost = normaliseraEpost(opts.forening.epost || "");
   const medlem = await prisma.foreningMedlem.findUnique({
     where: {
       foreningId_kontoId: {
@@ -97,11 +109,7 @@ async function aterkopplaBefintligForening(opts: {
       },
     },
   });
-
-  const farAterkoppla =
-    Boolean(medlem) || (foreningEpost.length > 0 && foreningEpost === opts.epost);
-
-  if (!farAterkoppla) return null;
+  if (!medlem) return null;
 
   const accessNyckel = skapaAccessNyckel();
   const uppdaterad = await prisma.$transaction(async (tx) => {
@@ -109,25 +117,6 @@ async function aterkopplaBefintligForening(opts: {
       where: { id: opts.forening.id },
       data: { accessNyckelHash: hashAccessNyckel(accessNyckel) },
     });
-
-    if (!medlem) {
-      const antal = await tx.foreningMedlem.count({
-        where: { foreningId: opts.forening.id },
-      });
-      if (antal >= MAX_STYRELSE_LEDAMOTER) {
-        throw new Error(
-          `Styrelsen får ha högst ${MAX_STYRELSE_LEDAMOTER} personer.`,
-        );
-      }
-      await tx.foreningMedlem.create({
-        data: {
-          id: skapaId("medlem"),
-          foreningId: opts.forening.id,
-          kontoId: opts.konto!.id,
-          roll: opts.roll,
-        },
-      });
-    }
 
     if (opts.skapareNamn && opts.skapareNamn !== opts.konto!.namn) {
       await tx.konto.update({
@@ -143,7 +132,7 @@ async function aterkopplaBefintligForening(opts: {
     forening: tillDto(uppdaterad),
     accessNyckel,
     epost: opts.epost,
-    tillfalligtLosenord: "",
+    nyttKonto: false,
     mejlVia: "ingen",
     kontoId: opts.konto.id,
     aterkopplad: true,
@@ -172,6 +161,23 @@ export async function utfardaAccessNyckelForMedlem(
   return accessNyckel;
 }
 
+/**
+ * Gör kontots föreningars åtkomstnycklar ogiltiga. Övriga i styrelsen får en
+ * ny nyckel vid nästa inloggning.
+ */
+async function sparraAccessNycklar(kontoId: string): Promise<void> {
+  const medlemskap = await prisma.foreningMedlem.findMany({
+    where: { kontoId },
+    select: { foreningId: true },
+  });
+  for (const { foreningId } of medlemskap) {
+    await prisma.forening.update({
+      where: { id: foreningId },
+      data: { accessNyckelHash: hashAccessNyckel(skapaAccessNyckel()) },
+    });
+  }
+}
+
 /** Föreningar kopplade till kontot — för inloggningssidan efter session. */
 export async function hamtaMinaForeningar(
   kontoId: string,
@@ -189,6 +195,9 @@ export async function skapaForeningMedKonto(
 ): Promise<SkapaForeningAuthResultat> {
   const namn = input.foreningsNamn.trim();
   if (!namn) throw new Error("Ange ett namn på föreningen.");
+  if (!arGiltigtForeningId(input.foreningId)) {
+    throw new Error("Ogiltigt förenings-id.");
+  }
 
   const epost = normaliseraEpost(input.skapareEpost);
   if (!arGiltigEpost(epost)) {
@@ -221,7 +230,6 @@ export async function skapaForeningMedKonto(
       forening: befintlig,
       epost,
       skapareNamn,
-      roll,
       konto: befintligtKonto,
       inloggadKontoId: input.inloggadKontoId,
     });
@@ -234,6 +242,13 @@ export async function skapaForeningMedKonto(
     }
     throw new Error(
       `Föreningen «${befintlig.namn}» finns redan. Är du med i styrelsen? Logga in med e-post och lösenord eller BankID för att öppna den — annars välj ett annat namn.`,
+    );
+  }
+
+  // Annars kan vem som helst koppla en annans konto till sin egen förening.
+  if (befintligtKonto && befintligtKonto.id !== input.inloggadKontoId) {
+    throw new Error(
+      "Det finns redan ett konto med den e-postadressen. Logga in först och skapa sedan föreningen.",
     );
   }
 
@@ -255,7 +270,6 @@ export async function skapaForeningMedKonto(
           epostNyckel: epost,
           namn: skapareNamn,
           losnordHash: hashLosenord(tillfalligtLosenord),
-          losenordKuvert: krypteraLosenordForVisning(tillfalligtLosenord),
           typ: "STYRELSE",
           aktiv: true,
         },
@@ -358,9 +372,10 @@ export async function skapaForeningMedKonto(
 
   return {
     forening: tillDto(rad.forening),
-    accessNyckel,
+    // Ett nytt konto är obevisat tills någon loggat in med det mejlade lösenordet.
+    accessNyckel: nyttKonto ? "" : accessNyckel,
     epost,
-    tillfalligtLosenord,
+    nyttKonto,
     mejlVia: mejl.via,
     kontoId: rad.konto.id,
   };
@@ -446,8 +461,9 @@ export async function loggaInStyrelse(opts: {
     where: { id: konto.id },
     data: {
       senasteInloggning: new Date(),
-      // Säkerställ att lösenordet kan visas för ägaren under Konto
-      losenordKuvert: krypteraLosenordForVisning(opts.losenord),
+      ...(behoverNyHash(konto.losnordHash)
+        ? { losnordHash: hashLosenord(opts.losenord) }
+        : {}),
     },
   });
   await loggaInloggning({
@@ -466,6 +482,7 @@ export async function loggaInStyrelse(opts: {
     namn: konto.namn,
     typ: "STYRELSE",
     foreningId,
+    sessionVersion: konto.sessionVersion,
   };
   const token = skapaSessionToken(session);
   return {
@@ -549,6 +566,7 @@ export async function loggaInStyrelseMedPersonnummerNyckel(opts: {
     namn: konto.namn,
     typ: "STYRELSE",
     foreningId,
+    sessionVersion: konto.sessionVersion,
   };
   const token = skapaSessionToken(session);
   return {
@@ -598,6 +616,7 @@ export async function loggaInPlattformMedPersonnummerNyckel(opts: {
     namn: konto.namn,
     typ: "PLATTFORM",
     foreningId: null,
+    sessionVersion: konto.sessionVersion,
   };
   return { token: skapaSessionToken(session) };
 }
@@ -629,13 +648,16 @@ export async function loggaInPlattform(opts: {
   losenord: string;
   ip?: string;
   userAgent?: string;
-  basUrl?: string;
 }): Promise<{ session: SessionPayload; token: string }> {
-  await sakraPlattformAdminKonton(opts.basUrl);
+  if (!hamtaPlattformStartkod()) {
+    throw new Error(
+      "Personalinloggningen är avstängd: PLATTFORM_STARTKOD saknas på servern.",
+    );
+  }
+  await sakraPlattformAdminKonton();
 
   const epost = normaliseraEpost(opts.epost);
   const konto = await prisma.konto.findUnique({ where: { epostNyckel: epost } });
-  const startkod = hamtaPlattformStartkod();
   const arAllowlist = arPlattformAdminEpost(epost);
 
   if (!konto || !konto.aktiv) {
@@ -661,13 +683,7 @@ export async function loggaInPlattform(opts: {
     throw new Error("Fel e-post eller kod.");
   }
 
-  const matcharLagrat = verifieraLosenord(opts.losenord, konto.losnordHash);
-  const matcharStartkod =
-    arAllowlist &&
-    opts.losenord.length >= 8 &&
-    opts.losenord === startkod;
-
-  if (!matcharLagrat && !matcharStartkod) {
+  if (!verifieraLosenord(opts.losenord, konto.losnordHash)) {
     await loggaInloggning({
       kontoId: konto.id,
       epost,
@@ -679,23 +695,14 @@ export async function loggaInPlattform(opts: {
     throw new Error("Fel e-post eller kod.");
   }
 
-  const uppdatering: {
-    senasteInloggning: Date;
-    typ: string;
-    losnordHash?: string;
-    losenordKuvert?: string;
-    namn?: string;
-  } = {
+  const uppdatering = {
     senasteInloggning: new Date(),
     typ: "PLATTFORM",
     namn: konto.namn?.trim() || "Plattformsadmin",
+    ...(behoverNyHash(konto.losnordHash)
+      ? { losnordHash: hashLosenord(opts.losenord) }
+      : {}),
   };
-
-  // Startkod eller lyckad inloggning — synka kuvert så koden syns under «mitt lösenord».
-  if (matcharStartkod || matcharLagrat) {
-    uppdatering.losnordHash = hashLosenord(opts.losenord);
-    uppdatering.losenordKuvert = krypteraLosenordForVisning(opts.losenord);
-  }
 
   await prisma.konto.update({
     where: { id: konto.id },
@@ -713,9 +720,10 @@ export async function loggaInPlattform(opts: {
   const session: Omit<SessionPayload, "exp"> = {
     kontoId: konto.id,
     epost: konto.epost,
-    namn: uppdatering.namn || konto.namn,
+    namn: uppdatering.namn,
     typ: "PLATTFORM",
     foreningId: null,
+    sessionVersion: konto.sessionVersion,
   };
   const token = skapaSessionToken(session);
   return { session: { ...session, exp: 0 }, token };
@@ -774,8 +782,8 @@ export async function skapaPlattformAnvandare(opts: {
         typ: "PLATTFORM",
         namn: opts.namn?.trim() || finns.namn || "Plattformsadmin",
         losnordHash: hashLosenord(opts.losenord),
-        losenordKuvert: krypteraLosenordForVisning(opts.losenord),
         aktiv: true,
+        sessionVersion: { increment: 1 },
       },
     });
     return {
@@ -797,7 +805,6 @@ export async function skapaPlattformAnvandare(opts: {
       epostNyckel: epost,
       namn: opts.namn?.trim() || "Plattformsadmin",
       losnordHash: hashLosenord(opts.losenord),
-      losenordKuvert: krypteraLosenordForVisning(opts.losenord),
       typ: "PLATTFORM",
       aktiv: true,
     },
@@ -820,7 +827,7 @@ export async function uppdateraPlattformAnvandare(opts: {
   namn?: string;
   losenord?: string;
   aktiv?: boolean;
-}): Promise<PlattformAnvandareRad> {
+}): Promise<PlattformAnvandareRad & { sessionVersion: number }> {
   const konto = await prisma.konto.findUnique({ where: { id: opts.kontoId } });
   if (!konto || konto.typ !== "PLATTFORM") {
     throw new Error("Personalanvändaren hittades inte.");
@@ -830,7 +837,7 @@ export async function uppdateraPlattformAnvandare(opts: {
     namn?: string;
     aktiv?: boolean;
     losnordHash?: string;
-    losenordKuvert?: string;
+    sessionVersion?: { increment: number };
   } = {};
 
   if (opts.namn !== undefined) {
@@ -843,15 +850,22 @@ export async function uppdateraPlattformAnvandare(opts: {
     const fel = valideraLosenordStyrka(opts.losenord);
     if (fel) throw new Error(fel);
     data.losnordHash = hashLosenord(opts.losenord);
-    data.losenordKuvert = krypteraLosenordForVisning(opts.losenord);
+  }
+
+  const inaktiveras = opts.aktiv === false;
+  if (inaktiveras || data.losnordHash) {
+    data.sessionVersion = { increment: 1 };
   }
 
   const uppdaterad = await prisma.konto.update({
     where: { id: konto.id },
     data,
   });
+  // Åtkomstnycklar i webbläsaren gäller utan session — byt dem också.
+  if (inaktiveras) await sparraAccessNycklar(konto.id);
 
   return {
+    sessionVersion: uppdaterad.sessionVersion,
     id: uppdaterad.id,
     epost: uppdaterad.epost,
     namn: uppdaterad.namn,
@@ -865,150 +879,75 @@ export async function uppdateraPlattformAnvandare(opts: {
 
 export async function bytLosenord(opts: {
   kontoId: string;
-  /** Om utelämnat: anroparen är redan inloggad och behöver inte det gamla. */
-  nuvarande?: string;
+  nuvarande: string;
   nytt: string;
-}): Promise<void> {
+}): Promise<{ sessionVersion: number }> {
   const fel = valideraLosenordStyrka(opts.nytt);
   if (fel) throw new Error(fel);
 
   const konto = await prisma.konto.findUnique({ where: { id: opts.kontoId } });
   if (!konto) throw new Error("Kontot hittades inte.");
-  if (opts.nuvarande) {
-    if (!verifieraLosenord(opts.nuvarande, konto.losnordHash)) {
-      throw new Error("Nuvarande lösenord stämmer inte.");
-    }
+  if (!verifieraLosenord(opts.nuvarande, konto.losnordHash)) {
+    throw new Error("Nuvarande lösenord stämmer inte.");
   }
 
-  await prisma.konto.update({
+  return prisma.konto.update({
     where: { id: konto.id },
     data: {
       losnordHash: hashLosenord(opts.nytt),
-      losenordKuvert: krypteraLosenordForVisning(opts.nytt),
+      sessionVersion: { increment: 1 },
     },
+    select: { sessionVersion: true },
   });
 }
+
+const ATERSTALLNING_GILTIG_MS = 30 * 60 * 1000;
+const ATERSTALLNING_PAUS_MS = 2 * 60 * 1000;
 
 /**
- * Genererar nytt tillfälligt lösenord, sparar hash+kuvert och mejlar det.
- * Används vid «Skicka lösenord igen» efter skapande eller från kontot.
+ * Mejlar en engångslänk till kontots adress. Lösenordet ändras först när länken
+ * används. Endast tokenens hash sparas och inget hemligt returneras.
  */
-export async function skickaTillfalligtLosenord(opts: {
+export async function begärAterstallning(opts: {
   epost: string;
-  basUrl: string;
-  /** Om satt: endast detta konto (inloggad användare). */
-  kontoId?: string;
-}): Promise<{
-  skickat: boolean;
-  mejlVia?: MejlLeveransVia;
-  tillfalligtLosenord?: string;
-}> {
+  /** Måste komma från serverns konfiguration, aldrig från request-headers. */
+  appUrl: string;
+}): Promise<void> {
   const epost = normaliseraEpost(opts.epost);
-  if (!arGiltigEpost(epost)) {
-    throw new Error("Ogiltig e-postadress.");
-  }
-
   const konto = await prisma.konto.findUnique({ where: { epostNyckel: epost } });
-  // Undvik e-postläckage när anropet är publikt
-  if (!konto || !konto.aktiv || konto.typ !== "STYRELSE") {
-    return { skickat: true };
-  }
-  if (opts.kontoId && konto.id !== opts.kontoId) {
-    throw new Error("Du kan bara skicka lösenord till ditt eget konto.");
-  }
+  if (!konto || !konto.aktiv || konto.typ !== "STYRELSE") return;
 
-  // Utan inloggning: endast nya konton som inte loggat in ännu (efter skapa förening).
-  if (!opts.kontoId) {
-    const skapadMs = konto.skapadTidpunkt.getTime();
-    const maxAlderMs = 2 * 60 * 60 * 1000;
-    if (konto.senasteInloggning != null || Date.now() - skapadMs > maxAlderMs) {
-      throw new Error(
-        "Logga in eller använd «Glömt lösenord» för att få ett nytt lösenord.",
-      );
-    }
-  }
-
-  return mejlaNyttTillfalligtLosenord({
-    kontoId: konto.id,
-    epost: konto.epost,
-    namn: konto.namn,
-    basUrl: opts.basUrl,
+  const nyligen = await prisma.losnordAterstallning.findFirst({
+    where: {
+      kontoId: konto.id,
+      anvand: false,
+      skapadTidpunkt: { gt: new Date(Date.now() - ATERSTALLNING_PAUS_MS) },
+    },
   });
-}
+  if (nyligen) return;
 
-async function mejlaNyttTillfalligtLosenord(opts: {
-  kontoId: string;
-  epost: string;
-  namn: string;
-  basUrl: string;
-  foreningsNamn?: string;
-}): Promise<{
-  skickat: boolean;
-  mejlVia: MejlLeveransVia;
-  tillfalligtLosenord: string;
-}> {
-  const medlemskap = await prisma.foreningMedlem.findFirst({
-    where: { kontoId: opts.kontoId },
-    include: { forening: true },
-    orderBy: { skapadTidpunkt: "asc" },
-  });
-  const foreningsNamn =
-    opts.foreningsNamn?.trim() || medlemskap?.forening.namn || "er förening";
-
-  const tillfalligt = genereraTillfalligtLosenord(12);
-  await prisma.konto.update({
-    where: { id: opts.kontoId },
+  const token = skapaAterstallningsToken();
+  await prisma.losnordAterstallning.create({
     data: {
-      losnordHash: hashLosenord(tillfalligt),
-      losenordKuvert: krypteraLosenordForVisning(tillfalligt),
+      id: skapaId("reset"),
+      kontoId: konto.id,
+      tokenHash: hashToken(token),
+      utgar: new Date(Date.now() + ATERSTALLNING_GILTIG_MS),
     },
   });
 
-  const loginUrl = `${opts.basUrl.replace(/\/$/, "")}/styrelse-login`;
-  const mejl = await skickaMejl(
-    byggLosenordMejl({
-      foreningsNamn,
-      mottagarNamn: opts.namn,
-      epost: opts.epost,
-      losenord: tillfalligt,
-      loginUrl,
-      arSkickaIgen: true,
+  // skickaMejlDirekt: länken ska inte sparas i databasens mejlutkorg.
+  const mejl = await skickaMejlDirekt(
+    byggAterstallningsMejl({
+      epost: konto.epost,
+      namn: konto.namn,
+      länk: `${opts.appUrl.replace(/\/$/, "")}/konto/aterstall?token=${token}`,
+      giltighet: "30 minuter",
     }),
-  ).catch((error) => {
-    console.error("[auth] Mejl vid nytt lösenord misslyckades:", error);
-    return { via: "ingen" as const, id: "" };
-  });
-
-  return {
-    skickat: true,
-    mejlVia: mejl.via,
-    tillfalligtLosenord: tillfalligt,
-  };
-}
-
-export async function begärAterstallning(opts: {
-  epost: string;
-  basUrl: string;
-  foreningsNamn?: string;
-}): Promise<{
-  skickat: boolean;
-  tillfalligtLosenord?: string;
-  mejlVia?: MejlLeveransVia;
-}> {
-  const epost = normaliseraEpost(opts.epost);
-  const konto = await prisma.konto.findUnique({ where: { epostNyckel: epost } });
-  // Samma svar oavsett om kontot finns (undvik e-postläckage)
-  if (!konto || !konto.aktiv || konto.typ !== "STYRELSE") {
-    return { skickat: true };
+  );
+  if (mejl.via !== "resend" && mejl.via !== "smtp") {
+    console.error("[auth] Återställningsmejlet levererades inte:", mejl.fel);
   }
-
-  return mejlaNyttTillfalligtLosenord({
-    kontoId: konto.id,
-    epost: konto.epost,
-    namn: konto.namn,
-    basUrl: opts.basUrl,
-    foreningsNamn: opts.foreningsNamn,
-  });
 }
 
 export async function aterstallLosenordMedToken(opts: {
@@ -1018,28 +957,32 @@ export async function aterstallLosenordMedToken(opts: {
   const fel = valideraLosenordStyrka(opts.nytt);
   if (fel) throw new Error(fel);
 
-  const tokenHash = hashToken(opts.token);
+  const ogiltig = "Länken är ogiltig eller har gått ut.";
   const rad = await prisma.losnordAterstallning.findUnique({
-    where: { tokenHash },
+    where: { tokenHash: hashToken(opts.token) },
     include: { konto: true },
   });
-  if (!rad || rad.anvand || rad.utgar.getTime() < Date.now()) {
-    throw new Error("Länken är ogiltig eller har gått ut.");
-  }
+  if (!rad || !rad.konto.aktiv) throw new Error(ogiltig);
 
-  await prisma.$transaction([
-    prisma.konto.update({
+  await prisma.$transaction(async (tx) => {
+    // Villkorad uppdatering: två samtidiga anrop kan inte lösa in samma länk.
+    const inlost = await tx.losnordAterstallning.updateMany({
+      where: { id: rad.id, anvand: false, utgar: { gt: new Date() } },
+      data: { anvand: true },
+    });
+    if (inlost.count !== 1) throw new Error(ogiltig);
+    await tx.losnordAterstallning.updateMany({
+      where: { kontoId: rad.kontoId, anvand: false },
+      data: { anvand: true },
+    });
+    await tx.konto.update({
       where: { id: rad.kontoId },
       data: {
         losnordHash: hashLosenord(opts.nytt),
-        losenordKuvert: krypteraLosenordForVisning(opts.nytt),
+        sessionVersion: { increment: 1 },
       },
-    }),
-    prisma.losnordAterstallning.update({
-      where: { id: rad.id },
-      data: { anvand: true },
-    }),
-  ]);
+    });
+  });
 
   return { epost: rad.konto.epost };
 }
@@ -1048,6 +991,7 @@ export async function signeraAvtalMedBankId(opts: {
   foreningId: string;
   signerNamn: string;
   personnummer: string;
+  innehall: string;
 }): Promise<ForeningServerDto> {
   const namn = opts.signerNamn.trim();
   if (!namn) throw new Error("Ange namn för BankID-signering.");
@@ -1063,18 +1007,25 @@ export async function signeraAvtalMedBankId(opts: {
     where: { id: opts.foreningId },
   });
   if (!rad) throw new Error("Föreningen hittades inte.");
-  if (!rad.epost?.trim()) {
-    throw new Error("Fyll i e-post innan avtalssignering.");
-  }
+  kravAvtalsuppgifter(rad);
 
+  // Demosignaturer räknas inte tillsammans med verifierade.
+  const verifierade = normaliseraBankIdSignaturer(rad.avtalSignaturer).filter(
+    (s) => s.verifierad,
+  );
+  // Två undertecknare måste ha sett samma uppgifter. Ett redan fullt avtal rörs inte.
   const tillagd = laggTillBankIdSignatur(
-    normaliseraBankIdSignaturer(rad.avtalSignaturer),
+    harTillrackligaBankIdSignaturer(verifierade)
+      ? verifierade
+      : verifierade.filter((s) => s.innehall === opts.innehall),
     {
       namn,
       personnummerMaskerat: maskeraPersonnummer(opts.personnummer),
       personnummerNyckel,
       tidpunkt: new Date().toISOString(),
       part: "kund",
+      verifierad: true,
+      innehall: opts.innehall,
     },
   );
   if (!tillagd.ok) throw new Error(tillagd.fel);

@@ -56,11 +56,6 @@ export function SkapaForeningPanel({ kompakt = false }: Props) {
     mejlVia: string;
     meddelande: string;
   } | null>(null);
-  const [skickarIgen, setSkickarIgen] = useState(false);
-  const [skickaIgenMeddelande, setSkickaIgenMeddelande] = useState<string | null>(
-    null,
-  );
-  const [skickaIgenFel, setSkickaIgenFel] = useState<string | null>(null);
   const checkboxRef = useRef<HTMLInputElement>(null);
   const villkorRef = useRef<HTMLInputElement>(null);
 
@@ -110,7 +105,7 @@ export function SkapaForeningPanel({ kompakt = false }: Props) {
         },
       });
       setSkapatNamn(resultat.profil.namn);
-      if (resultat.tillfalligtLosenord) {
+      if (resultat.tillfalligtLosenord || resultat.losenordViaMejl) {
         setLosenInfo({
           losenord: resultat.tillfalligtLosenord,
           epost: resultat.epost,
@@ -195,7 +190,7 @@ export function SkapaForeningPanel({ kompakt = false }: Props) {
   if (losenInfo) {
     return (
       <div className={`brf-panel-gron ${kompakt ? "p-5" : "p-6 sm:p-8"}`}>
-        <h2 className="text-lg font-bold text-foreground sm:text-xl">
+        <h2 className="text-lg font-semibold text-foreground sm:text-xl">
           {skapatNamn} är skapad
         </h2>
         <p className="mt-2 text-sm text-muted">{losenInfo.meddelande}</p>
@@ -212,99 +207,20 @@ export function SkapaForeningPanel({ kompakt = false }: Props) {
             </p>
           ) : (
             <p className="mt-2 text-muted">
-              Använd ditt befintliga lösenord (mejlet bekräftar kopplingen).
+              Det tillfälliga lösenordet visas inte här — det skickas till
+              e-posten. Kommer inget mejl, använd{" "}
+              <Link href="/konto/glomt-losenord" className="underline">
+                Glömt lösenord
+              </Link>
+              .
             </p>
           )}
           <p className="mt-2 text-xs text-muted">
-            Lösenordet skickas också till e-posten. När du loggar in kan du spara
-            det eller byta till ett eget under Konto.
+            {losenInfo.losenord
+              ? "När du loggar in kan du byta till ett eget lösenord under Konto."
+              : "Logga in för att spara uppgifterna på servern och skicka mejl. Byt sedan lösenord under Konto."}
           </p>
         </div>
-
-        {losenInfo.losenord ? (
-          <div className="mt-3">
-            <button
-              type="button"
-              disabled={skickarIgen}
-              onClick={async () => {
-                setSkickaIgenFel(null);
-                setSkickaIgenMeddelande(null);
-                setSkickarIgen(true);
-                try {
-                  const res = await fetch("/api/auth/skicka-losenord", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      epost: losenInfo.epost,
-                      losenord: losenInfo.losenord,
-                      foreningsNamn: skapatNamn || "er förening",
-                      genereraNytt: true,
-                      arSkickaIgen: true,
-                    }),
-                  });
-                  const data = (await res.json()) as {
-                    fel?: string;
-                    meddelande?: string;
-                    tillfalligtLosenord?: string;
-                  };
-
-                  if (!res.ok) {
-                    setSkickaIgenFel(
-                      data.fel || "Kunde inte skicka lösenordet igen.",
-                    );
-                    return;
-                  }
-
-                  if (data.tillfalligtLosenord) {
-                    const { hamtaLokalKonto, sparaLokalKonto } = await import(
-                      "@/lib/auth/lokal-konto"
-                    );
-                    const konto = hamtaLokalKonto(losenInfo.epost);
-                    if (konto) {
-                      sparaLokalKonto({
-                        ...konto,
-                        losenord: data.tillfalligtLosenord,
-                      });
-                    }
-                    setLosenInfo((prev) =>
-                      prev
-                        ? { ...prev, losenord: data.tillfalligtLosenord! }
-                        : prev,
-                    );
-                  }
-
-                  setSkickaIgenMeddelande(
-                    data.meddelande ||
-                      "Ett nytt tillfälligt lösenord har skickats till din e-post.",
-                  );
-                } catch (e) {
-                  setSkickaIgenFel(
-                    e instanceof Error
-                      ? e.message
-                      : "Kunde inte nå servern.",
-                  );
-                } finally {
-                  setSkickarIgen(false);
-                }
-              }}
-              className="text-sm font-medium text-primary-dark underline hover:no-underline disabled:opacity-50"
-            >
-              {skickarIgen
-                ? "Skickar …"
-                : "Skicka lösenordet igen via e-post"}
-            </button>
-            {skickaIgenMeddelande ? (
-              <p className="mt-2 text-sm text-primary-dark" role="status">
-                {skickaIgenMeddelande}
-              </p>
-            ) : null}
-            {skickaIgenFel ? (
-              <p className="mt-2 text-sm text-red-800" role="alert">
-                {skickaIgenFel}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
 
         <button
           type="button"
@@ -329,7 +245,7 @@ export function SkapaForeningPanel({ kompakt = false }: Props) {
 
   return (
     <div className={`brf-panel-gron ${kompakt ? "p-5" : "p-6 sm:p-8"}`}>
-      <h2 className="text-lg font-bold text-foreground sm:text-xl">
+      <h2 className="text-lg font-semibold text-foreground sm:text-xl">
         Skapa vår förening
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -529,7 +445,7 @@ export function SkapaForeningPanel({ kompakt = false }: Props) {
             type="checkbox"
             defaultChecked={false}
             disabled={skapar}
-            className="mt-1 h-4 w-4 shrink-0 rounded border-border accent-[#5a9a6e]"
+            className="mt-1 h-4 w-4 shrink-0 rounded border-border accent-primary"
           />
           <span className="text-muted">
             Jag bekräftar att jag är styrelseledamot eller har styrelsens mandat
@@ -543,7 +459,7 @@ export function SkapaForeningPanel({ kompakt = false }: Props) {
             type="checkbox"
             defaultChecked={false}
             disabled={skapar}
-            className="mt-1 h-4 w-4 shrink-0 rounded border-border accent-[#5a9a6e]"
+            className="mt-1 h-4 w-4 shrink-0 rounded border-border accent-primary"
           />
           <span className="text-muted">
             Jag godkänner{" "}
@@ -687,7 +603,7 @@ export function SkapaForeningPanel({ kompakt = false }: Props) {
           </button>
           <Link
             href={TEST_LOGIN_PATH}
-            className="inline-flex items-center rounded-lg border border-primary/45 bg-white px-5 py-3 text-sm font-semibold text-primary-dark hover:border-primary hover:bg-[#eef6f0]"
+            className="inline-flex items-center rounded-lg border border-primary/45 bg-white px-5 py-3 text-sm font-semibold text-primary-dark hover:border-primary hover:bg-panel"
           >
             Pröva på förening
           </Link>

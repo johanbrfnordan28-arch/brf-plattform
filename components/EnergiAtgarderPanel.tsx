@@ -110,7 +110,7 @@ export function EnergiAtgarderPanel() {
       ) : (
         <ul className="mt-3 space-y-3">
           {lista.map((a, index) => (
-            <li key={a.id} className="space-y-3 rounded-lg border border-border bg-[#f7f9f8] p-3">
+            <li key={a.id} className="space-y-3 rounded-lg border border-border bg-background p-3">
               <label className="block text-sm">
                 <span className="font-medium text-foreground">Åtgärd {index + 1}</span>
                 <textarea
@@ -235,7 +235,7 @@ export function EnergiAtgarderPanel() {
             setLista((cur) => [...cur, nyAtgard()]);
             setStatus(null);
           }}
-          className="rounded-lg border border-primary bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+          className="rounded-lg border border-primary bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel"
         >
           Lägg till åtgärd
         </button>

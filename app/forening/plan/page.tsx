@@ -21,7 +21,7 @@ export default function ForeningPlanPage() {
       icon="📋"
       intro="En enkel arbetsyta för komponenter, åtgärder och kostnader — utan 50-årsbudget, besiktningar och diagram. För komplett underhållsplan med avsättning och K3-underlag, använd Underhållsplan i menyn."
     >
-      <div className="mb-6 rounded-xl border border-primary/25 bg-[#eef6f0]/60 p-4 text-sm text-foreground">
+      <div className="mb-6 rounded-xl border border-primary/25 bg-panel/60 p-4 text-sm text-foreground">
         <p className="font-semibold text-primary-dark">
           Inte samma sak som Underhållsplanen
         </p>

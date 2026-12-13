@@ -34,9 +34,9 @@ export function ForeningValkommenRand() {
   }
 
   return (
-    <div className="mt-6 max-w-2xl rounded-xl border border-primary/40 bg-[#eef6f0] p-5">
+    <div className="mt-6 max-w-2xl rounded-xl border border-primary/40 bg-panel p-5">
       <p className="text-sm font-semibold text-primary-dark">Välkommen!</p>
-      <p className="mt-1 text-base font-bold text-foreground">{namn}</p>
+      <p className="mt-1 text-base font-semibold text-foreground">{namn}</p>
       <p className="mt-2 text-sm text-muted">
         Er föreningssida är sparad. Org.nr, adress och lägenheter ni angav vid
         skapandet syns i föreningsuppgifter, underhållsplan och lägenhetsregister.
@@ -52,7 +52,7 @@ export function ForeningValkommenRand() {
         </Link>
         <Link
           href="/forening/uppgifter#grunduppgifter"
-          className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+          className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
         >
           Visa föreningsuppgifter
         </Link>

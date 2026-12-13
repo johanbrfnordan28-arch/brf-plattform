@@ -50,7 +50,7 @@ export function InformationsFilmSpelare({
 
   return (
     <div
-      className={`relative flex overflow-hidden rounded-xl bg-[#1a2e22] ${
+      className={`relative flex overflow-hidden rounded-xl bg-foreground ${
         kompakt ? "h-full min-h-[16rem]" : ""
       } ${className}`.trim()}
     >
@@ -60,7 +60,7 @@ export function InformationsFilmSpelare({
         }`}
         style={{
           background:
-            "radial-gradient(ellipse 80% 60% at 30% 20%, rgba(74,140,100,.35), transparent), radial-gradient(ellipse 70% 50% at 80% 80%, rgba(36,79,53,.5), transparent)",
+            "radial-gradient(ellipse 80% 60% at 30% 20%, rgba(47,93,70,.35), transparent), radial-gradient(ellipse 70% 50% at 80% 80%, rgba(31,67,50,.5), transparent)",
         }}
         aria-hidden
       />
@@ -127,7 +127,7 @@ export function InformationsFilmSpelare({
             <button
               type="button"
               onClick={() => setSpelar((s) => !s)}
-              className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-primary-dark shadow-sm hover:bg-[#edf5ef]"
+              className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-primary-dark shadow-sm hover:bg-panel"
             >
               <span className="text-base leading-none" aria-hidden>
                 {spelar ? "⏸" : "▶"}

@@ -254,7 +254,7 @@ export function LagenhetGrunduppgifterKort({
   }
 
   return (
-    <div className="rounded-xl border border-primary/25 bg-[#eef6f0]/50 p-3 sm:p-4">
+    <div className="rounded-xl border border-primary/25 bg-panel/50 p-3 sm:p-4">
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -325,7 +325,7 @@ export function LagenhetGrunduppgifterKort({
               <button
                 type="button"
                 onClick={hanteraSparaOchStang}
-                className="rounded-lg border border-primary/40 bg-white px-3 py-1.5 text-xs font-semibold text-primary-dark hover:bg-[#eef6f0]"
+                className="rounded-lg border border-primary/40 bg-white px-3 py-1.5 text-xs font-semibold text-primary-dark hover:bg-panel"
               >
                 Spara och stäng
               </button>
@@ -349,8 +349,8 @@ function SammanstallningsTabell({
   return (
     <table className="min-w-full text-sm">
       <thead>
-        <tr className="border-b border-border bg-[#eef6f0] text-left text-xs">
-          <th className="sticky left-0 z-10 bg-[#eef6f0] px-3 py-2 font-semibold text-foreground">
+        <tr className="border-b border-border bg-panel text-left text-xs">
+          <th className="sticky left-0 z-10 bg-panel px-3 py-2 font-semibold text-foreground">
             Lägenhet
           </th>
           {kolumner.map((f) => (
@@ -390,8 +390,8 @@ function SammanstallningsTabell({
       </tbody>
       {summor.size > 0 && (
         <tfoot>
-          <tr className="border-t-2 border-border bg-[#fafcfa]">
-            <td className="sticky left-0 z-10 bg-[#fafcfa] px-3 py-2 font-semibold text-foreground">
+          <tr className="border-t-2 border-border bg-background">
+            <td className="sticky left-0 z-10 bg-background px-3 py-2 font-semibold text-foreground">
               Totalt
             </td>
             {kolumner.map((f) => {
@@ -527,7 +527,7 @@ export function LagenhetsarkivSammanstallningNederst({
               key={String(f.key)}
               className={`rounded-xl border px-3 py-2.5 ${
                 f.viktig
-                  ? "border-primary/30 bg-[#eef6f0]"
+                  ? "border-primary/30 bg-panel"
                   : "border-border bg-surface"
               }`}
             >

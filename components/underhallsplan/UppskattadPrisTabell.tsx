@@ -32,7 +32,7 @@ export function UppskattadPrisTabell({
   if (rader.length === 0 && totaltKr <= 0) return null;
 
   return (
-    <fieldset className="rounded-lg border border-primary/30 bg-[#eef6f0]/50 p-3 sm:p-4">
+    <fieldset className="rounded-lg border border-primary/30 bg-panel/50 p-3 sm:p-4">
       <legend className="px-1 text-xs font-semibold text-primary-dark">
         {titel}
       </legend>
@@ -91,7 +91,7 @@ export function UppskattadPrisTabell({
               </tr>
             ))}
           </tbody>
-          <tfoot className="border-t-2 border-primary/20 bg-[#eef6f0]/60">
+          <tfoot className="border-t-2 border-primary/20 bg-panel/60">
             <tr>
               <td
                 colSpan={3}

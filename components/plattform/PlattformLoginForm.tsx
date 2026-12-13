@@ -55,7 +55,7 @@ function PlattformLoginFormInre() {
       onSubmit={skicka}
       className="mx-auto max-w-md space-y-4 rounded-2xl border border-border bg-white p-6 shadow-sm"
     >
-      <h1 className="text-xl font-bold text-foreground">Personalinloggning</h1>
+      <h1 className="text-xl font-semibold text-foreground">Personalinloggning</h1>
       <p className="text-sm text-muted">
         Logga in med e-post och kod, eller med BankID. Endast behörig personal —
         styrelser och allmänheten har ingen tillgång hit. Första gången med
@@ -71,7 +71,7 @@ function PlattformLoginFormInre() {
           className="mt-1 w-full rounded-lg border border-border px-3 py-2"
           required
           autoComplete="username"
-          placeholder="johancarlsen@icloud.com"
+          placeholder="namn@exempel.se"
         />
       </label>
       <label className="block text-sm">
@@ -90,7 +90,7 @@ function PlattformLoginFormInre() {
         </span>
       </label>
       {bankidKoppla ? (
-        <p className="rounded-lg border border-primary/30 bg-[#eef6f0] px-3 py-2 text-sm text-primary-dark">
+        <p className="rounded-lg border border-primary/30 bg-panel px-3 py-2 text-sm text-primary-dark">
           {bankidKoppla}
         </p>
       ) : null}
@@ -117,7 +117,7 @@ function PlattformLoginFormInre() {
         </p>
         <a
           href={bankidStartUrl}
-          className="mt-3 inline-flex w-full items-center justify-center rounded-lg border-2 border-primary/40 bg-white px-4 py-2.5 text-sm font-semibold text-primary-dark hover:bg-[#eef6f0]"
+          className="mt-3 inline-flex w-full items-center justify-center rounded-lg border-2 border-primary/40 bg-white px-4 py-2.5 text-sm font-semibold text-primary-dark hover:bg-panel"
         >
           Identifiera med BankID
         </a>

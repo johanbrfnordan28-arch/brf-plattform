@@ -1,5 +1,6 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
 import { useMemo, useState } from "react";
 import { OppnaStangKnapp } from "@/components/OppnaStangKnapp";
 import {
@@ -24,6 +25,7 @@ import {
 } from "@/components/lagenhetsarkiv/ombyggnadsavtal-signering-lager";
 import {
   byggOmbyggnadsavtalBrodtext,
+  MEJL_EJ_SKICKAT,
   registreraOverenskommelseMejl,
 } from "@/components/lagenhetsarkiv/overenskommelse-mejl";
 import { skrivUtOmbyggnadsavtalPdf } from "@/components/lagenhetsarkiv/ombyggnadsavtal";
@@ -35,7 +37,6 @@ import {
 } from "@/components/lagenhetsarkiv/renoverings-mallar";
 import { lasAktivForeningId, lasForeningProfil } from "@/lib/forening-registry";
 import {
-  hashaPersonnummer,
   maskeraPersonnummer,
   personnummerFelmeddelande,
 } from "@/lib/personnummer-format";
@@ -148,12 +149,8 @@ export function OmbyggnadsavtalPanel({
       setMeddelande("Ange e-postadress så att avtalet kan mejlas.");
       return;
     }
-    const nyckel = await hashaPersonnummer(nyPnr);
-    if (!nyckel) {
-      setMeddelande("Kunde inte läsa personnumret.");
-      return;
-    }
-    if (avtal.undertecknare.some((u) => u.personnummerNyckel === nyckel)) {
+    const maskerat = maskeraPersonnummer(nyPnr);
+    if (avtal.undertecknare.some((u) => u.personnummerMaskerat === maskerat)) {
       setMeddelande("Personen finns redan bland undertecknarna.");
       return;
     }
@@ -162,8 +159,7 @@ export function OmbyggnadsavtalPanel({
       id: skapaUndertecknareId(),
       namn,
       epost,
-      personnummerMaskerat: maskeraPersonnummer(nyPnr),
-      personnummerNyckel: nyckel,
+      personnummerMaskerat: maskerat,
     };
     spara({ ...avtal, undertecknare: [...avtal.undertecknare, tillagd] });
     setNyNamn("");
@@ -239,11 +235,15 @@ export function OmbyggnadsavtalPanel({
           })),
           signeringLank: lank,
         });
-        await registreraOverenskommelseMejl({
+        const post = await registreraOverenskommelseMejl({
           till: person.epost,
           amne: `Ombyggnadsavtal — lght ${apartment.lagenhetsnummer} (godkänn med BankID)`,
           brodtext,
         });
+        if (post.via === "lokal") {
+          setMeddelande(MEJL_EJ_SKICKAT);
+          return;
+        }
       }
 
       spara({
@@ -274,7 +274,8 @@ export function OmbyggnadsavtalPanel({
   const historik = apartment.ombyggnadsavtalHistorik ?? [];
 
   return (
-    <div className="rounded-2xl border border-primary/25 bg-[#fafcfa] p-4">
+    <div className="rounded-2xl border border-primary/25 bg-background p-4">
+      <EjIBruk>Länken till medlemmen fungerar bara i den här webbläsaren, inte på medlemmens egen enhet.</EjIBruk>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-primary-dark">
@@ -405,7 +406,7 @@ export function OmbyggnadsavtalPanel({
               <button
                 type="button"
                 onClick={visaPdf}
-                className="rounded-lg border border-primary px-3 py-1.5 text-xs font-semibold text-primary-dark hover:bg-[#eef6f0]"
+                className="rounded-lg border border-primary px-3 py-1.5 text-xs font-semibold text-primary-dark hover:bg-panel"
               >
                 {redanSignerad ? "Visa signerat PDF" : "Visa utkast som PDF"}
               </button>
@@ -448,7 +449,7 @@ export function OmbyggnadsavtalPanel({
                               key={punkt.id}
                               className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 ${
                                 punkt.ingar
-                                  ? "border-primary/30 bg-[#fafcfa]"
+                                  ? "border-primary/30 bg-background"
                                   : "border-border bg-background"
                               }`}
                             >
@@ -511,7 +512,7 @@ export function OmbyggnadsavtalPanel({
                                   grupp.sektionEtikett,
                                 )
                               }
-                              className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                              className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel"
                             >
                               Lägg till villkor
                             </button>
@@ -615,7 +616,7 @@ export function OmbyggnadsavtalPanel({
                 <button
                   type="button"
                   onClick={() => void laggTillUndertecknare()}
-                  className="rounded-lg border border-primary px-3 py-2 text-xs font-semibold text-primary-dark hover:bg-[#eef6f0]"
+                  className="rounded-lg border border-primary px-3 py-2 text-xs font-semibold text-primary-dark hover:bg-panel"
                 >
                   Lägg till undertecknare
                 </button>
