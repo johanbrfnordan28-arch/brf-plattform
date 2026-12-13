@@ -1,17 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": [
-    "fra1"
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/gallring",
-      "schedule": "0 3 * * *"
-    }
-  ],
-  "git": {
-    "deploymentEnabled": {
-      "sammanslagning": false
-    }
-  }
+  "regions": ["fra1"],
+  "crons": [{ "path": "/api/cron/gallring", "schedule": "0 3 * * *" }]
 }
