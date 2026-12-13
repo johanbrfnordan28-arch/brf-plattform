@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
+import { valideraReturnTo } from "@/lib/auth/retur-adress";
 import {
   loggaInPlattformMedPersonnummerNyckel,
   loggaInStyrelseMedPersonnummerNyckel,
 } from "@/lib/auth/auth-tjanst";
 import { PLATTFORM_LOGIN_PATH, PLATTFORM_START_PATH } from "@/lib/auth/projekt-admin";
+import { hamtaSigneringsIdentitet } from "@/lib/auth/bankid-claims";
+import { sparaVerifieradSignering } from "@/lib/auth/bankid-signering-server";
 import {
   hamtaIduraRedirectUri,
   iduraArKonfigurerad,
@@ -16,7 +19,6 @@ import {
   pendingFranClaims,
   rensaIduraOAuthCookies,
   sparaIduraPendingPersonnummer,
-  valideraReturnTo,
   type IduraLoginSida,
 } from "@/lib/auth/idura-oauth-cookies";
 import { hamtaRequestMeta } from "@/lib/auth/server-hjalp";
@@ -51,16 +53,28 @@ export async function GET(req: Request) {
     );
   }
 
+  const code = url.searchParams.get("code");
+  const stateParam = url.searchParams.get("state");
+  const sparad = await lasIduraOAuthState();
+  // En signering går tillbaka till sidan den startades från och loggar aldrig in.
+  const avsikt = sparad?.avsikt;
+  const signeringsRetur = avsikt
+    ? new URL(valideraReturnTo(await lasIduraReturnTo()), url.origin)
+    : null;
+  const signeringsSvar = (fel?: string) => {
+    signeringsRetur!.searchParams.set("bankid", fel ? "fel" : "signerad");
+    if (fel) signeringsRetur!.searchParams.set("meddelande", fel);
+    return NextResponse.redirect(signeringsRetur!);
+  };
+
   const error = url.searchParams.get("error");
   if (error) {
     const desc = url.searchParams.get("error_description") ?? error;
     await rensaIduraOAuthCookies();
+    if (avsikt) return signeringsSvar("BankID-signeringen avbröts.");
     return felRedirect(url.origin, loginSida, desc);
   }
 
-  const code = url.searchParams.get("code");
-  const stateParam = url.searchParams.get("state");
-  const sparad = await lasIduraOAuthState();
   if (!code || !stateParam || !sparad || stateParam !== sparad.state) {
     await rensaIduraOAuthCookies();
     return felRedirect(
@@ -77,6 +91,18 @@ export async function GET(req: Request) {
     const nonceClaim = claims.nonce;
     if (typeof nonceClaim !== "string" || nonceClaim !== sparad.nonce) {
       throw new Error("Nonce matchade inte — avbryt inloggning.");
+    }
+
+    if (avsikt) {
+      const identitet = hamtaSigneringsIdentitet(claims as Record<string, unknown>);
+      if (!identitet) throw new Error("BankID-svaret saknar namn eller personnummer.");
+      await rensaIduraOAuthCookies();
+      await sparaVerifieradSignering(
+        avsikt,
+        identitet,
+        sparad.signeringsText,
+      );
+      return signeringsSvar();
     }
 
     const pending = pendingFranClaims(claims as Record<string, unknown>);
@@ -131,6 +157,11 @@ export async function GET(req: Request) {
     }
   } catch (e) {
     await rensaIduraOAuthCookies();
+    if (avsikt) {
+      return signeringsSvar(
+        e instanceof Error ? e.message : "BankID-signeringen misslyckades.",
+      );
+    }
     return felRedirect(
       url.origin,
       loginSida,

@@ -54,12 +54,12 @@ export function ForeningSnabbvagar() {
   }
 
   return (
-    <section className="border-b border-border bg-[#eef6f0]/50">
+    <section className="border-b border-border bg-panel/50">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-primary-dark">Snabbvägar</p>
-            <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-semibold text-foreground sm:text-3xl">
               Vanliga verktyg för styrelsen
             </h2>
             <p className="mt-2 text-muted">
@@ -84,10 +84,10 @@ export function ForeningSnabbvagar() {
             <div key={mod.id} className="relative flex min-h-[14rem] flex-col">
               <Link
                 href={`${BASE}${mod.path}`}
-                className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all hover:border-primary/40 hover:shadow-md"
+                className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all hover:border-primary/40"
               >
                 <span
-                  className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#e8f3ec] text-xl"
+                  className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-panel text-xl"
                   aria-hidden
                 >
                   {mod.icon}
@@ -99,7 +99,7 @@ export function ForeningSnabbvagar() {
                   {mod.description}
                 </p>
                 <span className="mt-4 text-sm font-medium text-primary group-hover:text-primary-dark">
-                  Öppna modul →
+                  Öppna modul
                 </span>
               </Link>
 
@@ -133,7 +133,7 @@ export function ForeningSnabbvagar() {
                     onClick={() =>
                       setBytIndex((prev) => (prev === index ? null : index))
                     }
-                    className="rounded-md border border-primary/40 bg-[#eef6f0] px-2 py-1 text-xs font-semibold text-primary-dark shadow-sm"
+                    className="rounded-md border border-primary/40 bg-panel px-2 py-1 text-xs font-semibold text-primary-dark shadow-sm"
                   >
                     Byt
                   </button>
@@ -156,7 +156,7 @@ export function ForeningSnabbvagar() {
                           uppdatera(bytSnabbvagModul(ids, index, alt.id));
                           setBytIndex(null);
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-[#eef6f0]"
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-panel"
                       >
                         <span aria-hidden>{alt.icon}</span>
                         <span className="font-medium text-foreground">

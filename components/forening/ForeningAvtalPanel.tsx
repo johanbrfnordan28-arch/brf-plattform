@@ -29,7 +29,12 @@ import { ARSAVTAL_RABATT_PROCENT } from "@/lib/prislista";
 import { ForeningPrisPanel } from "@/components/pris/ForeningPrisPanel";
 import { ForeningAvtalsdokument } from "@/components/forening/ForeningAvtalsdokument";
 import { avtalsPartFranProfil } from "@/lib/forening-avtal-part";
-import { hamtaServerAccessNyckel } from "@/lib/forening-server-sync";
+import {
+  hamtaServerAccessNyckel,
+  importeraForeningFranServer,
+} from "@/lib/forening-server-sync";
+import type { ForeningServerDto } from "@/lib/forening-server";
+import { lasBankIdSvar } from "@/lib/auth/idura-klient";
 import {
   AVTAL_LANGD_AR,
   AVTAL_UPPSAGNING_MANADER,
@@ -46,6 +51,67 @@ import {
   undertecknareSaknas,
   type AvtalsUndertecknareVal,
 } from "@/lib/avtal-undertecknare-val";
+
+function valdaPersoner(profil: ForeningProfil) {
+  return lasAvtalsUndertecknare(profil.id, profil.styrelseledamoter).filter(
+    (person) => !undertecknareSaknas(person),
+  );
+}
+
+/** Sparar det signerade avtalet bland föreningens dokument. */
+function sparaSigneratAvtal(profil: ForeningProfil): void {
+  const personer = valdaPersoner(profil);
+  sparaKundavtal({
+    foreningsNamn: profil.namn,
+    text: byggAvtalsText(
+      {
+        ...avtalsPartFranProfil(profil),
+        foretradare: personer.map(({ namn, roll, epost }) => ({ namn, roll, epost })),
+      },
+      {
+        statusrad: `Status: signerat med BankID ${formatAvtalsDatum(new Date().toISOString())}.`,
+      },
+    ),
+    status: "signerat",
+    undertecknare: personer.map(({ namn, epost }) => ({ namn, epost })),
+  });
+}
+
+/** Meddelar Styrelse-Navet att avtalet är signerat. Servern väljer mottagare. */
+async function medFaktura(profil: ForeningProfil, status: string): Promise<string> {
+  const skickad = await skickaForeningFakturaKlient({
+    foreningId: profil.id,
+    foreningsNamn: profil.namn,
+    organisationsnummer: profil.organisationsnummer,
+    faktura: fakturaFranProfil(profil),
+    antalLagenheter: hamtaAntalLagenheterForFaktura(),
+    undertecknare: valdaPersoner(profil).map(({ namn, epost }) => ({ namn, epost })),
+  });
+  return `${status} ${skickad.meddelande}`;
+}
+
+/** Hämtar serverns signaturer när webbläsaren kommer tillbaka från BankID. */
+async function hamtaEfterBankId(): Promise<string | null> {
+  if (!lasBankIdSvar()?.ok) return null;
+  const id = lasAktivForeningId();
+  const access = hamtaServerAccessNyckel(id);
+  const res = await fetch(`/api/foreningar/${encodeURIComponent(id)}`, {
+    headers: access ? { "x-access-nyckel": access } : {},
+  });
+  const data = (await res.json()) as { forening?: ForeningServerDto };
+  if (!res.ok || !data.forening) return "Signaturen är sparad. Ladda om sidan.";
+  // Fakturan går en gång, inte varje gång en länk med «?bankid=signerad» öppnas.
+  const fore = lasForeningProfil(id);
+  const varKund = Boolean(fore && arKundForening(fore));
+  const profil = importeraForeningFranServer(data.forening);
+  if (!data.forening.avtalGodkant) {
+    return "Signaturen är sparad. Nästa person loggar in och signerar med sitt BankID.";
+  }
+  const klart = "Avtalet är signerat med BankID av två personer.";
+  if (varKund || profil.fakturaSkickadTidpunkt) return klart;
+  sparaSigneratAvtal(profil);
+  return medFaktura(profil, klart);
+}
 
 /**
  * Godkänn ettårsavtal — kräver BankID-signering.
@@ -79,6 +145,12 @@ export function ForeningAvtalPanel({
 
   useEffect(() => {
     ladda();
+    void hamtaEfterBankId().then((status) => {
+      if (!status) return;
+      setServerStatus(status);
+      window.history.replaceState(null, "", window.location.pathname);
+      ladda();
+    });
     window.addEventListener(FORENING_AKTIV_EVENT, ladda);
     window.addEventListener(AVTAL_UNDERTECKNARE_EVENT, ladda);
     return () => {
@@ -109,7 +181,7 @@ export function ForeningAvtalPanel({
   if (arKundForening(profil)) {
     return (
       <div className="space-y-5">
-        <div className="rounded-xl border border-primary/40 bg-[#eef6f0] p-5 sm:p-6">
+        <div className="rounded-xl border border-primary/40 bg-panel p-5 sm:p-6">
           <p className="text-xs font-semibold uppercase tracking-wide text-primary-dark">
             Kundavtal
           </p>
@@ -130,7 +202,7 @@ export function ForeningAvtalPanel({
           {!doljPris && <ForeningPrisPanel variant="avtal" visaLankTillGrund />}
           <Link
             href={KUND_LOGIN_PATH}
-            className="mt-4 inline-flex rounded-lg border border-primary/40 bg-white px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+            className="mt-4 inline-flex rounded-lg border border-primary/40 bg-white px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
           >
             Öppna kundinloggning
           </Link>
@@ -171,7 +243,6 @@ export function ForeningAvtalPanel({
 
   async function signeraMedBankId(
     signatur: Parameters<typeof registreraKundAvtalSignatur>[0],
-    personnummerKlartext: string,
   ) {
     setFel(null);
     setServerStatus(null);
@@ -181,73 +252,12 @@ export function ForeningAvtalPanel({
     const uppdaterad = registreraKundAvtalSignatur(signatur, profil!.id);
     setProfil(uppdaterad);
 
-    const access = hamtaServerAccessNyckel(uppdaterad.id);
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-    };
-    if (access) headers["x-access-nyckel"] = access;
-
-    const res = await fetch(`/api/foreningar/${uppdaterad.id}/avtal-bankid`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        signerNamn: signatur.namn,
-        personnummer: personnummerKlartext,
-      }),
-    });
-    const data = (await res.json()) as { fel?: string };
     const klar = harTillrackligaBankIdSignaturer(uppdaterad.avtalBankidSignaturer);
-    if (klar) {
-      const personer = lasAvtalsUndertecknare(
-        uppdaterad.id,
-        uppdaterad.styrelseledamoter,
-      ).filter((person) => !undertecknareSaknas(person));
-      const part = {
-        ...avtalsPartFranProfil(uppdaterad),
-        foretradare: personer.map((person) => ({
-          namn: person.namn,
-          roll: person.roll,
-          epost: person.epost,
-        })),
-      };
-      sparaKundavtal({
-        foreningsNamn: uppdaterad.namn,
-        text: byggAvtalsText(part, {
-          statusrad: `Status: signerat med BankID ${formatAvtalsDatum(new Date().toISOString())}.`,
-        }),
-        status: "signerat",
-        undertecknare: personer.map((person) => ({
-          namn: person.namn,
-          epost: person.epost,
-        })),
-      });
-    }
-    let status = res.ok
-      ? klar
-        ? "Avtalet är signerat med BankID av två personer och sparat."
-        : `Signatur 1 av ${BANKID_KRAV_SIGNATURER} sparad. Nästa person ska signera med sitt personnummer.`
-      : `Signerat lokalt. Server: ${data.fel || "kunde inte synkas"}`;
-    if (klar) {
-      const personer = lasAvtalsUndertecknare(
-        uppdaterad.id,
-        uppdaterad.styrelseledamoter,
-      );
-      const skickad = await skickaForeningFakturaKlient({
-        foreningId: uppdaterad.id,
-        foreningsNamn: uppdaterad.namn,
-        organisationsnummer: uppdaterad.organisationsnummer,
-        faktura: fakturaFranProfil(uppdaterad),
-        antalLagenheter: hamtaAntalLagenheterForFaktura(),
-        undertecknare: personer.map((person) => ({
-          namn: person.namn,
-          epost: person.epost,
-        })),
-      });
-      status = skickad.ok
-        ? `${status} ${skickad.meddelande}`
-        : `${status} ${skickad.meddelande}`;
-    }
-    setServerStatus(status);
+    const status = klar
+      ? "Avtalet är signerat (demo, i den här webbläsaren)."
+      : `Signatur 1 av ${BANKID_KRAV_SIGNATURER} sparad. Nästa person ska signera med sitt personnummer.`;
+    if (klar) sparaSigneratAvtal(uppdaterad);
+    setServerStatus(klar ? await medFaktura(uppdaterad, status) : status);
   }
 
   const signering = (
@@ -353,7 +363,8 @@ export function ForeningAvtalPanel({
                   ? "Bekräfta avtalsvillkoren ovan innan BankID öppnas."
                   : undefined
           }
-          onSignera={signeraMedBankId}
+          avsikt={{ typ: "kund-avtal", foreningId: profil.id }}
+            onSignera={signeraMedBankId}
         />
       </div>
 

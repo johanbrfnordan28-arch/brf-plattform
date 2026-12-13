@@ -63,7 +63,7 @@ function MaterialVal({
 }) {
   const visaAnnat = value === egetValId;
   return (
-    <fieldset className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+    <fieldset className="rounded-lg border border-panel-stark bg-panel/40 p-3">
       {legend.trim() ? (
         <legend className="px-1 text-xs font-semibold text-primary-dark">
           {legend}
@@ -278,7 +278,7 @@ export function TakterrassPostInnehall({ data, onChange, variant }: Props) {
             placeholder="t.ex. 20"
           />
 
-          <div className="space-y-3 rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+          <div className="space-y-3 rounded-lg border border-panel-stark bg-panel/40 p-3">
             <p className="text-xs font-semibold text-primary-dark">
               Tätätskikt under keramik (utomhus)
             </p>
@@ -334,7 +334,7 @@ export function TakterrassPostInnehall({ data, onChange, variant }: Props) {
           </div>
         </>
       ) : (
-        <div className="space-y-3 rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+        <div className="space-y-3 rounded-lg border border-panel-stark bg-panel/40 p-3">
           <p className="text-xs font-semibold text-primary-dark">
             Papp som beläggning och tätskikt
           </p>

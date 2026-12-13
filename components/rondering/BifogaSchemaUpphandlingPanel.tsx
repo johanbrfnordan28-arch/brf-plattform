@@ -47,7 +47,7 @@ export function BifogaSchemaUpphandlingPanel() {
   return (
     <div
       id="upphandling-schema"
-      className="scroll-mt-24 rounded-xl border border-primary/30 bg-[#eef6f0] p-4 sm:p-5"
+      className="scroll-mt-24 rounded-xl border border-primary/30 bg-panel p-4 sm:p-5"
     >
       <h3 className="text-base font-semibold text-primary-dark">
         Bifoga schema vid upphandling
@@ -71,7 +71,7 @@ export function BifogaSchemaUpphandlingPanel() {
           <button
             type="button"
             onClick={() => void kopieraVillkor()}
-            className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+            className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
           >
             Kopiera villkor
           </button>

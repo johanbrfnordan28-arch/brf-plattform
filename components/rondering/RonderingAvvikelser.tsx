@@ -125,10 +125,10 @@ export function RonderingAvvikelser({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap gap-3">
-        <span className="rounded-full bg-[#eef6f0] px-3 py-1 text-xs font-medium text-primary-dark">
+        <span className="rounded-full bg-panel px-3 py-1 text-xs font-medium text-primary-dark">
           Rondering: {statRondering} avvikelser
         </span>
-        <span className="rounded-full bg-[#eef6f0] px-3 py-1 text-xs font-medium text-primary-dark">
+        <span className="rounded-full bg-panel px-3 py-1 text-xs font-medium text-primary-dark">
           Städning: {statStad} avvikelser
         </span>
         {oppen > 0 && (
@@ -343,7 +343,7 @@ export function RonderingAvvikelser({
                   >
                     {avvikelseAllvarlighetEtiketter[a.allvarlighet]}
                   </span>
-                  <span className="rounded-full bg-[#eef6f0] px-2 py-0.5 text-xs font-medium text-primary-dark">
+                  <span className="rounded-full bg-panel px-2 py-0.5 text-xs font-medium text-primary-dark">
                     {avvikelseStatusEtiketter[a.status]}
                   </span>
                 </div>

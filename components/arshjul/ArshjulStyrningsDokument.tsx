@@ -85,7 +85,7 @@ export function ArshjulStyrningsDokument({ tjanstId }: Props) {
           {[...dokument].reverse().map((dok) => (
             <li
               key={dok.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f7f9f8] px-2.5 py-1.5"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background px-2.5 py-1.5"
             >
               <span className="min-w-0">
                 <span className="block font-medium text-foreground">{dok.filnamn}</span>
@@ -94,7 +94,7 @@ export function ArshjulStyrningsDokument({ tjanstId }: Props) {
               <button
                 type="button"
                 onClick={() => void oppnaFilIFlik(() => hamtaBibliotekFilUrl(dok))}
-                className="rounded-lg border border-primary/40 px-3 py-1 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                className="rounded-lg border border-primary/40 px-3 py-1 text-xs font-medium text-primary-dark hover:bg-panel"
               >
                 Öppna
               </button>
@@ -104,7 +104,7 @@ export function ArshjulStyrningsDokument({ tjanstId }: Props) {
       )}
 
       <label
-        className={`mt-2 inline-flex cursor-pointer rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#eef6f0] ${laddarUpp ? "pointer-events-none opacity-50" : ""}`}
+        className={`mt-2 inline-flex cursor-pointer rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel ${laddarUpp ? "pointer-events-none opacity-50" : ""}`}
       >
         {laddarUpp ? "Laddar upp…" : "Ladda upp protokoll"}
         <input

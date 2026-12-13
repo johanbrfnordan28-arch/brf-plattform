@@ -1,5 +1,6 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
 import Link from "next/link";
 import {
   InformationsFilmSpelare,
@@ -89,9 +90,10 @@ export function FilmDemo({
             <p className="text-sm font-semibold text-primary-dark">
               Introduktion · {hubbNamn}
             </p>
-            <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-semibold text-foreground sm:text-3xl">
               Se portalen på cirka 30 sekunder
             </h2>
+            <EjIBruk>Ingen riktig film än, bara textscener utan ljud.</EjIBruk>
             <p className="mt-2 text-muted">
               Korta scener visar hur modulerna hänger ihop. Tryck Spela i
               filmrutan — eller öppna Guider & tips för fler filmer.
@@ -99,11 +101,11 @@ export function FilmDemo({
           </div>
 
           <div className="grid items-stretch gap-5 sm:grid-cols-2">
-            <article className="flex min-h-[20rem] flex-col overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-[#1a2e22] via-[#243d2c] to-[#2d4a36] p-6 text-white shadow-sm sm:min-h-[22rem] sm:p-8">
+            <article className="flex min-h-[20rem] flex-col overflow-hidden rounded-2xl border border-border bg-primary-dark p-6 text-white shadow-sm sm:min-h-[22rem] sm:p-8">
               <span className="inline-flex w-fit rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur">
                 Om portalen
               </span>
-              <h3 className="mt-5 text-xl font-bold sm:text-2xl">
+              <h3 className="mt-5 text-xl font-semibold sm:text-2xl">
                 Styrelsearbete samlat
               </h3>
               <p className="mt-3 flex-1 text-sm leading-relaxed text-white/85 sm:text-base">
@@ -113,9 +115,9 @@ export function FilmDemo({
               </p>
               <Link
                 href="/forening/guider"
-                className="mt-6 inline-flex w-fit items-center rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-primary-dark transition-colors hover:bg-[#edf5ef]"
+                className="mt-6 inline-flex w-fit items-center rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-primary-dark transition-colors hover:bg-panel"
               >
-                Fler filmer under Guider & tips →
+                Fler filmer under Guider & tips
               </Link>
             </article>
 
@@ -144,7 +146,7 @@ export function FilmDemo({
             <p className="text-sm font-semibold text-white/75">
               Film & funktioner
             </p>
-            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
+            <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">
               Se och förstå funktionerna
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-white/85">

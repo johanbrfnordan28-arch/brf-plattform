@@ -1,7 +1,7 @@
 /** Gemensamma råd vid val av entreprenör — visas på förenings- och publiksida. */
 export function EntreprenorVarningar() {
   return (
-    <section className="rounded-xl border border-primary/25 bg-[#eef6f0]/50 p-4 sm:p-5">
+    <section className="rounded-xl border border-primary/25 bg-panel/50 p-4 sm:p-5">
       <p className="text-sm font-semibold text-foreground">
         Referenser, beställning och uppföljning
       </p>

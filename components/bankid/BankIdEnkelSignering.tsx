@@ -8,7 +8,6 @@ import {
   type BankIdSignatur,
 } from "@/lib/bankid-signering";
 import {
-  hashaPersonnummer,
   maskeraPersonnummer,
   personnummerFelmeddelande,
 } from "@/lib/personnummer-format";
@@ -63,17 +62,12 @@ export function BankIdEnkelSignering({
     setSteg("pagar");
     try {
       await new Promise((r) => window.setTimeout(r, 1600));
-      const nyckel = await hashaPersonnummer(personnummer);
-      if (!nyckel) {
-        setFel("Kunde inte läsa personnummer för BankID.");
-        setSteg("idle");
-        return;
-      }
       await onSignera(
         {
           namn: signNamn,
           personnummerMaskerat: maskeraPersonnummer(personnummer),
-          personnummerNyckel: nyckel,
+          // Demo: ingen hash av personnumret sparas, bara den maskerade formen.
+          personnummerNyckel: maskeraPersonnummer(personnummer),
           tidpunkt: new Date().toISOString(),
           part,
         },
@@ -93,7 +87,7 @@ export function BankIdEnkelSignering({
         BankID · {partEtikett}
       </p>
       {signaturer.length > 0 && (
-        <p className="mt-2 rounded-lg bg-[#eef6f0] px-3 py-2 text-sm text-primary-dark">
+        <p className="mt-2 rounded-lg bg-panel px-3 py-2 text-sm text-primary-dark">
           Signerat: {formateraBankIdSignatur(signaturer[0])} ·{" "}
           {new Date(signaturer[0].tidpunkt).toLocaleString("sv-SE")}
         </p>

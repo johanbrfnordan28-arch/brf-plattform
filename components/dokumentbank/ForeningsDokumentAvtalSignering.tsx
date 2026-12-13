@@ -71,7 +71,7 @@ export function ForeningsDokumentAvtalSignering({
     <div
       className={
         kompakt
-          ? "mt-3 rounded-xl border border-primary/30 bg-[#eef6f0]/50 p-3"
+          ? "mt-3 rounded-xl border border-primary/30 bg-panel/50 p-3"
           : "rounded-xl border border-border bg-surface/80 p-4"
       }
     >

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ATGARD_TYP_ETIKETTER,
   GRUNDMALL_PLAN_ID,
@@ -111,7 +112,7 @@ function AtgardFormular({
     "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
 
   return (
-    <div className="rounded-xl border border-primary/30 bg-[#f7fbf8] p-4">
+    <div className="rounded-xl border border-primary/30 bg-background p-4">
       <div className="grid gap-3 sm:grid-cols-2">
         {/* Komponent */}
         <div>
@@ -434,12 +435,12 @@ export function PlanEditorModul({ planId }: Props) {
     return (
       <div className="rounded-xl border border-border p-8 text-center">
         <p className="text-muted">Planen hittades inte.</p>
-        <a
+        <Link
           href="/forening/plan"
           className="mt-3 inline-block text-sm font-medium text-primary-dark underline"
         >
           Tillbaka till planer
-        </a>
+        </Link>
       </div>
     );
   }
@@ -492,7 +493,7 @@ export function PlanEditorModul({ planId }: Props) {
       <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-foreground">Komponenter</h2>
-          <span className="rounded-full bg-[#e2f0e6] px-3 py-0.5 text-sm font-medium text-primary-dark">
+          <span className="rounded-full bg-panel-stark px-3 py-0.5 text-sm font-medium text-primary-dark">
             {plan.komponenter.length} st
           </span>
         </div>
@@ -533,7 +534,7 @@ export function PlanEditorModul({ planId }: Props) {
                   key={namn}
                   type="button"
                   onClick={() => laggTillKomponent(namn)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-[#eef6f0] px-3 py-1.5 text-sm font-medium text-primary-dark transition-colors hover:bg-[#daeee1]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-panel px-3 py-1.5 text-sm font-medium text-primary-dark transition-colors hover:bg-panel-stark"
                 >
                   <PlusIkon className="h-3.5 w-3.5" />
                   {namn}
@@ -589,7 +590,7 @@ export function PlanEditorModul({ planId }: Props) {
               Planerade åtgärder — byte, service, besiktning m.m.
             </p>
           </div>
-          <span className="rounded-full bg-[#e2f0e6] px-3 py-0.5 text-sm font-medium text-primary-dark">
+          <span className="rounded-full bg-panel-stark px-3 py-0.5 text-sm font-medium text-primary-dark">
             {plan.atgarder.length} st
           </span>
         </div>
@@ -722,12 +723,12 @@ export function PlanEditorModul({ planId }: Props) {
 
       {/* Navigering */}
       <div className="flex flex-wrap gap-3">
-        <a
+        <Link
           href="/forening/plan"
           className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary-dark"
         >
           ← Tillbaka till planer
-        </a>
+        </Link>
         <a
           href="/forening/entreprenorer"
           className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary-dark"

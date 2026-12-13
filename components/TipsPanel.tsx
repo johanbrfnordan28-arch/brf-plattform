@@ -25,7 +25,7 @@ export function TipsPanel({ tips, rubrik = "Tips & råd" }: Props) {
   }
 
   return (
-    <div className="rounded-xl border border-primary/20 bg-[#eef6f0]/70 p-4">
+    <div className="rounded-xl border border-primary/20 bg-panel/70 p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-base">💡</span>

@@ -30,7 +30,7 @@ function valKnapp(vald: boolean, onClick: () => void, etikett: string) {
       onClick={onClick}
       className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
         vald
-          ? "border-primary bg-[#e2f0e6] text-primary-dark"
+          ? "border-primary bg-panel-stark text-primary-dark"
           : "border-border bg-white text-foreground hover:border-primary/50"
       }`}
     >
@@ -101,7 +101,7 @@ export function TakUppsattningPanel({
   }
 
   return (
-    <div className="rounded-xl border border-primary/30 bg-[#eef6f0]/50 px-3 py-3">
+    <div className="rounded-xl border border-primary/30 bg-panel/50 px-3 py-3">
       <p className="text-sm font-semibold text-foreground">
         Tak på fastigheten
       </p>
@@ -138,7 +138,7 @@ export function TakUppsattningPanel({
           return (
             <li
               key={t.namn}
-              className="rounded-lg border border-[#d4e8da] bg-white px-3 py-2"
+              className="rounded-lg border border-border bg-white px-3 py-2"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-medium text-foreground">{visning}</p>
@@ -261,7 +261,7 @@ export function TakUppsattningPanel({
       <button
         type="button"
         onClick={laggTillTak}
-        className="mt-3 rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+        className="mt-3 rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
       >
         + Lägg till tak
       </button>

@@ -40,7 +40,7 @@ export default function UppgifterPage() {
       icon="🏢"
       intro="Här samlas identitet, grunduppgifter, styrelse, inloggning och avtal — samma steg som styrelsen går igenom när föreningen skapas. Själva formulären finns i er förenings miljö efter inloggning."
     >
-      <div className="rounded-xl border border-primary/30 bg-[#eef6f0] p-5">
+      <div className="rounded-xl border border-primary/30 bg-panel p-5">
         <p className="text-sm font-semibold text-primary-dark">
           Från test till kund
         </p>
@@ -76,7 +76,7 @@ export default function UppgifterPage() {
         </p>
       </ContentSection>
 
-      <div className="rounded-2xl border border-dashed border-primary/40 bg-[#e8f3ec]/50 p-6 sm:p-8">
+      <div className="rounded-2xl border border-dashed border-primary/40 bg-panel/50 p-6 sm:p-8">
         <h3 className="font-semibold text-primary-dark">Kom igång</h3>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Skapa er förening på huvudsidan — då öppnas modulen Föreningsuppgifter

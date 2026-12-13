@@ -79,7 +79,7 @@ export function FasadAtgardTillfallenPanel({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+      <div className="rounded-lg border border-panel-stark bg-panel/40 p-3">
         <p className="text-xs font-semibold text-primary-dark">
           Underhållstillfällen
         </p>
@@ -91,7 +91,7 @@ export function FasadAtgardTillfallenPanel({
         <button
           type="button"
           onClick={laggTillTillfalle}
-          className="mt-3 rounded-lg border border-primary bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+          className="mt-3 rounded-lg border border-primary bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel-stark"
         >
           + Lägg till tillfälle
         </button>
@@ -188,7 +188,7 @@ export function FasadAtgardTillfallenPanel({
                     key={atgard.id}
                     className={`flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-sm ${
                       vald
-                        ? "border-primary bg-[#eef6f0]/50"
+                        ? "border-primary bg-panel/50"
                         : "border-border hover:border-primary/40"
                     }`}
                   >

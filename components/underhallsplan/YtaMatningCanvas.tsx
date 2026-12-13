@@ -66,7 +66,7 @@ export function YtaMatningCanvas({ imageUrl, onKvmChange }: YtaMatningCanvasProp
     img.crossOrigin = "anonymous";
     img.onload = () => {
       ctx.clearRect(0, 0, cw, ch);
-      ctx.fillStyle = "#f4f6f4";
+      ctx.fillStyle = "#f6f7f5";
       ctx.fillRect(0, 0, cw, ch);
       ctx.drawImage(img, ox, oy, dw, dh);
 
@@ -83,8 +83,8 @@ export function YtaMatningCanvas({ imageUrl, onKvmChange }: YtaMatningCanvasProp
       (canvas as HTMLCanvasElement & { __tillBild?: typeof tillBild }).__tillBild =
         tillBild;
 
-      ctx.strokeStyle = "#2d6a4f";
-      ctx.fillStyle = "rgba(45, 106, 79, 0.25)";
+      ctx.strokeStyle = "#2f5d46";
+      ctx.fillStyle = "rgba(47, 93, 70, 0.25)";
       ctx.lineWidth = 2;
 
       if (kalibrering) {
@@ -94,7 +94,7 @@ export function YtaMatningCanvas({ imageUrl, onKvmChange }: YtaMatningCanvasProp
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.stroke();
-        ctx.fillStyle = "#2d6a4f";
+        ctx.fillStyle = "#2f5d46";
         for (const p of [a, b]) {
           ctx.beginPath();
           ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
@@ -124,7 +124,7 @@ export function YtaMatningCanvas({ imageUrl, onKvmChange }: YtaMatningCanvasProp
       }
       polygon.forEach((p) => {
         const c = tillCanvas(p);
-        ctx.fillStyle = "#1b4332";
+        ctx.fillStyle = "#1f4332";
         ctx.beginPath();
         ctx.arc(c.x, c.y, 4, 0, Math.PI * 2);
         ctx.fill();
@@ -212,7 +212,7 @@ export function YtaMatningCanvas({ imageUrl, onKvmChange }: YtaMatningCanvasProp
           }}
           className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
             läge === "kalibrera"
-              ? "border-primary bg-[#e2f0e6] text-primary-dark"
+              ? "border-primary bg-panel-stark text-primary-dark"
               : "border-border"
           }`}
         >
@@ -224,7 +224,7 @@ export function YtaMatningCanvas({ imageUrl, onKvmChange }: YtaMatningCanvasProp
           disabled={!kalibrering}
           className={`rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50 ${
             läge === "polygon"
-              ? "border-primary bg-[#e2f0e6] text-primary-dark"
+              ? "border-primary bg-panel-stark text-primary-dark"
               : "border-border"
           }`}
         >

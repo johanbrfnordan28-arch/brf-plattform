@@ -183,7 +183,7 @@ export function TvattstugaListaPanel({
                 </div>
               </fieldset>
 
-              <fieldset className="mt-3 rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+              <fieldset className="mt-3 rounded-lg border border-panel-stark bg-panel/40 p-3">
                 <legend className="px-1 text-xs font-semibold text-primary-dark">
                   Golv
                 </legend>
@@ -221,7 +221,7 @@ export function TvattstugaListaPanel({
                 </label>
               </fieldset>
 
-              <fieldset className="mt-3 rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+              <fieldset className="mt-3 rounded-lg border border-panel-stark bg-panel/40 p-3">
                 <legend className="px-1 text-xs font-semibold text-primary-dark">
                   Väggar
                 </legend>
@@ -277,7 +277,7 @@ export function TvattstugaListaPanel({
       <button
         type="button"
         onClick={läggTill}
-        className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+        className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
       >
         + Lägg till tvättstuga
       </button>

@@ -10,6 +10,7 @@ export type JuridikUppladdatDokument = {
   id: string;
   filnamn: string;
   uppladdad: string;
+  fil?: import("@/lib/forening-fil-lagring").DeladFil;
 };
 
 export type JuridikTipsRad = {
@@ -19,6 +20,7 @@ export type JuridikTipsRad = {
   kategori: JuridikTipsKategori;
   uppladdad: string;
   filnamn?: string;
+  fil?: import("@/lib/forening-fil-lagring").DeladFil;
 };
 
 export type JuridikTipsKategori =

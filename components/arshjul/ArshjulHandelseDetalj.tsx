@@ -100,7 +100,7 @@ export function ArshjulHandelseDetalj({ handelse, onSpara }: Props) {
       )}
 
       {arshjulArSotning(handelse) && (
-        <p className="rounded-lg border border-primary/25 bg-[#eef6f0]/80 px-3 py-2 text-xs leading-relaxed text-primary-dark">
+        <p className="rounded-lg border border-primary/25 bg-panel/80 px-3 py-2 text-xs leading-relaxed text-primary-dark">
           {SOTNING_ENTREPRENOR_INFO}{" "}
           <Link
             href="/forening/foreningsinformation"

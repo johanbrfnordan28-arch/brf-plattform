@@ -123,7 +123,7 @@ export function SamfallighetsavgiftPanel({
               {valda.map((p) => (
                 <span
                   key={p.id}
-                  className="rounded-full bg-[#e2f0e6] px-2.5 py-0.5 text-xs font-medium text-primary-dark"
+                  className="rounded-full bg-panel-stark px-2.5 py-0.5 text-xs font-medium text-primary-dark"
                 >
                   {p.namn}
                 </span>
@@ -179,7 +179,7 @@ export function SamfallighetsavgiftPanel({
               type="button"
               onClick={laggTillEgenPost}
               disabled={!nyPostNamn.trim()}
-              className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6] disabled:opacity-50"
+              className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark disabled:opacity-50"
             >
               Lägg till
             </button>

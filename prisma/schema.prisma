@@ -96,13 +96,13 @@ model Konto {
   epostNyckel  String   @unique
   namn         String   @default("")
   losnordHash  String
-  /// Krypterat aktuellt lösenord — avkrypteras endast för den inloggade ägaren.
-  losenordKuvert String @default("")
   /// STYRELSE | PLATTFORM — PLATTFORM syns aldrig för styrelsen.
   typ          String
   /// SHA-256 av normaliserat personnummer (BankID) — unikt per person.
   personnummerNyckel String? @unique
   aktiv        Boolean  @default(true)
+  /// Höjs vid inaktivering och lösenordsbyte — äldre sessioner slutar gälla.
+  sessionVersion Int    @default(0)
   senasteInloggning DateTime?
   skapadTidpunkt DateTime @default(now())
   uppdateradTidpunkt DateTime @updatedAt
@@ -225,10 +225,15 @@ model ForeningSakerhetskopia {
   payload        Json
   skapadAvEpost  String   @default("")
   skapadTidpunkt DateTime @default(now())
+  /// Sparad automatiskt från webbläsaren (en per dag) i stället för manuellt.
+  automatisk     Boolean  @default(false)
+  /// SHA-256 av nycklarna — används för att upptäcka krockar mellan webbläsare.
+  innehallHash   String   @default("")
 
   forening Forening @relation(fields: [foreningId], references: [id], onDelete: Cascade)
 
   @@index([foreningId, skapadTidpunkt])
+  @@index([foreningId, automatisk, exportedAt])
   @@index([foreningsNamn])
 }
 
@@ -276,3 +281,13 @@ model StyrelsemassaLead {
   @@index([skapadTidpunkt])
 }
 
+
+/// Försök mot spärrade funktioner (inloggning, mejlutskick). Nyckeln är hashad.
+model Begransning {
+  id       String   @id
+  nyckel   String
+  tidpunkt DateTime @default(now())
+
+  @@index([nyckel, tidpunkt])
+  @@index([tidpunkt])
+}

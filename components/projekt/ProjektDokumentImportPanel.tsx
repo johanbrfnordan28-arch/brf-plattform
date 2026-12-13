@@ -101,7 +101,7 @@ export function ProjektDokumentImportPanel({
   }
 
   return (
-    <div className="mt-3 rounded-lg border border-primary/25 bg-[#eef6f0]/80 p-4">
+    <div className="mt-3 rounded-lg border border-primary/25 bg-panel/80 p-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-semibold text-primary-dark">
           {egenkontrollMapp

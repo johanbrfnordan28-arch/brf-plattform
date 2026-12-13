@@ -73,7 +73,7 @@ export function FilUppladdningsRuta({
     <div className="space-y-3 rounded-lg border border-primary/40 bg-white p-3">
       <div className="flex flex-wrap items-center gap-3">
         <label
-          className={`inline-flex cursor-pointer rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6] ${sparar ? "pointer-events-none opacity-50" : ""}`}
+          className={`inline-flex cursor-pointer rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark ${sparar ? "pointer-events-none opacity-50" : ""}`}
         >
           {valdFil ? "Byt fil" : "Välj fil"}
           <input
@@ -112,7 +112,7 @@ export function FilUppladdningsRuta({
 
       {sparar ? (
         <div
-          className="h-2 overflow-hidden rounded-full bg-[#e2f0e6]"
+          className="h-2 overflow-hidden rounded-full bg-panel-stark"
           role="progressbar"
           aria-valuenow={procent}
           aria-valuemin={0}

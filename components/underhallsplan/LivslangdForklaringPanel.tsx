@@ -12,7 +12,7 @@ type Props = {
 export function LivslangdForklaringPanel({ kompakt = false }: Props) {
   if (kompakt) {
     return (
-      <div className="rounded-lg border border-primary/25 bg-[#f7fbf8] px-3 py-2 text-xs text-muted">
+      <div className="rounded-lg border border-primary/25 bg-background px-3 py-2 text-xs text-muted">
         <p className="font-medium text-primary-dark">{LIVSLANGD_FORKLARING.rubrik}</p>
         <p className="mt-1">
           <strong className="text-foreground">Byte</strong> = teknisk livslängd (långt
@@ -24,7 +24,7 @@ export function LivslangdForklaringPanel({ kompakt = false }: Props) {
   }
 
   return (
-    <div className="rounded-xl border border-primary/30 bg-[#eef6f0] p-4 sm:p-5">
+    <div className="rounded-xl border border-primary/30 bg-panel p-4 sm:p-5">
       <h3 className="text-base font-semibold text-primary-dark">
         {LIVSLANGD_FORKLARING.rubrik}
       </h3>

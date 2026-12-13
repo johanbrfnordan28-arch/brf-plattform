@@ -31,7 +31,7 @@ function ByggnadFasadSidorRad({
   const aktiva = hamtaAktivaFasaderForHus(hus);
 
   return (
-    <div className="rounded-lg border border-[#d4e8da] bg-white/80 p-3">
+    <div className="rounded-lg border border-border bg-white/80 p-3">
       <p className="text-xs font-medium text-foreground">
         {hus.husnummer.trim() || "Byggnad"} — {aktiva.length} fasad
         {aktiva.length === 1 ? "" : "er"} markerade
@@ -54,7 +54,7 @@ function ByggnadFasadSidorRad({
               }
               className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                 l.aktiv
-                  ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                  ? "border-primary bg-panel-stark text-primary-dark"
                   : "border-border bg-background text-muted hover:border-primary/40"
               }`}
             >

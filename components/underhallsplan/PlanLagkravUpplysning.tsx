@@ -39,7 +39,7 @@ export function PlanLagkravUpplysning({ className = "" }: PlanLagkravUpplysningP
   return (
     <section
       id={PLAN_LAGKRAV_MODUL_ANKAR_ID}
-      className={`scroll-mt-24 rounded-2xl border border-primary/35 bg-gradient-to-b from-[#eef6f0] to-white px-4 py-4 shadow-sm sm:px-5 sm:py-5 ${className}`}
+      className={`scroll-mt-24 rounded-2xl border border-primary/35 bg-panel px-4 py-4 shadow-sm sm:px-5 sm:py-5 ${className}`}
       aria-labelledby={panelId}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -127,7 +127,7 @@ export function PlanLagkravUpplysning({ className = "" }: PlanLagkravUpplysningP
                     href={k.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex h-full flex-col rounded-xl border border-border bg-white px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-[#fafdfb]"
+                    className="flex h-full flex-col rounded-xl border border-border bg-white px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-background"
                   >
                     <span className="font-medium text-primary-dark">
                       {k.etikett}

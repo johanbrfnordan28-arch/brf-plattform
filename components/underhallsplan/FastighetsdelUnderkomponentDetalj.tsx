@@ -132,7 +132,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "takbelaggning-val") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <TakbelaggningPanel
           data={data}
           grund={grund}
@@ -168,7 +168,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "takfonster-lista") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <TakfonsterListaPanel
           data={hamtaTakfonsterData(data, rad.id)}
           foreningsAdresser={foreningsAdresser}
@@ -184,7 +184,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "takterrass-val") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <TakterrassPanel
           poster={hamtaTakterrassPoster(data, rad.id)}
           steg2Lage
@@ -198,7 +198,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "medlemstakterrass-val") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <MedlemstakterrassPanel
           poster={hamtaMedlemstakterrassPoster(data, rad.id)}
           steg2Lage
@@ -214,7 +214,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "balkong-lista") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <BalkongerPanel
           poster={hamtaBalkongPoster(data, rad.id)}
           egnaTyper={data.egnaBalkongTyper ?? []}
@@ -231,7 +231,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "fonster-lista" || detaljPanel === "dorr-lista") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <FonsterDorrPanel
           titel={rad.etikett}
           modulmattTyp={
@@ -255,7 +255,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "fasadmaterial-val") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <FasadmaterialPanel
           mall={mall}
           data={data}
@@ -291,7 +291,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "undercentral") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <UndercentralPanel
           data={hamtaUndercentralData(data, rad.id)}
           antal={rad.värde}
@@ -307,7 +307,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "stamventiler-lista") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <StamventilerPanel
           poster={hamtaStamventilPoster(data, rad.id)}
           onChange={(poster) =>
@@ -320,7 +320,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "varmestammar-lista") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <VarmestammarPanel
           data={hamtaVarmestammarData(data, rad.id)}
           radiatorTyper={grund.radiatorTyper ?? []}
@@ -334,7 +334,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "injusteringsunderlag") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <InjusteringsunderlagPanel
           kalla={hamtaInjusteringsunderlagKalla(
             data,
@@ -359,7 +359,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "kallare-rum") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <KallareRumPanel
           poster={hamtaKallareRumPoster(data, rad.id)}
           onChange={(poster) =>
@@ -372,7 +372,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "vvs-radiatorer") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <VvsRadiatorPanel
           data={hamtaVvsRadiatorData(data, rad.id)}
           onChange={(radiatorData) =>
@@ -385,7 +385,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "vvs-stambyte") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <StambytePanel
           data={hamtaVvsStambyteData(data, rad.id)}
           onChange={(stambyteData) =>
@@ -398,7 +398,7 @@ export function FastighetsdelUnderkomponentDetalj({
 
   if (detaljPanel === "fasad-sockel-val") {
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <FasadSockelPanel
           poster={hamtaFasadSockelPoster(data, rad.id)}
           onChange={(poster) =>
@@ -419,7 +419,7 @@ export function FastighetsdelUnderkomponentDetalj({
       return Number.isFinite(n) && n > 0 ? String(n) : "";
     })();
     return (
-      <div className="mt-3 rounded-lg border border-[#d4e8da] bg-white p-3">
+      <div className="mt-3 rounded-lg border border-border bg-white p-3">
         <StommePanel
           data={hamtaStommeData(data, rad.id)}
           forslagKvm={forslagKvm}

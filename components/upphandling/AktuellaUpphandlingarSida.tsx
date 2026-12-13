@@ -1,5 +1,6 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -73,7 +74,7 @@ export function AktuellaUpphandlingarSida() {
   }, [lista, sokord]);
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#e8f0ea_0%,#f6f9f7_32%,#f4faf6_100%)]">
+    <main className="min-h-screen">
       <div className="border-b border-border/60 bg-white/50">
         <div className="mx-auto flex max-w-5xl items-center px-4 py-3 sm:px-6">
           <Link
@@ -88,19 +89,11 @@ export function AktuellaUpphandlingarSida() {
       <UnderUtvecklingBanner />
 
       <section className="relative overflow-hidden border-b border-border/70">
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden
-          style={{
-            background:
-              "radial-gradient(ellipse 75% 55% at 10% 0%, rgba(61,115,84,0.14), transparent 50%), radial-gradient(ellipse 60% 45% at 95% 20%, rgba(90,154,110,0.1), transparent 48%)",
-          }}
-        />
         <div className="relative mx-auto max-w-5xl px-4 pb-12 pt-10 sm:px-6 sm:pb-14 sm:pt-12">
           <p className="text-sm font-semibold tracking-wide text-primary-dark">
             Styrelse-Navet · För entreprenörer
           </p>
-          <h1 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             Aktuella projekt
           </h1>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
@@ -134,6 +127,7 @@ export function AktuellaUpphandlingarSida() {
           </label>
         </div>
 
+        <EjIBruk>Publicerade projekt syns bara i den webbläsare där de lades in.</EjIBruk>
         {!hydrated ? (
           <p className="text-sm text-muted">Laddar projekt…</p>
         ) : filtrerad.length === 0 ? (
@@ -156,12 +150,12 @@ export function AktuellaUpphandlingarSida() {
               return (
                 <li
                   key={upph.id}
-                  className="animate-[navetFadeUp_0.45s_ease-out_both]"
+                  className="animate-[navetFadeUp_0.45s_ease-out_both] motion-reduce:animate-none"
                   style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
                 >
                   <Link
                     href={`/upphandling/${upph.id}`}
-                    className="group block rounded-2xl border border-border bg-white/90 p-5 shadow-[0_10px_36px_-28px_rgba(26,46,34,0.4)] transition-all hover:border-primary/40 hover:bg-white sm:p-7"
+                    className="group block rounded-2xl border border-border bg-white/90 p-5 transition-all hover:border-primary/40 hover:bg-white sm:p-7"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
@@ -178,7 +172,7 @@ export function AktuellaUpphandlingarSida() {
                         className={`rounded-md px-2.5 py-1 text-xs font-medium ${
                           stangd
                             ? "bg-amber-50 text-amber-900"
-                            : "bg-[#e8f3ec] text-primary-dark"
+                            : "bg-panel text-primary-dark"
                         }`}
                       >
                         {stangd ? "Anbudstid stängd" : "Tar emot intresse"}

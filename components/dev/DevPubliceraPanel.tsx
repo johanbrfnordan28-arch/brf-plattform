@@ -101,7 +101,7 @@ export function DevPubliceraPanel() {
   const etikett = statusEtikett(status);
   const toneKlass =
     etikett.tone === "ok"
-      ? "border-[#d4e8da] bg-[#eef6f0] text-[#1a4d2e]"
+      ? "border-border bg-panel text-primary-dark"
       : etikett.tone === "warn"
         ? "border-amber-200 bg-amber-50 text-amber-950"
         : "border-border bg-surface text-muted";
@@ -110,10 +110,10 @@ export function DevPubliceraPanel() {
     <main>
       <section className="border-b border-border bg-surface/80">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-          <p className="inline-flex rounded-full border border-primary/30 bg-[#e2f0e6] px-3 py-1 text-xs font-semibold text-primary-dark">
+          <p className="inline-flex rounded-full border border-primary/30 bg-panel-stark px-3 py-1 text-xs font-semibold text-primary-dark">
             Utvecklare · Lokal synk
           </p>
-          <h1 className="mt-4 max-w-3xl text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             Skicka till GitHub
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
@@ -195,7 +195,7 @@ export function DevPubliceraPanel() {
               key={steg}
               className="flex gap-3 rounded-2xl border border-border bg-surface p-4 text-sm text-muted"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e2f0e6] text-xs font-bold text-primary-dark">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-panel-stark text-xs font-bold text-primary-dark">
                 {i + 1}
               </span>
               {steg}
@@ -217,7 +217,7 @@ export function DevPubliceraPanel() {
               <button
                 type="button"
                 onClick={() => void kopiera(DEV_PUBLICERA_COMMAND, "filnamn")}
-                className="mt-4 rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                className="mt-4 rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
               >
                 {kopierat === "filnamn" ? "Kopierat!" : "Kopiera filnamn"}
               </button>
@@ -231,7 +231,7 @@ export function DevPubliceraPanel() {
               <button
                 type="button"
                 onClick={() => void kopiera(DEV_NPM_COMMAND, "kommando")}
-                className="mt-4 rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                className="mt-4 rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
               >
                 {kopierat === "kommando" ? "Kopierat!" : "Kopiera kommando"}
               </button>

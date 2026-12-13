@@ -58,7 +58,7 @@ export function GrundFasaderPaminnelse({ grund: rawGrund }: GrundFasaderPaminnel
         <button
           type="button"
           onClick={scrollTillGrundFasader}
-          className="shrink-0 rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+          className="shrink-0 rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
         >
           Gå till fasader ↓
         </button>

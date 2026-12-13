@@ -59,11 +59,8 @@ export function AterstallLosenordForm() {
       if (res.ok) {
         const sparadEpost = data.epost?.trim().toLowerCase();
         if (sparadEpost) {
-          const { sattLokalLosenord } = await import("@/lib/auth/lokal-konto");
-          const { lasAktivForeningId } = await import(
-            "@/lib/forening-registry"
-          );
-          sattLokalLosenord(sparadEpost, nytt, lasAktivForeningId());
+          const { taBortLokaltKonto } = await import("@/lib/auth/lokal-konto");
+          taBortLokaltKonto(sparadEpost);
         }
         setOk(true);
         return;
@@ -95,12 +92,11 @@ export function AterstallLosenordForm() {
   if (ok) {
     return (
       <div className="mx-auto max-w-md rounded-2xl border border-border bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-bold text-foreground">
+        <h1 className="text-xl font-semibold text-foreground">
           Lösenordet är återställt
         </h1>
         <p className="mt-2 text-sm text-muted">
-          Logga in med det nya lösenordet — det sparas då för visning under
-          Konto.
+          Logga in med det nya lösenordet.
         </p>
         <Link
           href="/styrelse-login"
@@ -117,7 +113,7 @@ export function AterstallLosenordForm() {
       onSubmit={skicka}
       className="mx-auto max-w-md space-y-4 rounded-2xl border border-border bg-white p-6 shadow-sm"
     >
-      <h1 className="text-xl font-bold text-foreground">Välj nytt lösenord</h1>
+      <h1 className="text-xl font-semibold text-foreground">Välj nytt lösenord</h1>
       {arLokal ? (
         <p className="text-sm text-muted">
           Återställning i den här webbläsaren — du behöver inte det gamla

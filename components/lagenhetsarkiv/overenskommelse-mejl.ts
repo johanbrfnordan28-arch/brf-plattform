@@ -1,8 +1,12 @@
 import { safeSetLocalStorage } from "@/lib/localStorage";
 import { foreningStorageKey } from "@/lib/foreningStorage";
+import { hamtaServerAccessNyckel } from "@/lib/forening-server-sync";
 import { lasAktivForeningId } from "@/lib/forening-registry";
 
 const OVERENSKOMMELSE_MEJL_BASE = "brf-overenskommelse-mejl";
+
+export const MEJL_EJ_SKICKAT =
+  "Mejlet kunde inte skickas. Det kräver att du är inloggad med e-post och lösenord och att föreningen har signerat avtalet.";
 
 export type OverenskommelseMejlPost = {
   id: string;
@@ -137,10 +141,15 @@ export async function registreraOverenskommelseMejl(meddelande: {
   let via: "api" | "lokal" = "lokal";
 
   try {
+    const foreningId = lasAktivForeningId();
+    const access = hamtaServerAccessNyckel(foreningId);
     const res = await fetch("/api/forening/skicka-mejl", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(meddelande),
+      headers: {
+        "Content-Type": "application/json",
+        ...(access ? { "x-access-nyckel": access } : {}),
+      },
+      body: JSON.stringify({ ...meddelande, foreningId }),
     });
     if (res.ok) via = "api";
   } catch {

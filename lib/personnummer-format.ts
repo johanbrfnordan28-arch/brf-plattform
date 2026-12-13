@@ -47,16 +47,3 @@ export function personnummerFelmeddelande(raw: string): string | null {
   }
   return null;
 }
-
-/** SHA-256 av normaliserade siffror — samma algoritm som serverns personnummerTillNyckel. */
-export async function hashaPersonnummer(raw: string): Promise<string | null> {
-  const digits = normaliseraPersonnummerSiffror(raw);
-  if (!digits) return null;
-  const buf = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(digits),
-  );
-  return Array.from(new Uint8Array(buf), (b) =>
-    b.toString(16).padStart(2, "0"),
-  ).join("");
-}

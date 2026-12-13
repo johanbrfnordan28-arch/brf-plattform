@@ -43,8 +43,8 @@ function SammanstallningBlock({
         : "ej ifyllt";
 
   return (
-    <li className="rounded-lg border border-[#d4e8da] bg-white overflow-hidden">
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#e8f2ec] bg-[#fafcfa] px-2 py-2">
+    <li className="rounded-lg border border-border bg-white overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-background px-2 py-2">
         <OppnaStangKnapp
           oppen={oppen}
           storlek="sm"
@@ -58,7 +58,7 @@ function SammanstallningBlock({
         <p className="min-w-0 flex-1 text-sm font-medium text-foreground">
           {block.etikett}
         </p>
-        <span className="rounded-full bg-[#e2f0e6] px-2 py-0.5 text-[11px] font-medium text-primary-dark">
+        <span className="rounded-full bg-panel-stark px-2 py-0.5 text-[11px] font-medium text-primary-dark">
           {kort}
         </span>
       </div>
@@ -118,7 +118,7 @@ export function FastighetsdelSammanstallning({
   }
 
   return (
-    <div className="rounded-xl border border-primary/25 bg-[#eef6f0]/40 px-2 py-2 sm:px-3 sm:py-3">
+    <div className="rounded-xl border border-primary/25 bg-panel/40 px-2 py-2 sm:px-3 sm:py-3">
       <div className="flex flex-wrap items-center gap-2 px-1">
         <OppnaStangKnapp
           oppen={oppen}

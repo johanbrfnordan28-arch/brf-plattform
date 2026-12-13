@@ -353,8 +353,23 @@ export function ProjektModul() {
     setSkapaOppen(false);
   }
 
+  /** Sparar listan utan posterna innan filerna släpps, annars räknas de som kvar. */
+  function raderaMedFiler(kvar: Projekt[], borttagna: ProjektDokument[]) {
+    const filer = borttagna.flatMap((d) => (d.fil ? [d.fil] : []));
+    if (filer.length > 0) {
+      if (!window.confirm(`${filer.length} uppladdade filer tas också bort. Fortsätta?`)) return;
+      sparaProjekt(kvar);
+      filer.forEach((fil) => slappDeladFil(fil, ""));
+    }
+    setProjekt(kvar);
+  }
+
   function taBortProjekt(id: string) {
-    setProjekt((current) => current.filter((p) => p.id !== id));
+    const borttaget = projekt.find((p) => p.id === id);
+    raderaMedFiler(
+      projekt.filter((p) => p.id !== id),
+      Object.values(borttaget?.mappar ?? {}).flatMap((m) => m.dokument),
+    );
   }
 
   function toggleProjekt(id: string) {
@@ -585,18 +600,21 @@ export function ProjektModul() {
   }
 
   function taBortUndermapp(projektId: string, mappId: string) {
-    setProjekt((current) =>
-      current.map((p) => {
-        if (p.id !== projektId) return p;
-        const def = p.mappDefinitioner.find((m) => m.id === mappId);
-        if (!def || def.ärStandard) return p;
-        const { [mappId]: _removed, ...restMappar } = p.mappar;
-        return {
-          ...p,
-          mappDefinitioner: p.mappDefinitioner.filter((m) => m.id !== mappId),
-          mappar: restMappar,
-        };
-      }),
+    const borttaget = projekt.find((p) => p.id === projektId);
+    const def = borttaget?.mappDefinitioner.find((m) => m.id === mappId);
+    if (!borttaget || !def || def.ärStandard) return;
+    const { [mappId]: borttagen, ...restMappar } = borttaget.mappar;
+    raderaMedFiler(
+      projekt.map((p) =>
+        p.id === projektId
+          ? {
+              ...p,
+              mappDefinitioner: p.mappDefinitioner.filter((m) => m.id !== mappId),
+              mappar: restMappar,
+            }
+          : p,
+      ),
+      borttagen?.dokument ?? [],
     );
   }
 
@@ -623,7 +641,7 @@ export function ProjektModul() {
       </div>
 
       {arshjulMeddelande && (
-        <p className="rounded-lg border border-primary/30 bg-[#eef6f0] px-3 py-2 text-sm text-primary-dark">
+        <p className="rounded-lg border border-primary/30 bg-panel px-3 py-2 text-sm text-primary-dark">
           {arshjulMeddelande}
         </p>
       )}
@@ -631,7 +649,7 @@ export function ProjektModul() {
       <TidsplanBibliotekPanel />
 
       <details
-        className="rounded-2xl border border-primary/40 bg-[#eef6f0] shadow-sm"
+        className="rounded-2xl border border-primary/40 bg-panel shadow-sm"
         open={skapaOppen || undefined}
         onToggle={(e) => setSkapaOppen((e.target as HTMLDetailsElement).open)}
       >
@@ -757,7 +775,7 @@ export function ProjektModul() {
                     className="flex w-full items-start gap-3 text-left"
                   >
                     <span
-                      className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#e2f0e6] text-sm font-bold text-primary-dark"
+                      className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-panel-stark text-sm font-bold text-primary-dark"
                       aria-hidden
                     >
                       {p.ar}
@@ -783,7 +801,7 @@ export function ProjektModul() {
                           Avslut {checklista.avslut.klara}/{checklista.avslut.totalt}
                         </span>
                       {p.avslutat && (
-                        <span className="rounded-full bg-[#eef6f0] px-2.5 py-0.5 font-medium text-primary-dark">
+                        <span className="rounded-full bg-panel px-2.5 py-0.5 font-medium text-primary-dark">
                           Avslutat
                         </span>
                       )}
@@ -793,7 +811,7 @@ export function ProjektModul() {
                         </span>
                       )}
                       {p.garantibesiktning.utförd && (
-                        <span className="rounded-full bg-[#eef6f0] px-2.5 py-0.5 text-primary-dark">
+                        <span className="rounded-full bg-panel px-2.5 py-0.5 text-primary-dark">
                           Garantibesiktning klar
                         </span>
                       )}
@@ -828,7 +846,7 @@ export function ProjektModul() {
                         className="mt-2 w-full rounded-lg border border-border px-3 py-2 text-sm"
                       />
                     </div>
-                    <div className="rounded-lg border border-primary/20 bg-[#eef6f0]/50 p-3">
+                    <div className="rounded-lg border border-primary/20 bg-panel/50 p-3">
                       <p className="text-xs font-semibold text-primary-dark">
                         Entreprenör i projektet
                       </p>
@@ -1005,7 +1023,7 @@ export function ProjektModul() {
                                   {mapp.titel}
                                 </span>
                                 {harChecklistaKoppling && (
-                                  <span className="ml-2 rounded bg-[#eef6f0] px-1.5 py-0.5 text-[10px] font-medium text-primary-dark">
+                                  <span className="ml-2 rounded bg-panel px-1.5 py-0.5 text-[10px] font-medium text-primary-dark">
                                     Checklista
                                   </span>
                                 )}
@@ -1013,7 +1031,7 @@ export function ProjektModul() {
                                   {mapp.beskrivning}
                                 </span>
                                 {state.dokument.length > 0 && (
-                                  <span className="mt-1 inline-block rounded-full bg-[#eef6f0] px-2 py-0.5 text-xs text-primary-dark">
+                                  <span className="mt-1 inline-block rounded-full bg-panel px-2 py-0.5 text-xs text-primary-dark">
                                     {state.dokument.length} dokument
                                   </span>
                                 )}
@@ -1115,7 +1133,7 @@ export function ProjektModul() {
                                     <button
                                       type="button"
                                       onClick={() => setImportFranBankKey(uploadKey)}
-                                      className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                                      className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
                                     >
                                       Från dokumentbank
                                     </button>
@@ -1124,7 +1142,7 @@ export function ProjektModul() {
                                     <button
                                       type="button"
                                       onClick={() => setPågåendeUppladdning(uploadKey)}
-                                      className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                                      className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
                                     >
                                       Ladda upp dokument
                                     </button>
@@ -1194,7 +1212,7 @@ export function ProjektModul() {
                       <button
                         type="button"
                         onClick={() => läggTillUndermapp(p.id)}
-                        className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                        className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
                       >
                         + Undermapp
                       </button>

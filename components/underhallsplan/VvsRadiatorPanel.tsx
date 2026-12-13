@@ -76,7 +76,7 @@ export function VvsRadiatorPanel({ data, onChange }: VvsRadiatorPanelProps) {
         return (
           <fieldset
             key={hus.id}
-            className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3"
+            className="rounded-lg border border-panel-stark bg-panel/40 p-3"
           >
             <legend className="px-1 text-xs font-semibold text-primary-dark">
               {hus.etikett}

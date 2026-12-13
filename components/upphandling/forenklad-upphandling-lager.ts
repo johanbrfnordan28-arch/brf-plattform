@@ -32,7 +32,7 @@ export const ARENDE_STATUS_FARGER: Record<
     border: "border-blue-200",
   },
   klar: {
-    bg: "bg-[#eef6f0]",
+    bg: "bg-panel",
     text: "text-primary-dark",
     border: "border-primary/30",
   },

@@ -1,5 +1,6 @@
 "use client";
 
+import { OppnaFilKnapp } from "@/components/UppladdadFil";
 import { useState } from "react";
 import {
   arStartbesiktningPunkt,
@@ -29,7 +30,7 @@ import type { MedlemsKravState } from "@/components/lagenhetsarkiv/medlems-krav"
 type EgenkontrollListaProps = {
   mapp: RenoveringsMapp;
   onSignera: (punktId: string) => void;
-  onLaddaUpSkadebild: (punktId: string, filnamn: string) => void;
+  onLaddaUpSkadebild: (punktId: string, fil: File) => void;
 };
 
 function EgenkontrollLista({
@@ -48,7 +49,7 @@ function EgenkontrollLista({
           skador fotograferas och laddas upp innan signering — för skador som
           inte dokumenterats ansvarar entreprenören.
         </p>
-        <span className="rounded-full bg-[#e2f0e6] px-2.5 py-0.5 text-xs font-medium text-primary-dark">
+        <span className="rounded-full bg-panel-stark px-2.5 py-0.5 text-xs font-medium text-primary-dark">
           {signerade} av {totalt} signerade
         </span>
       </div>
@@ -96,7 +97,7 @@ function EgenkontrollLista({
                         ? "Ladda upp minst en bild på befintliga skador innan signering"
                         : undefined
                     }
-                    className="shrink-0 rounded-lg bg-[#1e3a5f] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#152a45] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Signera med BankID
                   </button>
@@ -104,7 +105,7 @@ function EgenkontrollLista({
               </div>
 
               {ärStartbesiktning && !punkt.signerad && (
-                <div className="mt-3 rounded-lg border border-dashed border-border bg-[#fafcfa] p-2.5">
+                <div className="mt-3 rounded-lg border border-dashed border-border bg-background p-2.5">
                   <p className="text-xs font-medium text-foreground">
                     Dokumentera skador med bilder
                   </p>
@@ -120,12 +121,13 @@ function EgenkontrollLista({
                           className="text-xs text-primary-dark"
                         >
                           📷 {bild.filnamn}{" "}
-                          <span className="text-muted">({bild.uppladdad})</span>
+                          <span className="text-muted">({bild.uppladdad})</span>{" "}
+                          <OppnaFilKnapp fil={bild.fil} />
                         </li>
                       ))}
                     </ul>
                   )}
-                  <label className="mt-2 inline-flex cursor-pointer rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]">
+                  <label className="mt-2 inline-flex cursor-pointer rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel">
                     Ladda upp bild
                     <input
                       type="file"
@@ -133,7 +135,7 @@ function EgenkontrollLista({
                       className="sr-only"
                       onChange={(e) => {
                         const fil = e.target.files?.[0];
-                        if (fil) onLaddaUpSkadebild(punkt.id, fil.name);
+                        if (fil) onLaddaUpSkadebild(punkt.id, fil);
                         e.target.value = "";
                       }}
                     />
@@ -268,7 +270,7 @@ function HandlingarDel({
               return (
                 <li
                   key={`${handling}-${index}`}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-border bg-[#fafcfa] px-2.5 py-1.5"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5"
                 >
                   <span
                     className={`text-xs ${finns ? "text-primary-dark" : "text-foreground"}`}
@@ -308,7 +310,7 @@ function HandlingarDel({
           <button
             type="button"
             onClick={läggTillHandling}
-            className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+            className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel"
           >
             Lägg till handling
           </button>
@@ -362,7 +364,7 @@ function HandlingarDel({
           <button
             type="button"
             onClick={läggTillDokument}
-            className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+            className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel"
           >
             Lägg till dokument
           </button>
@@ -401,7 +403,7 @@ function UndermappInnehall({
       <p className="text-xs text-muted">{beskrivning}</p>
 
       {forvantadeDokument.length > 0 && (
-        <div className="mt-2 rounded-lg bg-[#fafcfa] px-2.5 py-2">
+        <div className="mt-2 rounded-lg bg-background px-2.5 py-2">
           <p className="text-xs font-medium text-primary-dark">
             Exempel enligt mall
           </p>
@@ -465,7 +467,7 @@ function UndermappInnehall({
         <button
           type="button"
           onClick={läggTill}
-          className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+          className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel"
         >
           Lägg till dokument
         </button>
@@ -487,7 +489,7 @@ type RenoveringsMappPanelProps = {
   onLäggTillDokument: (undermappId: string, filnamn: string) => void;
   onTaBortDokument: (undermappId: string, docId: string) => void;
   onSigneraEgenkontroll: (punktId: string) => void;
-  onLaddaUpSkadebild: (punktId: string, filnamn: string) => void;
+  onLaddaUpSkadebild: (punktId: string, fil: File) => void;
 };
 
 export function RenoveringsMappPanel({
@@ -609,7 +611,7 @@ export function RenoveringsMappPanel({
           />
 
       {saknade.length > 0 && (
-        <div className="mt-4 rounded-lg border border-dashed border-primary/30 bg-[#fafcfa] p-3">
+        <div className="mt-4 rounded-lg border border-dashed border-primary/30 bg-background p-3">
           <p className="text-xs font-medium text-primary-dark">Lägg till del</p>
           <p className="mt-0.5 text-xs text-muted">
             Välj vilka delar som ska ingå i projektet — t.ex. handlingar,
@@ -621,7 +623,7 @@ export function RenoveringsMappPanel({
                 key={del}
                 type="button"
                 onClick={() => onLäggTillDel(del)}
-                className="rounded-lg border border-primary bg-white px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+                className="rounded-lg border border-primary bg-white px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel"
               >
                 + {mappDelEtikett(del)}
               </button>

@@ -14,7 +14,6 @@ export type OmbyggnadsavtalUndertecknare = {
   namn: string;
   epost: string;
   personnummerMaskerat: string;
-  personnummerNyckel: string;
   signerad?: {
     datum: string;
     tidpunkt: string;
@@ -70,7 +69,6 @@ export function normaliseraLagenhetOmbyggnadsavtal(
             namn: String(u.namn ?? ""),
             epost: String(u.epost ?? ""),
             personnummerMaskerat: String(u.personnummerMaskerat ?? ""),
-            personnummerNyckel: String(u.personnummerNyckel ?? ""),
             signerad: u.signerad
               ? {
                   datum: String(u.signerad.datum),

@@ -39,7 +39,7 @@ export function KommandeUnderhallSammanfattning({
   const rest = rader.length - visade.length;
 
   return (
-    <div className="rounded-xl border border-[#d4e8da] bg-[#eef6f0]/50 p-4">
+    <div className="rounded-xl border border-border bg-panel/50 p-4">
       <p className="text-sm font-semibold text-primary-dark">
         Kommande underhåll i planen ({rader.length})
       </p>

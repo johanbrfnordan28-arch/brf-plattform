@@ -58,7 +58,7 @@ export function MomsAvdragKnapp({
         <button
           type="button"
           onClick={taBortMoms}
-          className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+          className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel"
         >
           {redanAvdragen > 0 ? "Räkna om momsavdrag" : "Ta bort moms (25 %)"}
         </button>

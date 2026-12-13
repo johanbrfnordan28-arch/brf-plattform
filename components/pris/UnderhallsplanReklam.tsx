@@ -28,8 +28,8 @@ export function UnderhallsplanReklam({ lage, kompakt = false }: Props) {
         <h2
           className={
             kompakt
-              ? "mt-2 text-xl font-bold text-foreground sm:text-2xl"
-              : "mt-2 text-2xl font-bold text-foreground sm:text-3xl"
+              ? "mt-2 text-xl font-semibold text-foreground sm:text-2xl"
+              : "mt-2 text-2xl font-semibold text-foreground sm:text-3xl"
           }
         >
           Vi tar fram underhållsplanen — styrelsen lämnar underlaget
@@ -112,7 +112,7 @@ export function UnderhallsplanReklam({ lage, kompakt = false }: Props) {
     return (
       <div
         id="underhallsplan-erbjudande"
-        className="scroll-mt-24 rounded-2xl border border-primary/30 bg-[#eef6f0] p-5 sm:p-6"
+        className="scroll-mt-24 rounded-2xl border border-primary/30 bg-panel p-5 sm:p-6"
       >
         {innehall}
       </div>
@@ -122,7 +122,7 @@ export function UnderhallsplanReklam({ lage, kompakt = false }: Props) {
   return (
     <section
       id="underhallsplan-erbjudande"
-      className="scroll-mt-24 border-y border-border bg-[#eef6f0]/70"
+      className="scroll-mt-24 border-y border-border bg-panel/70"
     >
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
         {innehall}

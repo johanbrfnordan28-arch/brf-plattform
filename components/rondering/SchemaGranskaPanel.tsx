@@ -203,7 +203,7 @@ export function SchemaGranskaPanel() {
   }
 
   return (
-    <div className="rounded-xl border border-primary/30 bg-[#eef6f0] p-4 sm:p-5">
+    <div className="rounded-xl border border-primary/30 bg-panel p-4 sm:p-5">
       <h3 className="text-base font-semibold text-primary-dark">Granska schema</h3>
       <p className="mt-2 text-sm leading-relaxed text-muted">
         Öppna ronderingsschemat och städschemat som PDF och se om styrelsen är
@@ -287,7 +287,7 @@ export function SchemaGranskaPanel() {
           <Link
             key={kategori}
             href={upphandlingsLank(kategori)}
-            className="rounded-lg border border-primary bg-white px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+            className="rounded-lg border border-primary bg-white px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel"
           >
             Upphandla {kategori.toLowerCase()}
           </Link>

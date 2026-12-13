@@ -63,7 +63,7 @@ export function GrundFastighetsYtorPanel({
   }
 
   return (
-    <div className="mt-6 rounded-xl border border-[#d4e8da] bg-[#eef6f0]/20 p-4 sm:p-5">
+    <div className="mt-6 rounded-xl border border-border bg-panel/20 p-4 sm:p-5">
       <p className="text-sm font-semibold text-foreground">
         Fasad- och takytor per hus
       </p>
@@ -76,7 +76,7 @@ export function GrundFastighetsYtorPanel({
         ovan — här anger du yta i m² per fasad.
       </p>
 
-      <div className="mt-4 rounded-lg border border-[#b8d4c4] bg-[#f7fbf8] p-3">
+      <div className="mt-4 rounded-lg border border-border bg-background p-3">
         <GoogleKartLankar
           adress={hamtaPrimarAdress(grund.adresser)}
           kontext="allmant"
@@ -88,7 +88,7 @@ export function GrundFastighetsYtorPanel({
         <button
           type="button"
           onClick={synkaHus}
-          className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+          className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel-stark"
         >
           Skapa hus från antal byggnader ({grund.antalByggnader || "1"})
         </button>
@@ -276,7 +276,7 @@ function FasadYtorMatris({
       <table className="w-full min-w-[640px] border-collapse text-xs">
         <thead>
           <tr className="border-b border-border text-left text-muted">
-            <th className="sticky left-0 z-[1] bg-[#eef6f0] py-1.5 pr-2 font-medium">
+            <th className="sticky left-0 z-[1] bg-panel py-1.5 pr-2 font-medium">
               Hus
             </th>
             {kolumner.map((l) => (

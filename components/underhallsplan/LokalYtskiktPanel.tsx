@@ -34,7 +34,7 @@ export function LokalYtskiktPanel({ rader, onChange }: LokalYtskiktPanelProps) {
   const sammanfattning = formateraLokalYtskikt(rader);
 
   return (
-    <div className="space-y-4 rounded-xl border-2 border-primary/20 bg-[#fafcfa] p-4">
+    <div className="space-y-4 rounded-xl border-2 border-primary/20 bg-background p-4">
       <div>
         <p className="text-sm font-semibold text-primary-dark">
           Byggnad — väggar, golv och tak
@@ -99,7 +99,7 @@ export function LokalYtskiktPanel({ rader, onChange }: LokalYtskiktPanelProps) {
                           onClick={() => bytMaterial(delMall.id, mat.id)}
                           className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
                             rad.materialId === mat.id
-                              ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                              ? "border-primary bg-panel-stark text-primary-dark"
                               : "border-border bg-background text-foreground hover:border-primary/50"
                           }`}
                         >
@@ -129,7 +129,7 @@ export function LokalYtskiktPanel({ rader, onChange }: LokalYtskiktPanelProps) {
                             }
                             className={`rounded-lg border px-3 py-2 text-sm transition-colors ${
                               rad.atgardId === atg.id
-                                ? "border-primary bg-[#e2f0e6] font-medium text-primary-dark"
+                                ? "border-primary bg-panel-stark font-medium text-primary-dark"
                                 : "border-border bg-background text-foreground hover:border-primary/40"
                             }`}
                           >
@@ -164,7 +164,7 @@ export function LokalYtskiktPanel({ rader, onChange }: LokalYtskiktPanelProps) {
       </ul>
 
       {sammanfattning && (
-        <p className="rounded-lg border border-[#d4e8da] bg-[#eef6f0]/60 px-3 py-2 text-xs text-primary-dark">
+        <p className="rounded-lg border border-border bg-panel/60 px-3 py-2 text-xs text-primary-dark">
           {sammanfattning}
         </p>
       )}

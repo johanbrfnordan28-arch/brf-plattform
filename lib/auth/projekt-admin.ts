@@ -13,41 +13,13 @@ export const PLATTFORM_ADMIN_EPOST_STANDARD = [
   "admin6@styrelse-navet.se",
 ] as const;
 
-/** Fast startlösenord för namngivna personalanvändare (skapas/uppdateras vid seed). */
-export const PLATTFORM_PERSONAL_STARTLOSENORD: Record<
-  string,
-  { namn: string; losenord: string }
-> = {
-  "s.alamerison@sveabygg.se": {
-    namn: "Seif Alameri",
-    losenord: "Seif2026",
-  },
-  "seif@styrelse-navet.se": {
-    namn: "Seif Alameri",
-    losenord: "Seif-BRF-2026",
-  },
-};
-
-/** Startkod tills BankID finns — byt via env i produktion. */
-export const PLATTFORM_STARTKOD_STANDARD = "Semester12345";
-
 export function listaPlattformAdminEposter(): string[] {
   const franEnv = process.env.PLATTFORM_ADMIN_EPOSTER?.trim();
   if (franEnv) {
-    const lista = franEnv
+    return franEnv
       .split(",")
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
-    // Seif ska alltid finnas även när env override används.
-    for (const epost of [
-      "s.alamerison@sveabygg.se",
-      "seif@styrelse-navet.se",
-    ]) {
-      if (!lista.includes(epost)) {
-        lista.push(epost);
-      }
-    }
-    return lista;
   }
   return [...PLATTFORM_ADMIN_EPOST_STANDARD];
 }
@@ -57,19 +29,13 @@ export function arPlattformAdminEpost(epost: string): boolean {
   return listaPlattformAdminEposter().includes(nyckel);
 }
 
-/** Kod för plattformsinloggning (innan BankID). */
-export function hamtaPlattformStartkod(): string {
+/**
+ * Startkod för nya personalkonton, endast från serverns miljö. Inget reservvärde:
+ * saknas den (eller är kortare än 8 tecken) ska personalinloggningen nekas.
+ */
+export function hamtaPlattformStartkod(): string | null {
   const franEnv = process.env.PLATTFORM_STARTKOD?.trim();
-  if (franEnv && franEnv.length >= 8) return franEnv;
-  return PLATTFORM_STARTKOD_STANDARD;
-}
-
-export function hamtaPersonalStartkonto(epost: string): {
-  namn: string;
-  losenord: string;
-} | null {
-  const nyckel = epost.trim().toLowerCase();
-  return PLATTFORM_PERSONAL_STARTLOSENORD[nyckel] ?? null;
+  return franEnv && franEnv.length >= 8 ? franEnv : null;
 }
 
 export const PLATTFORM_LOGIN_PATH = "/plattform-login";

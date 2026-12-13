@@ -274,7 +274,7 @@ export function UnderhallsplanBudget({
       <h2 className="mt-1 text-xl font-semibold text-foreground">
         {PLAN_BEGREPP.arsbudgetSteg}
       </h2>
-      <p className="mt-3 rounded-lg border border-primary/20 bg-[#eef6f0]/50 px-4 py-3 text-sm leading-relaxed text-foreground">
+      <p className="mt-3 rounded-lg border border-primary/20 bg-panel/50 px-4 py-3 text-sm leading-relaxed text-foreground">
         {FORKLARING_ARSBUDGET_VS_PLAN}
       </p>
       <p className="mt-3 text-sm leading-relaxed text-muted">
@@ -293,7 +293,7 @@ export function UnderhallsplanBudget({
 
       <div className={`mt-6 space-y-6 ${lockedClass}`}>
         {budgetRadIAr && (
-          <div className="rounded-xl border-2 border-primary/35 bg-[#eef6f0] px-4 py-4 sm:px-5">
+          <div className="rounded-xl border-2 border-primary/35 bg-panel px-4 py-4 sm:px-5">
             <p className="text-sm font-semibold text-primary-dark">
               Underlag till budget {budgetAr}
             </p>
@@ -371,7 +371,7 @@ export function UnderhallsplanBudget({
                   <tr
                     key={rad.ar}
                     className={`border-t border-border ${
-                      rad.ar === budgetAr ? "bg-[#eef6f0]/70" : ""
+                      rad.ar === budgetAr ? "bg-panel/70" : ""
                     }`}
                   >
                     <td className="px-4 py-2 font-medium text-foreground">
@@ -619,7 +619,7 @@ export function UnderhallsplanBudget({
         )}
 
         {registerKostnader.totaltKr > 0 && (
-          <div className="rounded-xl border border-[#e2f0e6] bg-[#eef6f0]/50 px-4 py-3">
+          <div className="rounded-xl border border-panel-stark bg-panel/50 px-4 py-3">
             <p className="text-sm font-semibold text-primary-dark">
               Uppskattade kostnader från registret (engång)
             </p>
@@ -657,7 +657,7 @@ export function UnderhallsplanBudget({
           </p>
 
           {summaInvesteringPlan > 0 && boareaM2 > 0 && (
-            <div className="mt-3 rounded-xl border border-[#d4e8da] bg-[#eef6f0]/60 px-4 py-3">
+            <div className="mt-3 rounded-xl border border-border bg-panel/60 px-4 py-3">
               <p className="text-sm font-semibold text-primary-dark">
                 Koppling till planerade kostnader
               </p>
@@ -717,7 +717,7 @@ export function UnderhallsplanBudget({
                         onClick={() =>
                           onKrPerKvmArChange(rekommenderadKrPerKvmAr)
                         }
-                        className="mt-3 rounded-lg border border-primary bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                        className="mt-3 rounded-lg border border-primary bg-white px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel-stark"
                       >
                         Sätt till {rekommenderadKrPerKvmAr} kr/m²/år
                       </button>

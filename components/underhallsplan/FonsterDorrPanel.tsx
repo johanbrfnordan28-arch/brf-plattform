@@ -192,7 +192,7 @@ function FonsterAtgardInfo({ post }: { post: FonsterDorrPost }) {
   const etikett =
     traUnderhallAlternativ.find((a) => a.id === atgard)?.etikett ?? atgard;
   return (
-    <div className="mt-3 rounded-lg border border-border bg-[#f7fbf8] px-3 py-2 text-xs leading-relaxed text-foreground">
+    <div className="mt-3 rounded-lg border border-border bg-background px-3 py-2 text-xs leading-relaxed text-foreground">
       <p>
         <strong>{etikett}</strong>
         {post.bytTatningslister && atgard !== "utbyte" ? " inkl. byte av tätningslister" : ""}{" "}
@@ -458,7 +458,7 @@ export function FonsterDorrPanel({
                 </p>
 
                 {!dorr && post.material === "tra" && (
-                  <fieldset className="mt-3 rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/50 p-3">
+                  <fieldset className="mt-3 rounded-lg border border-panel-stark bg-panel/50 p-3">
                     <legend className="px-1 text-xs font-semibold text-primary-dark">
                       Planerad åtgärd — välj typ
                     </legend>
@@ -516,7 +516,7 @@ export function FonsterDorrPanel({
                 {!dorr && <FonsterAtgardInfo post={post} />}
 
                 {dorr && dorrMat === "malad-tra" && (
-                  <fieldset className="mt-3 rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/50 p-3">
+                  <fieldset className="mt-3 rounded-lg border border-panel-stark bg-panel/50 p-3">
                     <legend className="px-1 text-xs font-semibold text-primary-dark">
                       Underhåll målad trädörr
                     </legend>
@@ -552,14 +552,14 @@ export function FonsterDorrPanel({
                 )}
 
                 {dorr && dorrMat === "ek" && (
-                  <p className="mt-3 rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/50 px-3 py-2 text-xs text-foreground">
+                  <p className="mt-3 rounded-lg border border-panel-stark bg-panel/50 px-3 py-2 text-xs text-foreground">
                     Planerat underhåll: <strong>lackning</strong> av ekytan enligt
                     tillverkarens eller målerifirmans anvisningar.
                   </p>
                 )}
 
                 {dorr && dorrMat === "plat" && (
-                  <fieldset className="mt-3 rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/50 p-3">
+                  <fieldset className="mt-3 rounded-lg border border-panel-stark bg-panel/50 p-3">
                     <legend className="px-1 text-xs font-semibold text-primary-dark">
                       Plåtdörr — ålder och underhåll
                     </legend>
@@ -627,7 +627,7 @@ export function FonsterDorrPanel({
                       </label>
                     </div>
 
-                    <fieldset className="mt-3 rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/50 p-3">
+                    <fieldset className="mt-3 rounded-lg border border-panel-stark bg-panel/50 p-3">
                       <legend className="px-1 text-xs font-semibold text-primary-dark">
                         Lås och beslag — underhållsval
                       </legend>
@@ -674,7 +674,7 @@ export function FonsterDorrPanel({
       <button
         type="button"
         onClick={läggTillPost}
-        className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+        className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
       >
         + Lägg till {titel.toLowerCase().replace(/s$/, "")}
       </button>
@@ -688,7 +688,7 @@ export function FonsterDorrPanel({
       )}
 
       {visaUnderhallTips && (
-        <p className="rounded-lg border border-primary/20 bg-[#eef6f0] px-3 py-2 text-xs leading-relaxed text-foreground">
+        <p className="rounded-lg border border-primary/20 bg-panel px-3 py-2 text-xs leading-relaxed text-foreground">
           {dorr
             ? underhallAllaDorrarText
             : modulmattTyp === "balkongdorr"

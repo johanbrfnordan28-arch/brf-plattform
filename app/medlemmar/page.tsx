@@ -54,7 +54,7 @@ export default function MedlemmarPage() {
       icon="🏠"
       intro="Varje lägenhet får ett eget kort — renoveringshistorik, tydliga krav och signering av överenskommelser med medlemmen. Enkelt för styrelsen, spårbart för alla."
     >
-      <div className="rounded-xl border border-primary/40 bg-[#eef6f0] p-5 sm:p-6">
+      <div className="rounded-xl border border-primary/40 bg-panel p-5 sm:p-6">
         <p className="text-sm font-semibold text-primary-dark">
           Inte bara historik — ett komplett lägenhetskort
         </p>
@@ -137,7 +137,7 @@ export default function MedlemmarPage() {
         </ul>
       </ContentSection>
 
-      <div className="rounded-2xl border border-dashed border-primary/40 bg-[#e8f3ec]/50 p-6 sm:p-8">
+      <div className="rounded-2xl border border-dashed border-primary/40 bg-panel/50 p-6 sm:p-8">
         <h3 className="font-semibold text-primary-dark">Vill ni se lägenhetskorten?</h3>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Skapa er förening eller prova i en testförening — där finns lägenhetsarkiv,

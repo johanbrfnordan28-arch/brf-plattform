@@ -1,3 +1,4 @@
+import { EjIBruk } from "@/components/EjIBruk";
 import Link from "next/link";
 import { FilmDemo } from "@/components/FilmDemo";
 import { ModuleCard } from "@/components/ModuleCard";
@@ -28,10 +29,9 @@ const featuredPublic = [
     description:
       "Årshjulet ger en tydlig översikt över året. Planeringen av styrelsearbetet blir mer överskådlig — med påminnelser, återkommande uppgifter och långsiktiga datum samlade på ett ställe.",
     anchor: "#moduler",
-    icon: "📅",
     bullets: [
       "Se vad som ska göras — och när",
-      "Påminnelser för stämma, OVK och återkommande uppgifter",
+      "Påminnelser i appen för stämma, OVK och återkommande uppgifter (mejlutskick ej i bruk)",
       "Mindre risk att något glöms bort mellan mandatperioder",
     ],
   },
@@ -40,7 +40,6 @@ const featuredPublic = [
     description:
       "Här sparas aktuell information och historik för respektive lägenhet. Handlingar från äldre projekt samlas på ett ställe — så styrelsen slipper leta i mejl och mappar när något behöver följas upp.",
     anchor: "#moduler",
-    icon: "🏠",
     bullets: [
       "Aktuell status och historik per lägenhet",
       "Gamla projekt och handlingar på samma ställe",
@@ -52,7 +51,6 @@ const featuredPublic = [
     description:
       "Ett levande dokument som uppdateras när fastighetens behov förändras — i linje med Boverkets krav på teknisk underhållsplan i ekonomiska planer (50 år, komponenter, åtgärder, tid och kostnad). Planen knyter ihop utfört arbete med kommande underhåll och avsättning. Renoveringar kan tas med ända tillbaka till byggnadsåret när fakturor eller annat underlag finns; besiktningar bygger på det senast utförda och planeras framåt. Historiken ger fotfäste när framtida åtgärder och belopp ska läggas in.",
     anchor: "#moduler",
-    icon: "🔧",
     bullets: [
       "Renoveringar sedan byggnadsåret när fakturor eller underlag finns — besiktningar från senaste tillfället",
       "Underlag till årsbudgeten: avsättning per kvm, besiktningar och kostnadsfört underhåll",
@@ -64,7 +62,6 @@ const featuredPublic = [
     description:
       "Strukturerad upphandling utan mejlkaos. Vi publicerar underlag, bjuder in entreprenörer och tar emot anbud — säkert och spårbart, utan att anbud syns på föreningssidan.",
     anchor: "#upphandlingar",
-    icon: "📋",
     bullets: [
       "Från mindre servicejobb till större entreprenader",
       "Inbjudan till underlag via oss",
@@ -99,31 +96,16 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
   const modules = (isForening ? hubbModuler() : FORENING_MODULER).map((mod) => ({
     title: mod.title,
     description: mod.description,
-    icon: mod.icon,
     href: isForening ? `${base}${mod.path}` : mod.path,
   }));
 
   return (
     <main>
       {!isForening ? <InbjudanHuvudsidaInnehall /> : null}
-      <section className="relative overflow-hidden border-b border-border">
-        <div
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute -left-20 bottom-0 h-56 w-56 rounded-full bg-primary/5 blur-3xl"
-          aria-hidden
-        />
+      <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          {isForening ? (
-            <ForeningHeroEtikett />
-          ) : (
-            <p className="text-sm font-semibold tracking-wide text-primary-dark">
-              Styrelse-Navet
-            </p>
-          )}
-          <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight text-foreground sm:mt-5 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]">
+          {isForening && <ForeningHeroEtikett />}
+          <h1 className="mt-4 max-w-3xl text-3xl font-semibold leading-[1.15] text-foreground sm:text-[2.75rem]">
             {isForening ? (
               <ForeningHubbRubrik />
             ) : (
@@ -139,25 +121,10 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
           {isForening && <ForeningValkommenRand />}
 
           {!isForening && (
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground">
-              <li className="flex items-center gap-2">
-                <span className="text-primary" aria-hidden>
-                  ✓
-                </span>
-                30 dagar gratis — ingen bindning
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="text-primary" aria-hidden>
-                  ✓
-                </span>
-                Årshjul, underhåll, upphandling och lägenhetsarkiv
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="text-primary" aria-hidden>
-                  ✓
-                </span>
-                Framtaget ur verkliga behov i Brf-styrelser
-              </li>
+            <ul className="mt-6 space-y-1 text-sm text-foreground">
+              <li>30 dagar gratis — ingen bindning</li>
+              <li>Årshjul, underhåll, upphandling och lägenhetsarkiv</li>
+              <li>Framtaget ur verkliga behov i Brf-styrelser</li>
             </ul>
           )}
 
@@ -166,19 +133,19 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
               <>
                 <Link
                   href={`${base}/arshjul`}
-                  className="rounded-lg bg-primary px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-primary-dark"
+                  className="brf-knapp-gron px-5 py-3 text-base"
                 >
                   Årshjul
                 </Link>
                 <Link
                   href="#moduler"
-                  className="rounded-lg border border-primary bg-[#eef6f0] px-5 py-3 text-sm font-medium text-primary-dark transition-colors hover:bg-[#e2f0e6]"
+                  className="brf-knapp-gron-kontur px-5 py-3 text-base"
                 >
                   Alla moduler
                 </Link>
                 <Link
                   href="#intro-film"
-                  className="rounded-lg border border-border bg-surface px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/50"
+                  className="brf-lank-gron px-2 py-3 text-sm underline underline-offset-4"
                 >
                   Se kort film (30 sek)
                 </Link>
@@ -188,19 +155,19 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
                 <TestforeningStartKnappar variant="hero" />
                 <Link
                   href="/upphandling"
-                  className="rounded-lg border-2 border-primary bg-white px-7 py-3.5 text-base font-semibold text-primary-dark transition-colors hover:bg-[#eef6f0]"
+                  className="brf-knapp-gron-kontur px-5 py-3 text-base"
                 >
                   Aktuella upphandlingar
                 </Link>
                 <Link
                   href="#teknisk-forvaltning"
-                  className="rounded-lg border border-border bg-surface px-5 py-3.5 text-sm font-medium text-foreground transition-colors hover:border-primary/50"
+                  className="brf-lank-gron px-2 py-3 text-sm underline underline-offset-4"
                 >
                   Teknisk förvaltning
                 </Link>
                 <Link
                   href="/medlem"
-                  className="rounded-lg border border-primary/40 bg-white px-5 py-3.5 text-sm font-medium text-primary-dark transition-colors hover:bg-[#eef6f0]"
+                  className="brf-lank-gron px-2 py-3 text-sm underline underline-offset-4"
                 >
                   Felanmälan (medlem)
                 </Link>
@@ -217,10 +184,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
         >
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
             <div className="max-w-3xl">
-              <p className="text-sm font-semibold text-primary-dark">
-                För styrelser i bostadsrättsföreningar
-              </p>
-              <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-semibold text-foreground sm:text-3xl">
                 Hjälpmedel som följer styrelsearbetet — och fastigheten
               </h2>
               <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
@@ -273,14 +237,11 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
       {!isForening && (
         <section
           id="erfarenhet"
-          className="scroll-mt-24 border-b border-border bg-[#eef6f0]/70"
+          className="scroll-mt-24 border-b border-border bg-panel/70"
         >
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold text-primary-dark">
-                Bakom plattformen
-              </p>
-              <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-semibold text-foreground sm:text-3xl">
                 Över 25 års erfarenhet — inbyggd i varje modul
               </h2>
               <p className="mt-3 text-muted leading-relaxed">
@@ -346,10 +307,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
         <section id="fokus" className="border-b border-border bg-surface/40">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
             <div className="mb-10 max-w-2xl">
-              <p className="text-sm font-semibold text-primary-dark">
-                Där styrelsen sparar mest tid
-              </p>
-              <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-semibold text-foreground sm:text-3xl">
                 Fyra verktyg som gör skillnad i vardagen
               </h2>
               <p className="mt-2 text-muted">
@@ -361,14 +319,8 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
               {featuredPublic.map((mod) => (
                 <div
                   key={mod.title}
-                  className="flex flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8"
+                  className="flex flex-col border-t border-border pt-6"
                 >
-                  <span
-                    className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#e8f3ec] text-2xl"
-                    aria-hidden
-                  >
-                    {mod.icon}
-                  </span>
                   <h3 className="text-xl font-semibold text-foreground">
                     {mod.title}
                   </h3>
@@ -393,8 +345,8 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
                     className="mt-5 text-sm font-medium text-primary hover:text-primary-dark"
                   >
                     {mod.title === "Upphandling"
-                      ? "Läs mer om upphandling →"
-                      : "Se modulerna →"}
+                      ? "Läs mer om upphandling"
+                      : "Se modulerna"}
                   </Link>
                 </div>
               ))}
@@ -408,7 +360,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
         className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20"
       >
         <div className="mb-10 max-w-2xl">
-          <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
+          <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
             {isForening ? "Moduler" : "Tolv moduler — ett nav för styrelsen"}
           </h2>
           <p className="mt-2 text-muted">
@@ -417,7 +369,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
               : "Från årshjul och lägenhetsarkiv till underhåll, upphandling och juridik. Klicka på en modul för att läsa om funktionerna — skapa er förening när ni är redo."}
           </p>
         </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-x-12 border-t border-border lg:grid-cols-2">
           {modules.map((mod) => (
             <ModuleCard key={mod.title} {...mod} />
           ))}
@@ -433,7 +385,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
         >
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
             <div className="mb-10 max-w-2xl">
-              <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
+              <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
                 Upphandling via Styrelse-Navet
               </h2>
               <p className="mt-2 text-muted">
@@ -466,7 +418,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
                   key={item.steg}
                   className="rounded-2xl border border-border bg-background p-5"
                 >
-                  <p className="text-xs font-semibold uppercase tracking-wide text-primary-dark">
+                  <p className="text-sm text-muted">
                     Steg {item.steg}
                   </p>
                   <h3 className="mt-2 font-semibold text-foreground">
@@ -479,7 +431,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
               ))}
             </ol>
 
-            <div className="rounded-2xl border border-primary/25 bg-[#eef6f0]/80 px-6 py-8 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-10 sm:py-10">
+            <div className="rounded-2xl border border-primary/25 bg-panel/80 px-6 py-8 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-10 sm:py-10">
               <div className="max-w-xl">
                 <h3 className="text-xl font-semibold text-foreground sm:text-2xl">
                   Se aktuella projekt
@@ -502,13 +454,13 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
 
       {!isForening ? (
         <>
-          <section className="border-t border-border bg-[#fafcfa]">
+          <section className="border-t border-border bg-background">
             <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <div className="max-w-xl">
                 <p className="text-sm font-semibold text-primary-dark">
                   Var ni på styrelsemässan?
                 </p>
-                <h2 className="mt-1 text-lg font-bold text-foreground">
+                <h2 className="mt-1 text-lg font-semibold text-foreground">
                   Titta på plattformen i lugn och ro
                 </h2>
                 <p className="mt-2 text-sm text-muted">
@@ -532,10 +484,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
           >
             <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
               <div className="mb-6 max-w-2xl">
-                <p className="text-sm font-semibold text-primary-dark">
-                  Kom igång
-                </p>
-                <h2 className="mt-2 text-xl font-bold text-foreground sm:text-2xl">
+                <h2 className="mt-2 text-xl font-semibold text-foreground sm:text-2xl">
                   Skapa er förening — och börja använda plattformen
                 </h2>
                 <p className="mt-2 text-sm text-muted">
@@ -550,10 +499,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
           <section id="priser" className="scroll-mt-24 border-t border-border">
             <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
               <div className="mb-10 max-w-2xl">
-                <p className="text-sm font-semibold text-primary-dark">
-                  Pris & avtal
-                </p>
-                <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+                <h2 className="mt-2 text-2xl font-semibold text-foreground sm:text-3xl">
                   Börja gratis — väx när ni är redo
                 </h2>
                 <p className="mt-2 text-muted">
@@ -565,11 +511,8 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
               </div>
 
               <div className="grid items-stretch gap-6 sm:grid-cols-2">
-                <div className="flex h-full min-h-[18rem] flex-col rounded-2xl border border-border bg-[#eef6f0] p-6 shadow-sm sm:p-8">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-primary-dark">
-                    Provperiod
-                  </p>
-                  <h3 className="mt-2 text-xl font-bold text-foreground">
+                <div className="flex h-full min-h-[18rem] flex-col rounded-2xl border border-border bg-panel p-6 shadow-sm sm:p-8">
+                  <h3 className="mt-2 text-xl font-semibold text-foreground">
                     Prova gratis 30 dagar
                   </h3>
                   <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">
@@ -586,10 +529,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
                 </div>
 
                 <div className="flex h-full min-h-[18rem] flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                    Boende / medlem
-                  </p>
-                  <h3 className="mt-2 text-xl font-bold text-foreground">
+                  <h3 className="mt-2 text-xl font-semibold text-foreground">
                     Felanmälan till styrelsen
                   </h3>
                   <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">
@@ -599,16 +539,13 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
                   </p>
                   <Link
                     href="/medlem"
-                    className="mt-6 self-start rounded-lg border border-primary px-5 py-2.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                    className="mt-6 self-start rounded-lg border border-primary px-5 py-2.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
                   >
                     Medlemsportal
                   </Link>
                 </div>
                 <div className="flex h-full min-h-[18rem] flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                    Etablerad kund
-                  </p>
-                  <h3 className="mt-2 text-xl font-bold text-foreground">
+                  <h3 className="mt-2 text-xl font-semibold text-foreground">
                     Logga in till er förening
                   </h3>
                   <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">
@@ -617,7 +554,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
                   </p>
                   <Link
                     href="/kund-login"
-                    className="mt-6 self-start rounded-lg border border-primary px-5 py-2.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                    className="mt-6 self-start rounded-lg border border-primary px-5 py-2.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
                   >
                     Logga in till er BRF
                   </Link>
@@ -625,10 +562,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
                 <MejlaLankStartRuta />
 
                 <div className="flex h-full min-h-[18rem] flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                    Film & funktioner
-                  </p>
-                  <h3 className="mt-2 text-xl font-bold text-foreground">
+                  <h3 className="mt-2 text-xl font-semibold text-foreground">
                     Se och förstå funktionerna
                   </h3>
                   <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">
@@ -636,6 +570,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
                     övriga moduler fungerar i praktiken. Tryck spela i rutan
                     bredvid.
                   </p>
+                  <EjIBruk>Ingen riktig film än, bara textscener.</EjIBruk>
                   <p className="mt-6 text-sm text-primary-dark">
                     Demo utan ljud — ca 20 sekunder
                   </p>
@@ -654,11 +589,8 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
         <>
           <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
             <div className="max-w-xl">
-              <div className="rounded-2xl border border-border bg-[#e8f3ec] p-6 sm:p-8">
-                <p className="text-sm font-semibold text-primary-dark">
-                  Pris & avtal
-                </p>
-                <h2 className="mt-2 text-2xl font-bold text-foreground">
+              <div className="rounded-2xl border border-border bg-panel p-6 sm:p-8">
+                <h2 className="mt-2 text-2xl font-semibold text-foreground">
                   Er kostnad
                 </h2>
                 <p className="mt-2 text-sm text-muted">

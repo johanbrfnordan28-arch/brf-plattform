@@ -58,7 +58,7 @@ export function ForeningSakerhetskopiaFastBanner({ className = "" }: Props) {
 
   return (
     <div
-      className={`rounded-xl border border-primary/25 bg-[#eef6f0]/80 px-4 py-2.5 sm:px-5 ${className}`}
+      className={`rounded-xl border border-primary/25 bg-panel/80 px-4 py-2.5 sm:px-5 ${className}`}
       role="region"
       aria-label="Säkerhetskopiering"
     >

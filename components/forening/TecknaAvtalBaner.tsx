@@ -52,7 +52,7 @@ export function TecknaAvtalBaner() {
   if (!visa || pathname.startsWith(TECKNA_AVTAL_PATH)) return null;
 
   return (
-    <div className="border-b border-primary/25 bg-[#eef6f0]">
+    <div className="border-b border-primary/25 bg-panel">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <p className="text-sm text-foreground">
           <span className="font-semibold text-primary-dark">

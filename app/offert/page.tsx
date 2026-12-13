@@ -57,7 +57,7 @@ export default function OffertPage() {
               "Styrelse-Navet — offertförfrågan",
               "Hej!\n\nFörening:\nAntal lägenheter:\nVi vill ha offert på:\n\n",
             )}
-            className="inline-flex rounded-lg border border-primary px-5 py-2.5 text-sm font-semibold text-primary-dark hover:bg-[#eef6f0]"
+            className="inline-flex rounded-lg border border-primary px-5 py-2.5 text-sm font-semibold text-primary-dark hover:bg-panel"
           >
             Mejla {OFFERT_EPOST}
           </a>

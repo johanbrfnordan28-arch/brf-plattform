@@ -14,10 +14,10 @@ export function PublikPrisInfo({ visaRubrik = true }: Props) {
     <div>
       {visaRubrik && (
         <>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="text-sm text-muted">
             Ettårsavtal
           </p>
-          <h3 className="mt-2 text-xl font-bold text-foreground">
+          <h3 className="mt-2 text-xl font-semibold text-foreground">
             Spara {ARSAVTAL_RABATT_PROCENT}&nbsp;%
           </h3>
           <p className="mt-1 text-sm text-primary-dark">

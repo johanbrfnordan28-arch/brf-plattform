@@ -132,13 +132,13 @@ export function FasadSockelPanel({ poster, onChange }: FasadSockelPanelProps) {
             ),
           ])
         }
-        className="w-full rounded-lg border border-dashed border-primary/40 bg-white px-3 py-2.5 text-sm font-medium text-primary hover:bg-[#eef6f0]/50"
+        className="w-full rounded-lg border border-dashed border-primary/40 bg-white px-3 py-2.5 text-sm font-medium text-primary hover:bg-panel/50"
       >
         + Lägg till parti
       </button>
 
       {totalKvm > 0 && (
-        <p className="rounded-lg border border-primary/30 bg-[#eef6f0]/50 px-3 py-2 text-sm font-semibold text-primary-dark">
+        <p className="rounded-lg border border-primary/30 bg-panel/50 px-3 py-2 text-sm font-semibold text-primary-dark">
           Total sockelyta: {Math.round(totalKvm * 10) / 10} m²
         </p>
       )}

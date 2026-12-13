@@ -9,8 +9,8 @@ import {
   lasForeningProfil,
 } from "@/lib/forening-registry";
 
-const rodKlass =
-  "inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-red-600 px-3.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50";
+const neutralKlass =
+  "inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-border bg-white px-3.5 text-sm font-semibold text-foreground hover:border-primary/50 disabled:opacity-50";
 
 export function LoggaUtKnapp({ className }: { className?: string }) {
   const [loggarUt, setLoggarUt] = useState(false);
@@ -73,7 +73,7 @@ export function LoggaUtKnapp({ className }: { className?: string }) {
         type="button"
         disabled={loggarUt}
         onClick={onLoggaUtKlick}
-        className={className ?? rodKlass}
+        className={className ?? neutralKlass}
       >
         {loggarUt ? "Loggar ut…" : "Logga ut"}
       </button>
@@ -88,7 +88,7 @@ export function LoggaUtKnapp({ className }: { className?: string }) {
           <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-white p-5 shadow-xl sm:p-6">
             <h2
               id="logga-ut-sakerhetskopia-rubrik"
-              className="text-lg font-bold text-foreground"
+              className="text-lg font-semibold text-foreground"
             >
               Säkerhetskopiera innan utloggning?
             </h2>

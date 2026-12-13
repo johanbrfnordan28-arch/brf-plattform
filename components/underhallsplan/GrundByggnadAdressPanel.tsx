@@ -74,7 +74,7 @@ export function GrundByggnadAdressPanel({
       <button
         type="button"
         onClick={() => onChange(laggTillGrundByggnadAdress(grund))}
-        className="mt-4 rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+        className="mt-4 rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
       >
         + Lägg till byggnad
       </button>

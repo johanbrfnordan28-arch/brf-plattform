@@ -261,11 +261,9 @@ export async function hamtaPublikDriftPost(opts: {
 export async function skickaPublikDriftAtgard(opts: {
   foreningId: string;
   token: string;
-  atgard: "godkann-avtal" | "kvittera-uppdrag";
+  atgard: "kvittera-uppdrag";
   namn: string;
-  personnummer?: string;
-  part?: "foretag" | "forening";
-  metod?: "bankid" | "namn";
+  metod: "namn";
   genomfordaPunktIds?: string[];
   personalNamn?: string[];
   personalByte?: string;
@@ -282,8 +280,6 @@ export async function skickaPublikDriftAtgard(opts: {
           token: opts.token,
           atgard: opts.atgard,
           namn: opts.namn,
-          personnummer: opts.personnummer,
-          part: opts.part,
           metod: opts.metod,
           genomfordaPunktIds: opts.genomfordaPunktIds,
           personalNamn: opts.personalNamn,

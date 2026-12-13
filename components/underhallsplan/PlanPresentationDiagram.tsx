@@ -6,10 +6,10 @@ import { PLAN_BEGREPP } from "@/components/underhallsplan/plan-terminologi";
 import type { PlanUtgiftsArRad } from "@/components/underhallsplan/plan-budget-sammanfattning";
 
 const FARG = {
-  avsattning: "#2d6a4f",
-  besiktning: "#b45309",
-  direktkostnad: "#ca8a04",
-  investering: "#5b21b6",
+  avsattning: "#0f7b55",
+  besiktning: "#b34a1f",
+  direktkostnad: "#c28f00",
+  investering: "#3b5bb0",
 } as const;
 
 /** Intern SVG-upplösning 2× visningsstorlek — skarpare text och linjer på skärm och i PDF. */
@@ -268,16 +268,16 @@ export function PlanPresentationDiagram({
                     y1={y}
                     x2={chartW - padR}
                     y2={y}
-                    stroke="#e8ece9"
+                    stroke="#d5dcd7"
                     strokeWidth={SVG_SCALE}
                   />
                   <text
                     x={padL - 8 * SVG_SCALE}
                     y={y + 5 * SVG_SCALE}
                     textAnchor="end"
-                    fill="#475d51"
+                    fill="#55625b"
                     fontSize={axisFont}
-                    fontFamily="var(--font-geist-sans), system-ui, sans-serif"
+                    fontFamily="var(--font-brod), system-ui, sans-serif"
                   >
                     {formatKrKort(val)}
                   </text>
@@ -332,9 +332,9 @@ export function PlanPresentationDiagram({
                     x={x + barW / 2}
                     y={chartH - 10 * SVG_SCALE}
                     textAnchor="middle"
-                    fill="#102017"
+                    fill="#1d2621"
                     fontSize={arFont}
-                    fontFamily="var(--font-geist-sans), system-ui, sans-serif"
+                    fontFamily="var(--font-brod), system-ui, sans-serif"
                   >
                     {String(rad.ar).slice(-2)}
                   </text>
@@ -368,17 +368,17 @@ export function PlanPresentationDiagram({
               y1={tlAxisY}
               x2={timelineW - tlPadR}
               y2={tlAxisY}
-              stroke="#abcbb6"
+              stroke="#d5dcd7"
               strokeWidth={3 * SVG_SCALE}
               strokeLinecap="round"
             />
             <text
               x={tlPadL}
               y={tlEndpointYearY}
-              fill="#244f35"
+              fill="#1f4332"
               fontSize={tlYearFont}
               fontWeight={600}
-              fontFamily="var(--font-geist-sans), system-ui, sans-serif"
+              fontFamily="var(--font-brod), system-ui, sans-serif"
             >
               {planStartAr}
             </text>
@@ -386,10 +386,10 @@ export function PlanPresentationDiagram({
               x={timelineW - tlPadR}
               y={tlEndpointYearY}
               textAnchor="end"
-              fill="#244f35"
+              fill="#1f4332"
               fontSize={tlYearFont}
               fontWeight={600}
-              fontFamily="var(--font-geist-sans), system-ui, sans-serif"
+              fontFamily="var(--font-brod), system-ui, sans-serif"
             >
               {planSlutAr}
             </text>
@@ -432,7 +432,7 @@ export function PlanPresentationDiagram({
                       circleY +
                       (ovanAxel ? 1 : -1) * (tlMarkRad + 4 * SVG_SCALE)
                     }
-                    stroke="#2f6845"
+                    stroke="#2f5d46"
                     strokeWidth={SVG_SCALE}
                     strokeOpacity={0.35}
                   />
@@ -440,8 +440,8 @@ export function PlanPresentationDiagram({
                     cx={x}
                     cy={circleY}
                     r={tlMarkRad}
-                    fill="#e2f0e6"
-                    stroke="#2f6845"
+                    fill="#dee6e0"
+                    stroke="#2f5d46"
                     strokeWidth={2.5 * SVG_SCALE}
                   />
                   <text
@@ -449,11 +449,11 @@ export function PlanPresentationDiagram({
                     y={circleY}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fill="#244f35"
+                    fill="#1f4332"
                     fontSize={tlMarkFont}
                     fontWeight={700}
-                    fontFamily="var(--font-geist-sans), system-ui, sans-serif"
-                    stroke="#e2f0e6"
+                    fontFamily="var(--font-brod), system-ui, sans-serif"
+                    stroke="#dee6e0"
                     strokeWidth={4 * SVG_SCALE}
                     paintOrder="stroke fill"
                   >
@@ -463,9 +463,9 @@ export function PlanPresentationDiagram({
                     x={x}
                     y={labelY}
                     textAnchor="middle"
-                    fill="#475d51"
+                    fill="#55625b"
                     fontSize={tlLabelFont}
-                    fontFamily="var(--font-geist-sans), system-ui, sans-serif"
+                    fontFamily="var(--font-brod), system-ui, sans-serif"
                   >
                     <tspan x={x} dy={0}>
                       {budgetText}

@@ -1,5 +1,6 @@
 "use client";
 
+import { OppnaFilKnapp, sparaUppladdadFil, taBortUppladdadFil } from "@/components/UppladdadFil";
 import { useEffect, useState } from "react";
 import type {
   ApartmentFolder,
@@ -93,7 +94,7 @@ function StatusBadge({ besiktning }: { besiktning?: RumBesiktning }) {
   const status = besiktning?.status ?? "";
   const klass =
     status === "bra" || status === "normalt"
-      ? "bg-[#e2f0e6] text-primary-dark"
+      ? "bg-panel-stark text-primary-dark"
       : status === "observera"
         ? "bg-amber-100 text-amber-950"
         : "bg-slate-100 text-muted";
@@ -218,7 +219,7 @@ function LackagekyddFalt({
   const normaliserad = normaliseraKokLackagekydd(varde);
 
   return (
-    <div className="rounded-lg border border-dashed border-primary/25 bg-[#fafcfa] p-3 space-y-3">
+    <div className="rounded-lg border border-dashed border-primary/25 bg-background p-3 space-y-3">
       <div>
         <p className="text-xs font-medium text-primary-dark">
           Läckageskydd mot vattenskador
@@ -277,7 +278,7 @@ function BadrumKontrollpunkterFalt({
   }
 
   return (
-    <div className="rounded-lg border border-dashed border-primary/25 bg-[#fafcfa] p-3 space-y-4">
+    <div className="rounded-lg border border-dashed border-primary/25 bg-background p-3 space-y-4">
       <div>
         <p className="text-xs font-medium text-primary-dark">Kontrollpunkter badrum</p>
         <p className="mt-0.5 text-xs text-muted">
@@ -570,7 +571,7 @@ function BesiktningFalt({
     varde.status === "observera" || varde.fordjupadUndersokning;
 
   return (
-    <div className="rounded-lg border border-dashed border-primary/25 bg-[#fafcfa] p-3 space-y-3">
+    <div className="rounded-lg border border-dashed border-primary/25 bg-background p-3 space-y-3">
       <p className="text-xs font-medium text-primary-dark">Enkel besiktning</p>
       <div>
         <label className={labelKlass}>Status</label>
@@ -850,10 +851,13 @@ export function LagenhetInfoPanel({
     });
   }
 
-  function laddaUppMatbevis(filnamn: string) {
+  async function laddaUppMatbevis(fil: File) {
+    const sparad = await sparaUppladdadFil("lagenhetsarkiv", fil);
+    if (!sparad) return;
     const doc: LagenhetsDokument = {
       id: skapaLagenhetsDokumentId(),
-      filnamn,
+      filnamn: fil.name,
+      fil: sparad,
       uppladdad: new Date().toISOString().slice(0, 10),
     };
     setMatbevis(doc);
@@ -861,6 +865,7 @@ export function LagenhetInfoPanel({
   }
 
   function taBortMatbevis() {
+    taBortUppladdadFil({ fil: matbevis?.fil });
     setMatbevis(undefined);
     onUppdatera({ matbevis: undefined });
   }
@@ -875,7 +880,7 @@ export function LagenhetInfoPanel({
 
   return (
     <div className="rounded-xl border-2 border-primary/20 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[#eef6f0] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-panel px-4 py-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-primary-dark">
             Lägenhetsuppgifter & tekniska installationer
@@ -886,7 +891,7 @@ export function LagenhetInfoPanel({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {harInfo && (
-            <span className="rounded-full bg-[#e2f0e6] px-2 py-0.5 text-xs font-medium text-primary-dark">
+            <span className="rounded-full bg-panel-stark px-2 py-0.5 text-xs font-medium text-primary-dark">
               Registrerad
             </span>
           )}
@@ -907,7 +912,7 @@ export function LagenhetInfoPanel({
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="border-b border-border bg-[#fafcfa] text-left text-xs text-muted">
+              <tr className="border-b border-border bg-background text-left text-xs text-muted">
                 <th className="px-3 py-2 font-medium">Utrymme</th>
                 <th className="px-3 py-2 font-medium">Besiktning</th>
                 <th className="px-3 py-2 font-medium">Renovering</th>
@@ -947,7 +952,7 @@ export function LagenhetInfoPanel({
           beskrivning="Bifoga mätbevis när uppmätt yta anges i grunduppgifter"
           defaultOppen
         >
-          <div className="rounded-lg border border-dashed border-primary/25 bg-[#fafcfa] p-3 space-y-2">
+          <div className="rounded-lg border border-dashed border-primary/25 bg-background p-3 space-y-2">
             <p className="text-xs font-medium text-primary-dark">
               Mätbevis för uppmätt yta
             </p>
@@ -962,6 +967,7 @@ export function LagenhetInfoPanel({
                     ({matbevis.uppladdad})
                   </span>
                 </span>
+                <OppnaFilKnapp fil={matbevis.fil} />
                 <button
                   type="button"
                   onClick={taBortMatbevis}
@@ -971,7 +977,7 @@ export function LagenhetInfoPanel({
                 </button>
               </div>
             ) : (
-              <label className="inline-flex cursor-pointer rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]">
+              <label className="inline-flex cursor-pointer rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel">
                 Ladda upp mätbevis
                 <input
                   type="file"
@@ -979,7 +985,7 @@ export function LagenhetInfoPanel({
                   className="sr-only"
                   onChange={(e) => {
                     const fil = e.target.files?.[0];
-                    if (fil) laddaUppMatbevis(fil.name);
+                    if (fil) laddaUppMatbevis(fil);
                     e.target.value = "";
                   }}
                 />
@@ -1127,7 +1133,7 @@ export function LagenhetInfoPanel({
               </Rullgardin>
             ))}
 
-            <div className="rounded-lg border border-dashed border-border bg-[#fafcfa] p-3">
+            <div className="rounded-lg border border-dashed border-border bg-background p-3">
               <p className={labelKlass}>Lägg till rum</p>
               <p className="mb-3 text-xs text-muted">
                 Välj typ — namn sätts automatiskt (t.ex. Kök 2, Badrum 2, Rum 1).
@@ -1161,7 +1167,7 @@ export function LagenhetInfoPanel({
                 <button
                   type="button"
                   onClick={laggTillRum}
-                  className="shrink-0 rounded-lg border border-primary bg-white px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+                  className="shrink-0 rounded-lg border border-primary bg-white px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel"
                 >
                   Lägg till {TILLAGT_RUM_TYP_ETIKETTER[nyRumTyp].toLowerCase()}
                 </button>
@@ -1176,7 +1182,7 @@ export function LagenhetInfoPanel({
           defaultOppen
         >
           <div className="space-y-4">
-            <p className="rounded-lg border border-border bg-[#fafcfa] px-3 py-2 text-xs text-muted">
+            <p className="rounded-lg border border-border bg-background px-3 py-2 text-xs text-muted">
               Golvvärme, radiatorer och liknande registreras under{" "}
               <strong className="font-medium text-foreground">
                 Rum & enkel besiktning
@@ -1197,7 +1203,7 @@ export function LagenhetInfoPanel({
                     return (
                       <li
                         key={eldstad.id}
-                        className="rounded-lg border border-border bg-[#fafcfa] px-3 py-3"
+                        className="rounded-lg border border-border bg-background px-3 py-3"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div>
@@ -1211,7 +1217,7 @@ export function LagenhetInfoPanel({
                                     key={s}
                                     className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                                       s === "Godkänd"
-                                        ? "bg-[#e2f0e6] text-primary-dark"
+                                        ? "bg-panel-stark text-primary-dark"
                                         : s === "Eldningsförbud"
                                           ? "bg-red-100 text-red-900"
                                           : "bg-amber-100 text-amber-950"
@@ -1294,13 +1300,13 @@ export function LagenhetInfoPanel({
               <button
                 type="button"
                 onClick={laggTillEldstad}
-                className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+                className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel"
               >
                 + Lägg till eldstad
               </button>
             </div>
 
-            <div className="rounded-lg border border-border bg-[#fafcfa] p-3">
+            <div className="rounded-lg border border-border bg-background p-3">
               <p className={labelKlass}>Fläkt (endast denna lägenhet)</p>
               <p className="mb-2 text-xs text-muted">
                 Fyll i endast om fläkten bara betjänar lägenheten — inte

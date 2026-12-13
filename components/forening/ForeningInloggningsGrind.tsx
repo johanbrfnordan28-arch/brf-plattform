@@ -76,7 +76,7 @@ export function ForeningInloggningsGrind({ children }: { children: React.ReactNo
           <p className="text-3xl" aria-hidden>
             🔒
           </p>
-          <h1 className="mt-3 text-xl font-bold text-foreground">
+          <h1 className="mt-3 text-xl font-semibold text-foreground">
             Styrelsens sidor är låsta
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">

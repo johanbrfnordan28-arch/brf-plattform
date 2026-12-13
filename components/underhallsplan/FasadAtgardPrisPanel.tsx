@@ -63,7 +63,7 @@ export function FasadAtgardPrisPanel({
   }
 
   return (
-    <fieldset className="rounded-lg border border-primary/30 bg-[#eef6f0]/50 p-3 sm:p-4">
+    <fieldset className="rounded-lg border border-primary/30 bg-panel/50 p-3 sm:p-4">
       <legend className="px-1 text-xs font-semibold text-primary-dark">
         Prissättning per fasadåtgärd
       </legend>

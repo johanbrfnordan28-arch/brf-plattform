@@ -1,5 +1,6 @@
 "use client";
 
+import { OppnaFilKnapp, sparaUppladdadFil } from "@/components/UppladdadFil";
 import { useEffect, useRef, useState } from "react";
 import {
   DOKUMENT_STATUS_ETIKETTER,
@@ -101,7 +102,7 @@ function laddaExcelForMall(mallId: string): void {
 
 const STATUS_FARGER: Record<DokumentStatus, string> = {
   utkast: "bg-amber-50 text-amber-800 border-amber-200",
-  klar: "bg-[#eef6f0] text-primary-dark border-primary/30",
+  klar: "bg-panel text-primary-dark border-primary/30",
   arkiverad: "bg-border/20 text-muted border-border",
 };
 
@@ -138,7 +139,7 @@ function SkapaKopiaForm({ mall, onSpara, onAvbryt }: SkapaKopiaFormProps) {
   }
 
   return (
-    <div className="mt-2 space-y-3 rounded-lg border border-primary/30 bg-[#f7fbf8] p-3">
+    <div className="mt-2 space-y-3 rounded-lg border border-primary/30 bg-background p-3">
       <p className="text-xs font-medium text-muted">
         Namnge kopian efter projektet (vad det gäller och år), t.ex. Takbyte 2026
         eller Stambyte 2025 — inte dokumenttypen först.
@@ -218,7 +219,7 @@ function SkapaEgenkontrollKopiaForm({
     titel.trim() && dokumentSparaValArOk(sparaVal);
 
   return (
-    <div className="mt-2 space-y-3 rounded-lg border border-primary/30 bg-[#f7fbf8] p-3">
+    <div className="mt-2 space-y-3 rounded-lg border border-primary/30 bg-background p-3">
       <p className="text-xs font-medium text-muted">
         Föreningen granskar kontrollplanen här. Huvudentreprenören har
         huvudansvar för att ifyllnad, avvikelser och BankID-signering blir
@@ -373,7 +374,7 @@ function EgetDokumentUppladdning({
   }
 
   return (
-    <div className="rounded-2xl border border-dashed border-primary/35 bg-gradient-to-br from-[#eef6f0]/80 to-white p-5">
+    <div className="rounded-2xl border border-dashed border-primary/35 bg-panel/80 p-5">
       <p className="text-sm font-semibold text-foreground">
         Ladda upp eget dokument
       </p>
@@ -454,7 +455,7 @@ function ForeningensDokument({
             key={dok.id}
             className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm"
           >
-            <div className="border-b border-border bg-[#f7fbf8] px-4 py-3 sm:px-5">
+            <div className="border-b border-border bg-background px-4 py-3 sm:px-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-semibold text-foreground">{dok.titel}</p>
@@ -493,7 +494,7 @@ function ForeningensDokument({
                       {DOKUMENT_STATUS_ETIKETTER[dok.status]}
                     </span>
                     {arEntreprenadAvtalDokument(dok) && (
-                      <span className="rounded-full bg-[#eef6f0] px-2 py-0.5 text-xs text-primary-dark">
+                      <span className="rounded-full bg-panel px-2 py-0.5 text-xs text-primary-dark">
                         {dok.avtalForm ?? "Entreprenad"} · {byggSignaturStatusText(dok)}
                       </span>
                     )}
@@ -523,7 +524,7 @@ function ForeningensDokument({
                   <button
                     type="button"
                     onClick={() => oppnaForeningsDokumentPreview(dok)}
-                    className="rounded-lg border border-primary/60 bg-[#eef6f0] px-2.5 py-1.5 text-xs font-medium text-primary-dark"
+                    className="rounded-lg border border-primary/60 bg-panel px-2.5 py-1.5 text-xs font-medium text-primary-dark"
                   >
                     Förhandsgranska
                   </button>
@@ -534,7 +535,7 @@ function ForeningensDokument({
                         laggTillProjektId === dok.id ? null : dok.id,
                       )
                     }
-                    className="rounded-lg border border-primary px-2.5 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                    className="rounded-lg border border-primary px-2.5 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel-stark"
                   >
                     Lägg till i projekt
                   </button>
@@ -678,7 +679,7 @@ function MallUppladdningForm({
   }
 
   return (
-    <div className="mt-2 space-y-3 rounded-lg border border-primary/30 bg-[#f7fbf8] p-3">
+    <div className="mt-2 space-y-3 rounded-lg border border-primary/30 bg-background p-3">
       <p className="text-xs text-muted">
         Ladda upp ert eget dokument (PDF eller Word). Ingen textmall skapas i
         plattformen.
@@ -770,7 +771,9 @@ function MallKatalog({ onSkapaKopia, onSparadUppladdning }: MallKatalogProps) {
         text = undefined;
       }
     }
-    läggTillEgenDokumentbankMall(fil.name, undefined, text);
+    const sparad = await sparaUppladdadFil("dokumentbank", fil);
+    if (!sparad) return;
+    läggTillEgenDokumentbankMall(fil.name, undefined, text, sparad);
     setEgnaLaddadeMallar(lasEgnaDokumentbankMallar());
   }
 
@@ -800,7 +803,7 @@ function MallKatalog({ onSkapaKopia, onSparadUppladdning }: MallKatalogProps) {
         <button
           type="button"
           onClick={() => setFilterOmrade("alla")}
-          className={`rounded-full border px-3 py-1 text-sm ${filterOmrade === "alla" ? "border-primary bg-[#e2f0e6] text-primary-dark" : "border-border text-muted hover:text-foreground"}`}
+          className={`rounded-full border px-3 py-1 text-sm ${filterOmrade === "alla" ? "border-primary bg-panel-stark text-primary-dark" : "border-border text-muted hover:text-foreground"}`}
         >
           Alla
         </button>
@@ -809,7 +812,7 @@ function MallKatalog({ onSkapaKopia, onSparadUppladdning }: MallKatalogProps) {
             key={o}
             type="button"
             onClick={() => setFilterOmrade(o)}
-            className={`rounded-full border px-3 py-1 text-sm ${filterOmrade === o ? "border-primary bg-[#e2f0e6] text-primary-dark" : "border-border text-muted hover:text-foreground"}`}
+            className={`rounded-full border px-3 py-1 text-sm ${filterOmrade === o ? "border-primary bg-panel-stark text-primary-dark" : "border-border text-muted hover:text-foreground"}`}
           >
             {OMRADE_ETIKETTER[o]}
           </button>
@@ -817,20 +820,20 @@ function MallKatalog({ onSkapaKopia, onSparadUppladdning }: MallKatalogProps) {
       </div>
 
       {filterOmrade === "avtal" && (
-        <p className="rounded-lg border border-primary/25 bg-[#eef6f0]/80 px-3 py-2 text-xs text-primary-dark">
+        <p className="rounded-lg border border-primary/25 bg-panel/80 px-3 py-2 text-xs text-primary-dark">
           ABT 06 (totalentreprenad) och AB 04 (utförande) är separata mallar.
           Skapa även bilagor tidsplan och lyftplan — de hör ihop och ska levereras
           vid eller direkt efter kontraktssignering.
         </p>
       )}
       {filterOmrade === "egenkontroll" && (
-        <p className="rounded-lg border border-primary/25 bg-[#eef6f0]/80 px-3 py-2 text-xs text-primary-dark">
+        <p className="rounded-lg border border-primary/25 bg-panel/80 px-3 py-2 text-xs text-primary-dark">
           Föreningen anpassar kontrollplanen (även utan entreprenör). Entreprenören
           fyller i och signerar med BankID när arbetet utförs.
         </p>
       )}
       {filterOmrade === "upphandling" && (
-        <p className="rounded-lg border border-primary/25 bg-[#eef6f0]/80 px-3 py-2 text-xs text-primary-dark">
+        <p className="rounded-lg border border-primary/25 bg-panel/80 px-3 py-2 text-xs text-primary-dark">
           Anbudsformuläret och utvärderingsmallen hänger ihop. Excel-mallen räknar
           skillnad i kronor och procent mot lägsta anbud (huvud, optioner och
           ÄTA-scenario).
@@ -860,12 +863,12 @@ function MallKatalog({ onSkapaKopia, onSparadUppladdning }: MallKatalogProps) {
                       {mall.beskrivning}
                     </p>
                     {mall.endastUppladdning && (
-                      <span className="mt-2 inline-block rounded-full bg-[#eef6f0] px-2.5 py-0.5 text-xs font-medium text-primary-dark">
+                      <span className="mt-2 inline-block rounded-full bg-panel px-2.5 py-0.5 text-xs font-medium text-primary-dark">
                         Endast uppladdning
                       </span>
                     )}
                     {mall.textInnehall && !mall.endastUppladdning && (
-                      <span className="mt-2 inline-block rounded-full bg-[#eef6f0] px-2.5 py-0.5 text-xs font-medium text-primary-dark">
+                      <span className="mt-2 inline-block rounded-full bg-panel px-2.5 py-0.5 text-xs font-medium text-primary-dark">
                         Textmall · förhandsgranska
                       </span>
                     )}
@@ -875,7 +878,7 @@ function MallKatalog({ onSkapaKopia, onSparadUppladdning }: MallKatalogProps) {
                       <button
                         type="button"
                         onClick={() => setForhandsgranskaMall(mall)}
-                        className="rounded-lg border border-primary/50 bg-[#eef6f0] px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                        className="rounded-lg border border-primary/50 bg-panel px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
                       >
                         Förhandsgranska
                       </button>
@@ -885,7 +888,7 @@ function MallKatalog({ onSkapaKopia, onSparadUppladdning }: MallKatalogProps) {
                       <button
                         type="button"
                         onClick={() => laddaExcelForMall(mall.id)}
-                        className="rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                        className="rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
                       >
                         Ladda ned Excel
                       </button>
@@ -981,7 +984,7 @@ function MallKatalog({ onSkapaKopia, onSparadUppladdning }: MallKatalogProps) {
           Ladda upp en fil som blir en mall ni kan förhandsgranska och skapa
           kopior från — sparas per förening.
         </p>
-        <label className="mt-3 inline-flex cursor-pointer rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]">
+        <label className="mt-3 inline-flex cursor-pointer rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark">
           Välj fil
           <input
             type="file"
@@ -1005,6 +1008,7 @@ function MallKatalog({ onSkapaKopia, onSparadUppladdning }: MallKatalogProps) {
                   <span className="text-xs text-muted">· {m.uppladdad}</span>
                 </span>
                 <div className="flex gap-1">
+                  <OppnaFilKnapp fil={m.fil} />
                   {m.textInnehall && (
                     <button
                       type="button"
@@ -1194,8 +1198,8 @@ export function ForeningsDokumentbank() {
           onClick={() => setAktivVy("forening")}
           className={`group rounded-2xl border-2 p-5 text-left shadow-sm transition-all ${
             aktivVy === "forening"
-              ? "border-primary bg-gradient-to-br from-[#eef6f0] to-white ring-2 ring-primary/20"
-              : "border-border bg-white hover:border-primary/50 hover:shadow-md"
+              ? "border-primary bg-panel ring-2 ring-primary/20"
+              : "border-border bg-white hover:border-primary/50"
           }`}
         >
           <span className="text-2xl" aria-hidden>
@@ -1209,7 +1213,7 @@ export function ForeningsDokumentbank() {
             dokument när styrelsen behöver dem.
           </p>
           {dokument.length > 0 && (
-            <span className="mt-3 inline-flex rounded-full bg-[#e2f0e6] px-2.5 py-0.5 text-xs font-semibold text-primary-dark">
+            <span className="mt-3 inline-flex rounded-full bg-panel-stark px-2.5 py-0.5 text-xs font-semibold text-primary-dark">
               {dokument.length} sparade
             </span>
           )}
@@ -1219,8 +1223,8 @@ export function ForeningsDokumentbank() {
           onClick={() => setAktivVy("mallar")}
           className={`group rounded-2xl border-2 p-5 text-left shadow-sm transition-all ${
             aktivVy === "mallar"
-              ? "border-primary bg-gradient-to-br from-[#eef6f0] to-white ring-2 ring-primary/20"
-              : "border-border bg-white hover:border-primary/50 hover:shadow-md"
+              ? "border-primary bg-panel ring-2 ring-primary/20"
+              : "border-border bg-white hover:border-primary/50"
           }`}
         >
           <span className="text-2xl" aria-hidden>

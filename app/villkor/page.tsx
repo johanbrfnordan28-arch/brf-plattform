@@ -48,7 +48,7 @@ export default function VillkorPage() {
 
       <h2
         id="allmanna-villkor"
-        className="scroll-mt-24 pt-4 text-2xl font-bold text-foreground"
+        className="scroll-mt-24 pt-4 text-2xl font-semibold text-foreground"
       >
         Del A — Allmänna villkor
       </h2>
@@ -125,7 +125,7 @@ export default function VillkorPage() {
 
       <h2
         id="personuppgiftsbitradesavtal"
-        className="scroll-mt-24 pt-8 text-2xl font-bold text-foreground"
+        className="scroll-mt-24 pt-8 text-2xl font-semibold text-foreground"
       >
         Del B — Personuppgiftsbiträdesavtal
       </h2>

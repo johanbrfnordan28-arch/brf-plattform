@@ -221,7 +221,7 @@ export function ProjektutvarderingForm() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-primary/25 bg-[#fafcfa] p-4 sm:p-5">
+      <div className="rounded-2xl border border-primary/25 bg-background p-4 sm:p-5">
         <h3 className="text-lg font-semibold text-foreground">
           Projektutvärdering — formulär
         </h3>
@@ -238,7 +238,7 @@ export function ProjektutvarderingForm() {
               state.projektNamn.trim() || undefined,
             )
           }
-          className="mt-3 rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+          className="mt-3 rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel"
         >
           Ladda ned Excel-mall (år för år)
         </button>
@@ -575,7 +575,7 @@ export function ProjektutvarderingForm() {
                       <label
                         className={`flex cursor-pointer gap-2 rounded-lg border px-3 py-2.5 text-sm leading-relaxed ${
                           klar
-                            ? "border-primary/30 bg-[#fafcfa]"
+                            ? "border-primary/30 bg-background"
                             : "border-border"
                         }`}
                       >
@@ -600,7 +600,7 @@ export function ProjektutvarderingForm() {
             oppen={oppnaSektioner.sammanfattning}
             onVaxla={vaxlaSektion}
           >
-            <div className="rounded-lg border border-border bg-[#fafcfa] p-4 text-sm leading-relaxed text-foreground">
+            <div className="rounded-lg border border-border bg-background p-4 text-sm leading-relaxed text-foreground">
               <p>
                 <strong>{state.projektNamn || "Projekt"}</strong>
                 {state.slutbesiktningDatum &&

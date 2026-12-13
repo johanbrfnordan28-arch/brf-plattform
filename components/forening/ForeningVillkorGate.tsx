@@ -98,7 +98,7 @@ export function ForeningVillkorGate() {
       aria-labelledby="villkor-gate-rubrik"
     >
       <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl sm:p-8">
-        <h2 id="villkor-gate-rubrik" className="text-xl font-bold text-foreground">
+        <h2 id="villkor-gate-rubrik" className="text-xl font-semibold text-foreground">
           Godkänn villkoren för att fortsätta
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-muted">
@@ -131,7 +131,7 @@ export function ForeningVillkorGate() {
             checked={godkand}
             onChange={(e) => setGodkand(e.target.checked)}
             disabled={sparar}
-            className="mt-1 h-4 w-4 shrink-0 rounded border-border accent-[#5a9a6e]"
+            className="mt-1 h-4 w-4 shrink-0 rounded border-border accent-primary"
           />
           <span className="text-muted">
             Jag sitter i styrelsen och godkänner villkoren och

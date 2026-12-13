@@ -10,6 +10,11 @@ import {
   skickaPublikDriftAtgard,
   formateraUppdragsDatum,
 } from "@/components/rondering/drift-avtal-lager";
+import {
+  lasBankIdSvar,
+  startaBankIdSignering,
+  useIduraAktiv,
+} from "@/lib/auth/idura-klient";
 import type { DriftAvtal, DriftUppdrag } from "@/components/rondering/drift-avtal-typer";
 import {
   hamtaUppdragViaToken,
@@ -47,6 +52,8 @@ export function EntreprenorRonderingSignering() {
   const [schemaFel, setSchemaFel] = useState<string | null>(null);
   const [bankidSteg, setBankidSteg] = useState<"idle" | "pagar" | "klar">("idle");
 
+  const iduraAktiv = useIduraAktiv();
+
   useEffect(() => {
     let aktiv = true;
     async function ladda() {
@@ -80,7 +87,13 @@ export function EntreprenorRonderingSignering() {
             ],
             avtal: remote.avtal
               ? [
-                  remote.avtal,
+                  {
+                    ...remote.avtal,
+                    // Uppdragslänken får inte avtalets token; behåll den lokala.
+                    token:
+                      state.avtal.find((a) => a.id === remote.avtal!.id)?.token ??
+                      "",
+                  },
                   ...state.avtal.filter((a) => a.id !== remote.avtal!.id),
                 ]
               : state.avtal,
@@ -95,6 +108,8 @@ export function EntreprenorRonderingSignering() {
             : "Uppdraget hittades inte. Be styrelsen skicka en kvittenslänk för uppdraget.",
         );
       }
+      const svar = lasBankIdSvar();
+      if (svar && !svar.ok) setSchemaFel(svar.meddelande);
       setLaddar(false);
     }
     if (token) void ladda();
@@ -141,6 +156,8 @@ export function EntreprenorRonderingSignering() {
     }
     sparaDriftState(lokal.state, foreningId, { synkaServer: false });
     setUppdrag(lokal.uppdrag);
+    // BankID-simuleringen stannar i webbläsaren; servern tar bara emot namn här.
+    if (metod === "bankid") return;
     const remote = await skickaPublikDriftAtgard({
       foreningId,
       token,
@@ -148,7 +165,6 @@ export function EntreprenorRonderingSignering() {
       namn: namn.trim(),
       metod,
       genomfordaPunktIds,
-      personnummer: metod === "bankid" ? personnummer : undefined,
       personalNamn,
       personalByte,
       anvanderUnderentreprenor,
@@ -160,6 +176,38 @@ export function EntreprenorRonderingSignering() {
   }
 
   async function signeraMedBankId() {
+    if (iduraAktiv) {
+      const saknas = avtal?.schemaPunkter.some(
+        (p) => !genomfordaPunktIds.includes(p.id),
+      );
+      if (saknas) {
+        setSchemaFel("Bocka i alla moment i schemat innan du kvitterar.");
+        return;
+      }
+      const personalNamn = personalText
+        .split("\n")
+        .map((rad) => rad.trim())
+        .filter(Boolean);
+      if (personalNamn.length === 0) {
+        setSchemaFel("Ange namn på den personal som utför ronderingen eller städningen.");
+        return;
+      }
+      if (anvanderUnderentreprenor && !underentreprenorNamn.trim()) {
+        setSchemaFel("Ange namn på underentreprenören.");
+        return;
+      }
+      startaBankIdSignering({
+        typ: "kvittens",
+        foreningId,
+        token,
+        punkter: genomfordaPunktIds,
+        personalNamn,
+        personalByte,
+        anvanderUnderentreprenor,
+        underentreprenorNamn,
+      });
+      return;
+    }
     if (!namn.trim()) {
       setSchemaFel("Ange namn för BankID-signering.");
       return;
@@ -207,7 +255,7 @@ export function EntreprenorRonderingSignering() {
         <p className="text-xs font-medium uppercase tracking-wide text-primary-dark">
           Kvittens av uppdrag · endast detta dokument
         </p>
-        <h1 className="mt-2 text-2xl font-bold text-foreground">{info.titel}</h1>
+        <h1 className="mt-2 text-2xl font-semibold text-foreground">{info.titel}</h1>
         <p className="mt-2 text-sm text-muted">
           {formateraUppdragsDatum(uppdrag.utforandedatum)} · {foreningsNamn} ·{" "}
           {avtal.entreprenorNamn}
@@ -216,7 +264,7 @@ export function EntreprenorRonderingSignering() {
           <p className="mt-1 text-sm text-foreground">{uppdrag.anteckning}</p>
         ) : null}
 
-        <div className="mt-6 rounded-xl border border-primary/30 bg-[#eef6f0] p-4 text-sm text-foreground">
+        <div className="mt-6 rounded-xl border border-primary/30 bg-panel p-4 text-sm text-foreground">
           <p className="font-semibold text-primary-dark">{info.dokument}</p>
           <p className="mt-2 text-xs text-muted">
             Bocka av alla moment enligt avtalet. Kvittensen visar styrelsen att
@@ -345,6 +393,7 @@ export function EntreprenorRonderingSignering() {
                 />
               </label>
             )}
+            {!iduraAktiv && (
             <label className="mt-4 block">
               <span className="text-sm font-medium text-foreground">
                 Personnummer på den som kvitterar med BankID
@@ -358,6 +407,7 @@ export function EntreprenorRonderingSignering() {
                 className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
               />
             </label>
+            )}
 
             <div className="mt-6 space-y-4">
               <div className="rounded-xl border border-border p-4">
@@ -371,7 +421,10 @@ export function EntreprenorRonderingSignering() {
                 </p>
                 <button
                   type="button"
-                  disabled={!namn.trim() || !personnummer.trim() || bankidSteg === "pagar"}
+                  disabled={
+                    !iduraAktiv &&
+                    (!namn.trim() || !personnummer.trim() || bankidSteg === "pagar")
+                  }
                   onClick={() => void signeraMedBankId()}
                   className="mt-3 w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-50"
                 >
@@ -394,7 +447,7 @@ export function EntreprenorRonderingSignering() {
                     type="button"
                     disabled={!namn.trim()}
                     onClick={() => void fullfor("namn")}
-                    className="mt-3 w-full rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0] disabled:opacity-50"
+                    className="mt-3 w-full rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel disabled:opacity-50"
                   >
                     Kvittera uppdraget
                   </button>

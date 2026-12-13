@@ -35,14 +35,14 @@ export function TekniskForvaltningErbjudande() {
   return (
     <section
       id="teknisk-forvaltning"
-      className="scroll-mt-24 border-b border-border bg-gradient-to-b from-[#e8f3ec] to-[#f7fbf8]"
+      className="scroll-mt-24 border-b border-border bg-panel"
     >
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
         <div className="max-w-3xl">
           <p className="text-sm font-semibold text-primary-dark">
             Tjänster · fördelaktiga villkor
           </p>
-          <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+          <h2 className="mt-2 text-2xl font-semibold text-foreground sm:text-3xl">
             Teknisk förvaltning — och allt annat föreningen kan behöva
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">

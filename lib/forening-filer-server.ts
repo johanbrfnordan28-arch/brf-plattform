@@ -40,9 +40,11 @@ export function foreningFilPrefix(foreningId: string): string {
 }
 
 export function arGiltigFilSokvag(foreningId: string, pathname: string): boolean {
+  const prefix = foreningFilPrefix(foreningId);
+  // Tillåtlista: Blob bygger en URL av sökvägen, där t.ex. %2e%2e tolkas som ".." och byter förening.
   return (
-    pathname.startsWith(foreningFilPrefix(foreningId)) &&
-    !pathname.includes("..") &&
-    !pathname.includes("//")
+    pathname.startsWith(prefix) &&
+    /^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/.test(pathname.slice(prefix.length)) &&
+    !pathname.includes("..")
   );
 }

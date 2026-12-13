@@ -1,5 +1,6 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
 import { useState } from "react";
 import { KortGuideFilm } from "@/components/guider/KortGuideFilm";
 import { guideFilmer, guideTips } from "@/components/guider/guider";
@@ -24,7 +25,8 @@ export function StyrelseGuiderModul() {
       </p>
 
       <section>
-        <h2 className="text-xl font-bold text-foreground">AI-filmer om funktionerna</h2>
+        <h2 className="text-xl font-semibold text-foreground">Filmer om funktionerna</h2>
+        <EjIBruk>Inga riktiga filmer än, bara textscener utan ljud.</EjIBruk>
         <p className="mt-2 max-w-2xl text-sm text-muted">
           Om du bara ser text utan mörk filmruta: ladda om sidan. Saknas ljud och
           riktig video är det avsiktligt i demo — samma ruta kan senare visa en
@@ -42,7 +44,7 @@ export function StyrelseGuiderModul() {
       <section>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-xl font-bold text-foreground">Tips och råd</h2>
+            <h2 className="text-xl font-semibold text-foreground">Tips och råd</h2>
             <p className="mt-2 max-w-2xl text-sm text-muted">
               Praktiska punkter för styrelsen — särskilt vid upphandling och val av
               entreprenör.
@@ -94,7 +96,7 @@ export function StyrelseGuiderModul() {
       </section>
 
       <section>
-        <h2 className="text-xl font-bold text-foreground">
+        <h2 className="text-xl font-semibold text-foreground">
           Projektuppföljning — payback
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-muted">

@@ -60,7 +60,7 @@ export function TakSammanstallning({
   ].filter((g) => g.block.length > 0);
 
   return (
-    <div className="rounded-xl border border-primary/25 bg-[#eef6f0]/40 px-3 py-3">
+    <div className="rounded-xl border border-primary/25 bg-panel/40 px-3 py-3">
       <p className="text-sm font-semibold text-primary-dark">
         Taket består av — {visning}
       </p>

@@ -99,7 +99,7 @@ function PlatsFalt({
   ).filter((t) => tillatHela || t !== "hela");
 
   return (
-    <div className="mt-2 space-y-2 rounded-lg border border-border/70 bg-[#fafcfb] p-2">
+    <div className="mt-2 space-y-2 rounded-lg border border-border/70 bg-background p-2">
       <p className="text-xs font-medium text-muted">{prefix}</p>
       <label className="block text-xs text-muted">
         Typ
@@ -469,14 +469,14 @@ export function ForeningsDokumentEgenkontrollPanel({
     <div className="space-y-4">
       <div className="space-y-2">
         {projektKontext && (
-          <p className="rounded-lg border border-primary/30 bg-[#eef6f0] px-3 py-2 text-xs text-primary-dark">
+          <p className="rounded-lg border border-primary/30 bg-panel px-3 py-2 text-xs text-primary-dark">
             Sparas i projektet{" "}
             <strong>{projektKontext.projektTitel}</strong> — klicka{" "}
             <strong>Spara</strong> efter varje redigering så att kontrollerna
             ligger kvar i projektet.
           </p>
         )}
-        <div className="rounded-lg border border-primary/25 bg-[#eef6f0]/70 p-3 text-xs leading-relaxed text-primary-dark">
+        <div className="rounded-lg border border-primary/25 bg-panel/70 p-3 text-xs leading-relaxed text-primary-dark">
           <strong>Förhandsgranska</strong> visar endast läsning. Här under{" "}
           <strong>Granska och redigera</strong> fyller ni i kontrollerna.
           <strong className="mt-2 block">För föreningen:</strong> granska och
@@ -611,7 +611,7 @@ export function ForeningsDokumentEgenkontrollPanel({
         {aktuellaPunkter.map((p, index) => (
           <div
             key={p.id}
-            className="rounded-xl border border-border bg-[#fafcfb] p-3 shadow-sm"
+            className="rounded-xl border border-border bg-background p-3 shadow-sm"
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
               <span className="text-xs font-semibold text-primary-dark">

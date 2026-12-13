@@ -76,7 +76,7 @@ export function UtlamnadeNycklarOversikt({
             className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
               antal > 0
                 ? "bg-amber-200/80 text-amber-950"
-                : "bg-[#eef6f0] text-primary-dark"
+                : "bg-panel text-primary-dark"
             }`}
           >
             {antal === 0 ? "Alla återlämnade" : `${antal} ute`}
@@ -106,7 +106,7 @@ export function UtlamnadeNycklarOversikt({
   }
 
   return (
-    <section className="rounded-2xl border border-primary/25 bg-[#eef6f0]/50 p-4 sm:p-5">
+    <section className="rounded-2xl border border-primary/25 bg-panel/50 p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold text-foreground">

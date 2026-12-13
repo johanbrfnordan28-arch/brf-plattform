@@ -23,11 +23,11 @@ export function MejlaLankStartRuta() {
   }, []);
 
   return (
-    <div className="flex h-full min-h-[18rem] flex-col rounded-2xl border border-border bg-[#f7f9f8] p-6 shadow-sm sm:p-8">
-      <p className="text-xs font-semibold uppercase tracking-wide text-[#6b7f74]">
+    <div className="flex h-full min-h-[18rem] flex-col rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-8">
+      <p className="text-sm text-muted">
         Fundera i lugn och ro
       </p>
-      <h3 className="mt-2 text-xl font-bold text-foreground">{rubrik}</h3>
+      <h3 className="mt-2 text-xl font-semibold text-foreground">{rubrik}</h3>
       <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">{intro}</p>
       <MessanSkickaLankForm inlagd kompakt />
     </div>

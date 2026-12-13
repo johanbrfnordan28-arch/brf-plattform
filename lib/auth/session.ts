@@ -1,6 +1,8 @@
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { lasAuthSecret } from "@/lib/auth/auth-secret";
+import { arSessionGiltig } from "@/lib/auth/session-giltighet";
+import { databasArKonfigurerad, prisma } from "@/lib/db";
 
 export const SESSION_COOKIE = "brf_session";
 const SESSION_TTL_SEKUNDER = 60 * 60 * 24 * 14; // 14 dagar
@@ -11,6 +13,8 @@ export type SessionPayload = {
   namn: string;
   typ: "STYRELSE" | "PLATTFORM";
   foreningId: string | null;
+  /** Måste matcha Konto.sessionVersion. */
+  sessionVersion: number;
   exp: number;
 };
 
@@ -41,6 +45,7 @@ export function lasSessionFranToken(token: string | undefined | null): SessionPa
       Buffer.from(body, "base64url").toString("utf8"),
     ) as SessionPayload;
     if (!payload?.kontoId || !payload.epost || !payload.exp) return null;
+    if (typeof payload.sessionVersion !== "number") return null;
     if (payload.exp < Math.floor(Date.now() / 1000)) return null;
     if (payload.typ !== "STYRELSE" && payload.typ !== "PLATTFORM") return null;
     return payload;
@@ -49,9 +54,21 @@ export function lasSessionFranToken(token: string | undefined | null): SessionPa
   }
 }
 
+/** Kontot kontrolleras vid varje anrop: en giltig signatur räcker inte. */
 export async function lasSession(): Promise<SessionPayload | null> {
   const jar = await cookies();
-  return lasSessionFranToken(jar.get(SESSION_COOKIE)?.value);
+  const session = lasSessionFranToken(jar.get(SESSION_COOKIE)?.value);
+  if (!session || !databasArKonfigurerad()) return session;
+  try {
+    const konto = await prisma.konto.findUnique({
+      where: { id: session.kontoId },
+      select: { aktiv: true, typ: true, sessionVersion: true },
+    });
+    return arSessionGiltig(session, konto) ? session : null;
+  } catch (e) {
+    console.error("[auth] Kunde inte kontrollera sessionen:", e);
+    return null;
+  }
 }
 
 export async function skrivSessionCookie(token: string): Promise<void> {
@@ -63,6 +80,14 @@ export async function skrivSessionCookie(token: string): Promise<void> {
     path: "/",
     maxAge: SESSION_TTL_SEKUNDER,
   });
+}
+
+/** Ny cookie åt den som just bytt sitt eget lösenord. */
+export async function fornyaSessionCookie(
+  session: SessionPayload,
+  sessionVersion: number,
+): Promise<void> {
+  await skrivSessionCookie(skapaSessionToken({ ...session, sessionVersion }));
 }
 
 export async function rensaSessionCookie(): Promise<void> {

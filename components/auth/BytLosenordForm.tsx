@@ -3,25 +3,27 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { hamtaKontoKontext } from "@/lib/auth/konto-kontext";
-import { hamtaLokalKonto, sattLokalLosenord } from "@/lib/auth/lokal-konto";
+import {
+  hamtaLokalKonto,
+  sattLokalLosenord,
+  taBortLokaltKonto,
+} from "@/lib/auth/lokal-konto";
 import { sparaLokalSession } from "@/lib/auth/lokal-session";
 
 type BytLosenordFormProps = {
   /** Om true: ingen egen sidtitel, mer kompakt. */
   inbaddad?: boolean;
-  /** Anropas efter lyckat byte (t.ex. för att ladda om "visa lösenord"). */
-  onLyckat?: () => void;
 };
 
 /**
- * Sätt nytt lösenord när du är inne i föreningen — utan att behöva det gamla.
+ * Byt lösenord när du är inne i föreningen. Det nuvarande krävs.
  */
 export function BytLosenordForm({
   inbaddad = false,
-  onLyckat,
 }: BytLosenordFormProps) {
   const [epost, setEpost] = useState<string | null>(null);
   const [foreningId, setForeningId] = useState<string | null>(null);
+  const [nuvarande, setNuvarande] = useState("");
   const [nytt, setNytt] = useState("");
   const [bekrafta, setBekrafta] = useState("");
   const [laddarKonto, setLaddarKonto] = useState(true);
@@ -80,7 +82,6 @@ export function BytLosenordForm({
     setOk(true);
     setNytt("");
     setBekrafta("");
-    onLyckat?.();
     return true;
   }
 
@@ -97,21 +98,22 @@ export function BytLosenordForm({
       const res = await fetch("/api/auth/byt-losenord", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nytt }),
+        body: JSON.stringify({ nuvarande, nytt }),
       });
       const data = (await res.json()) as { fel?: string; ok?: boolean };
 
       if (res.ok) {
-        sparaLokaltEfterByte(nytt);
+        if (epost) taBortLokaltKonto(epost);
         setOk(true);
+        setNuvarande("");
         setNytt("");
         setBekrafta("");
-        onLyckat?.();
         return;
       }
 
-      if (res.status === 503 || res.status === 401) {
-        if (sattEndastLokalt(nytt)) return;
+      // 503 = demoläge utan databas: kontot finns bara i webbläsaren.
+      if (res.status === 503) {
+        sattEndastLokalt(nytt);
         return;
       }
 
@@ -134,17 +136,24 @@ export function BytLosenordForm({
       }`}
     >
       {inbaddad ? (
-        <h2 className="text-lg font-bold text-foreground">Byt lösenord</h2>
+        <h2 className="text-lg font-semibold text-foreground">Byt lösenord</h2>
       ) : (
-        <h1 className="text-xl font-bold text-foreground">Byt lösenord</h1>
+        <h1 className="text-xl font-semibold text-foreground">Byt lösenord</h1>
       )}
       <p className="text-sm text-muted">
         {epost ? (
           <>
             Inloggad som{" "}
             <strong className="font-medium text-foreground">{epost}</strong>
-            . Välj ett nytt lösenord — du behöver inte det gamla. Endast du ser
-            det, aldrig andra i styrelsen.
+            . Ange nuvarande lösenord och välj ett nytt. Endast du ser det,
+            aldrig andra i styrelsen. Har du glömt det?{" "}
+            <Link
+              href="/konto/glomt-losenord"
+              className="text-primary-dark underline"
+            >
+              Begär en återställningslänk
+            </Link>
+            .
           </>
         ) : (
           <>
@@ -165,6 +174,18 @@ export function BytLosenordForm({
       </p>
 
       <label className="block text-sm">
+        <span className="font-medium">Nuvarande lösenord</span>
+        <input
+          type="password"
+          value={nuvarande}
+          onChange={(e) => setNuvarande(e.target.value)}
+          className="mt-1 w-full rounded-lg border border-border px-3 py-2"
+          required
+          autoComplete="current-password"
+          autoFocus={Boolean(epost)}
+        />
+      </label>
+      <label className="block text-sm">
         <span className="font-medium">Nytt lösenord</span>
         <input
           type="password"
@@ -174,7 +195,6 @@ export function BytLosenordForm({
           required
           minLength={8}
           autoComplete="new-password"
-          autoFocus={Boolean(epost)}
         />
       </label>
       <label className="block text-sm">
@@ -199,11 +219,10 @@ export function BytLosenordForm({
       ) : null}
       {ok ? (
         <p
-          className="rounded-lg border border-primary/30 bg-[#eef6f0] px-3 py-2 text-sm text-primary-dark"
+          className="rounded-lg border border-primary/30 bg-panel px-3 py-2 text-sm text-primary-dark"
           role="status"
         >
-          Lösenordet är bytt och sparat — bara du kan se det under «Spara/visa
-          mitt lösenord».
+          Lösenordet är bytt.
         </p>
       ) : null}
       <button

@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { hamtaKontoKontext } from "@/lib/auth/konto-kontext";
 import {
   FORENING_AKTIV_EVENT,
   lasAktivForeningId,
   lasForeningProfil,
 } from "@/lib/forening-registry";
-import { hamtaLokalKonto, listaLokalaKontonForForening } from "@/lib/auth/lokal-konto";
+import { listaLokalaKontonForForening } from "@/lib/auth/lokal-konto";
 
 type MedlemRad = {
   kontoId: string;
@@ -86,7 +85,7 @@ function formatTid(iso: string | null): string {
 }
 
 /**
- * Visar vilka som har inloggning, statistik, och endast den inloggades eget lösenord.
+ * Visar vilka som har inloggning och statistik.
  */
 export function ForeningInloggningsPanel() {
   const [foreningId, setForeningId] = useState("");
@@ -94,10 +93,6 @@ export function ForeningInloggningsPanel() {
   const [medlemmar, setMedlemmar] = useState<MedlemRad[]>([]);
   const [historik, setHistorik] = useState<HistorikRad[]>([]);
   const [statistik, setStatistik] = useState<Statistik | null>(null);
-  const [mittLosenord, setMittLosenord] = useState<string | null>(null);
-  const [minEpost, setMinEpost] = useState<string | null>(null);
-  const [visaLosenord, setVisaLosenord] = useState(false);
-  const [losenMeddelande, setLosenMeddelande] = useState<string | null>(null);
   const [fel, setFel] = useState<string | null>(null);
   const [lokalLage, setLokalLage] = useState(false);
   const [historikSpann, setHistorikSpann] = useState<HistorikSpann>("10");
@@ -117,59 +112,12 @@ export function ForeningInloggningsPanel() {
       typ?: string;
     };
 
-    const kontext = await hamtaKontoKontext();
-
     const { lasLokalSession } = await import("@/lib/auth/lokal-session");
     const lokalSession = lasLokalSession();
 
-    if (!session.inloggad && kontext?.epost) {
-      setMinEpost(kontext.epost);
-      setMittLosenord(kontext.losenord);
-      setLosenMeddelande(
-        kontext.losenord
-          ? "Ditt lösenord (sparat i den här webbläsaren)."
-          : "Inget sparat lösenord — se Konto för att byta eller återställa.",
-      );
-    }
-
     if (session.inloggad && session.epost) {
-      setMinEpost(session.epost);
-      const losRes = await fetch("/api/auth/mitt-losenord");
-      if (losRes.ok) {
-        const losData = (await losRes.json()) as {
-          losenord?: string | null;
-          meddelande?: string;
-          lokalFallback?: boolean;
-        };
-        let sparat = losData.losenord ?? null;
-        if (!sparat) {
-          sparat = hamtaLokalKonto(session.epost, id)?.losenord ?? null;
-        }
-        setMittLosenord(sparat);
-        setLosenMeddelande(
-          sparat
-            ? "Ditt lösenord är sparat och syns bara för dig."
-            : losData.meddelande ||
-                "Inget sparat lösenord — logga in igen så sparas det här.",
-        );
-      } else {
-        const lokal = hamtaLokalKonto(session.epost, id);
-        setMittLosenord(lokal?.losenord ?? null);
-        setLosenMeddelande(
-          lokal
-            ? "Ditt lösenord (sparat i den här webbläsaren)."
-            : "Kunde inte hämta lösenord.",
-        );
-      }
+      // Serverns översikt hämtas nedan.
     } else if (lokalSession?.epost) {
-      setMinEpost(lokalSession.epost);
-      const lokal = hamtaLokalKonto(lokalSession.epost, id);
-      setMittLosenord(lokal?.losenord ?? null);
-      setLosenMeddelande(
-        lokal
-          ? "Ditt lösenord är sparat i den här webbläsaren (bara synligt för dig)."
-          : "Inget sparat lösenord — logga in med e-post och lösenord igen.",
-      );
       setLokalLage(true);
       const lokala = listaLokalaKontonForForening(id);
       setMedlemmar(
@@ -188,8 +136,6 @@ export function ForeningInloggningsPanel() {
       return;
     } else {
       // Inte serverinloggad — visa lokala konton för föreningen
-      setMinEpost(null);
-      setMittLosenord(null);
       const lokala = listaLokalaKontonForForening(id);
       setLokalLage(true);
       setMedlemmar(
@@ -209,7 +155,7 @@ export function ForeningInloggningsPanel() {
     }
 
     setLokalLage(false);
-    const res = await fetch(`/api/foreningar/${id}/inloggningar`);
+    const res = await fetch(`/api/foreningar/${encodeURIComponent(id)}/inloggningar`);
     if (res.status === 503) {
       const lokala = listaLokalaKontonForForening(id);
       setLokalLage(true);
@@ -224,13 +170,6 @@ export function ForeningInloggningsPanel() {
           arJag: session.epost === k.epost,
         })),
       );
-      if (session.epost) {
-        const lokal = hamtaLokalKonto(session.epost, id);
-        if (lokal) {
-          setMittLosenord(lokal.losenord);
-          setLosenMeddelande("Ditt lösenord (sparat i den här webbläsaren).");
-        }
-      }
       return;
     }
     if (!res.ok) {
@@ -246,12 +185,10 @@ export function ForeningInloggningsPanel() {
       medlemmar: MedlemRad[];
       historik: HistorikRad[];
       statistik: Statistik;
-      inloggadEpost?: string;
     };
     setMedlemmar(data.medlemmar || []);
     setHistorik(data.historik || []);
     setStatistik(data.statistik || null);
-    if (data.inloggadEpost) setMinEpost(data.inloggadEpost);
   }, []);
 
   useEffect(() => {
@@ -279,8 +216,8 @@ export function ForeningInloggningsPanel() {
         Vem har inloggning{foreningsNamn ? ` — ${foreningsNamn}` : ""}
       </h3>
       <p className="mt-2 text-sm text-muted">
-        Här syns vilka i styrelsen som har konto. Lösenord visas bara för dig
-        som är inloggad — aldrig andras.
+        Här syns vilka i styrelsen som har konto. Lösenord visas aldrig — byt
+        eller återställ under Konto.
       </p>
 
       {fel ? (
@@ -290,45 +227,6 @@ export function ForeningInloggningsPanel() {
             Logga in
           </Link>
         </p>
-      ) : null}
-
-      {minEpost ? (
-        <div className="mt-4 rounded-lg border border-primary/30 bg-[#eef6f0] p-4">
-          <p className="text-sm font-semibold text-primary-dark">
-            Spara / visa mitt lösenord ({minEpost})
-          </p>
-          <p className="mt-1 text-xs text-muted">{losenMeddelande}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            {mittLosenord ? (
-              <>
-                <code className="rounded bg-white px-3 py-1.5 font-mono text-sm text-foreground">
-                  {visaLosenord ? mittLosenord : "••••••••••••"}
-                </code>
-                <button
-                  type="button"
-                  onClick={() => setVisaLosenord((v) => !v)}
-                  className="text-sm font-medium text-primary-dark underline"
-                >
-                  {visaLosenord ? "Dölj" : "Visa mitt lösenord"}
-                </button>
-              </>
-            ) : (
-              <p className="text-sm text-muted">
-                Inget lösenord sparat för visning —{" "}
-                <Link href="/forening/konto#byt-losenord" className="underline">
-                  byt lösenord under Konto
-                </Link>{" "}
-                så sparas det här.
-              </p>
-            )}
-            <Link
-              href="/forening/konto"
-              className="rounded-lg border border-primary/40 bg-white px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
-            >
-              Konto — byt lösenord
-            </Link>
-          </div>
-        </div>
       ) : null}
 
       {statistik ? (
@@ -358,7 +256,6 @@ export function ForeningInloggningsPanel() {
               <th className="py-2 pr-3">E-post</th>
               <th className="py-2 pr-3">Roll</th>
               <th className="py-2 pr-3">Senaste inloggning</th>
-              <th className="py-2">Lösenord</th>
             </tr>
           </thead>
           <tbody>
@@ -375,18 +272,11 @@ export function ForeningInloggningsPanel() {
                 <td className="py-2 pr-3 whitespace-nowrap">
                   {formatTid(m.senasteInloggning)}
                 </td>
-                <td className="py-2 text-muted">
-                  {m.arJag
-                    ? visaLosenord && mittLosenord
-                      ? mittLosenord
-                      : "Se ovan"
-                    : "—"}
-                </td>
               </tr>
             ))}
             {medlemmar.length === 0 ? (
               <tr>
-                <td colSpan={5} className="py-4 text-muted">
+                <td colSpan={4} className="py-4 text-muted">
                   {lokalLage
                     ? "Inga lokala inloggningskonton för den här föreningen ännu."
                     : "Inga konton kopplade ännu."}
@@ -446,8 +336,7 @@ export function ForeningInloggningsPanel() {
 
       {!foreningId ? null : (
         <p className="mt-4 text-xs text-muted">
-          Plattformsadmin ser samma typ av statistik centralt under /plattform —
-          aldrig andras lösenord.
+          Plattformsadmin ser samma typ av statistik centralt under /plattform.
         </p>
       )}
     </div>

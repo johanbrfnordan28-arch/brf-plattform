@@ -478,7 +478,7 @@ function HuvudmappRad({
           <span className="mt-2 block text-xs text-muted">
             {antalUndermappar} undermappar
             {antalDokument > 0 && (
-              <span className="ml-2 rounded-full bg-[#eef6f0] px-2 py-0.5 font-medium text-primary-dark">
+              <span className="ml-2 rounded-full bg-panel px-2 py-0.5 font-medium text-primary-dark">
                 {antalDokument} dokument
               </span>
             )}
@@ -641,7 +641,7 @@ function UndermappRad({
           className={`mt-0.5 flex shrink-0 items-center justify-center rounded-md text-xs ${
             ärGrupp
               ? "h-7 w-7 bg-primary/15 font-semibold text-primary-dark"
-              : "h-7 w-7 bg-[#e2f0e6] text-primary-dark"
+              : "h-7 w-7 bg-panel-stark text-primary-dark"
           }`}
           aria-hidden
         >
@@ -762,7 +762,7 @@ function UndermappRad({
                         <button
                           type="button"
                           onClick={() => onOppnaFil(doc)}
-                          className="rounded-lg border border-primary/40 px-3 py-1 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                          className="rounded-lg border border-primary/40 px-3 py-1 text-xs font-medium text-primary-dark hover:bg-panel"
                         >
                           Öppna
                         </button>
@@ -786,7 +786,7 @@ function UndermappRad({
                   <button
                     type="button"
                     onClick={() => onVisaUppladdning(underPath)}
-                    className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                    className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
                   >
                     Ladda upp dokument
                   </button>
@@ -815,7 +815,7 @@ function KundavtalRad({ avtal }: { avtal: SparatKundavtal }) {
     .join(" och ");
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-[#f7fbf8] px-3 py-2">
+    <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-background px-3 py-2">
       <div className="min-w-0">
         <p className="text-sm font-medium text-foreground">
           Kundavtal {avtal.foreningsNamn}

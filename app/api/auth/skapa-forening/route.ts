@@ -1,3 +1,6 @@
+import { enRad } from "@/lib/auth/epost";
+import { hamtaRequestMeta } from "@/lib/auth/server-hjalp";
+import { FOR_MANGA, inomGranser, TIMME } from "@/lib/begransning-server";
 import { NextResponse } from "next/server";
 import { databasArKonfigurerad } from "@/lib/db";
 import { skapaForeningMedKonto } from "@/lib/auth/auth-tjanst";
@@ -13,7 +16,7 @@ function basUrlFranRequest(req: Request): string {
   return "http://127.0.0.1:3010";
 }
 
-/** Skapa förening + styrelsekonto; skickar tillfälligt lösenord på mejl. */
+/** Skapa förening + styrelsekonto; tillfälligt lösenord går endast via mejl. */
 export async function POST(req: Request) {
   if (!databasArKonfigurerad()) {
     return NextResponse.json(
@@ -23,6 +26,15 @@ export async function POST(req: Request) {
       },
       { status: 503 },
     );
+  }
+
+  const { ip } = hamtaRequestMeta(req);
+  if (
+    !(await inomGranser([
+      { nyckel: `skapa:konto:${ip}`, max: 10, fonsterMs: TIMME },
+    ]))
+  ) {
+    return NextResponse.json({ fel: FOR_MANGA }, { status: 429 });
   }
 
   try {
@@ -51,12 +63,22 @@ export async function POST(req: Request) {
       );
     }
 
+    // Mejlet går till en adress som ingen har bevisat att de äger.
+    const epost = body.skapareEpost.trim();
+    if (
+      !(await inomGranser([
+        { nyckel: `skapa-till:${epost}`, max: 3, fonsterMs: 24 * TIMME },
+      ]))
+    ) {
+      return NextResponse.json({ fel: FOR_MANGA }, { status: 429 });
+    }
+
     const session = await lasSession();
     const resultat = await skapaForeningMedKonto({
       foreningId: body.foreningId.trim(),
-      foreningsNamn: body.foreningsNamn.trim(),
-      skapareNamn: body.skapareNamn.trim(),
-      skapareEpost: body.skapareEpost.trim(),
+      foreningsNamn: enRad(body.foreningsNamn, 120),
+      skapareNamn: enRad(body.skapareNamn),
+      skapareEpost: epost,
       skapareRoll: body.skapareRoll?.trim() || "Ordförande",
       villkorVersion: body.villkorVersion?.trim() ?? "",
       basUrl: basUrlFranRequest(req),
@@ -71,18 +93,16 @@ export async function POST(req: Request) {
       forening: resultat.forening,
       accessNyckel: resultat.accessNyckel,
       epost: resultat.epost,
-      tillfalligtLosenord: resultat.tillfalligtLosenord,
+      nyttKonto: resultat.nyttKonto,
       mejlVia: resultat.mejlVia,
       aterkopplad: resultat.aterkopplad === true,
       meddelande: resultat.aterkopplad
         ? `Föreningen «${resultat.forening.namn}» fanns redan — den är nu hämtad till den här webbläsaren. Logga in via testperiod med samma e-post.`
-        : mejlSkickades(resultat.mejlVia)
-          ? resultat.tillfalligtLosenord
+        : !resultat.nyttKonto
+          ? "Föreningen är kopplad till ditt befintliga konto — logga in med samma e-post och lösenord."
+          : mejlSkickades(resultat.mejlVia)
             ? "Lösenordet har skickats till din e-post."
-            : "Föreningen är kopplad till ditt befintliga konto — logga in med samma e-post och lösenord."
-          : resultat.tillfalligtLosenord
-            ? "Mejltjänsten är inte konfigurerad — spara lösenordet som visas nedan."
-            : "Föreningen är kopplad till ditt befintliga konto — logga in med samma e-post och lösenord.",
+            : "Lösenordet kunde inte mejlas just nu. Använd «Glömt lösenord» senare eller kontakta support.",
     });
   } catch (e) {
     return NextResponse.json(

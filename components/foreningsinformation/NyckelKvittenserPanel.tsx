@@ -174,7 +174,7 @@ export function NyckelKvittenserPanel() {
                   key={id}
                   className={`cursor-pointer rounded-lg border px-3 py-2 text-sm ${
                     roll === id
-                      ? "border-primary bg-[#eef6f0] font-medium text-primary-dark"
+                      ? "border-primary bg-panel font-medium text-primary-dark"
                       : "border-border text-muted hover:border-primary/40"
                   }`}
                 >
@@ -209,7 +209,7 @@ export function NyckelKvittenserPanel() {
                   key={id}
                   className={`cursor-pointer rounded-lg border px-3 py-2 text-sm ${
                     typ === id
-                      ? "border-primary bg-[#eef6f0] font-medium text-primary-dark"
+                      ? "border-primary bg-panel font-medium text-primary-dark"
                       : "border-border text-muted hover:border-primary/40"
                   }`}
                 >
@@ -277,7 +277,7 @@ export function NyckelKvittenserPanel() {
             <button
               type="button"
               onClick={() => setVisarLaggTill((v) => !v)}
-              className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+              className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
             >
               {visarLaggTill ? "Avbryt" : "+ Lägg till nyckel"}
             </button>
@@ -328,7 +328,7 @@ export function NyckelKvittenserPanel() {
                   <label
                     className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
                       vald
-                        ? "border-primary bg-[#eef6f0]/80"
+                        ? "border-primary bg-panel/80"
                         : "border-border bg-white hover:border-primary/30"
                     }`}
                   >
@@ -401,7 +401,7 @@ export function NyckelKvittenserPanel() {
         </div>
 
         {senastKvitterad && bankidSteg === "klar" && (
-          <div className="mt-4 rounded-lg border border-primary/30 bg-[#eef6f0] p-4 text-sm">
+          <div className="mt-4 rounded-lg border border-primary/30 bg-panel p-4 text-sm">
             <p className="font-medium text-primary-dark">
               Kvittens sparad — {typEtikett(senastKvitterad.typ)} signeras med BankID
             </p>
@@ -436,7 +436,7 @@ export function NyckelKvittenserPanel() {
                       {rad.komplettering ? ` · ${rad.komplettering}` : ""}
                     </p>
                   </div>
-                  <span className="rounded-full bg-[#eef6f0] px-2.5 py-0.5 text-xs font-medium text-primary-dark">
+                  <span className="rounded-full bg-panel px-2.5 py-0.5 text-xs font-medium text-primary-dark">
                     BankID ✓
                   </span>
                 </div>

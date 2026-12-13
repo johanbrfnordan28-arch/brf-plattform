@@ -423,7 +423,7 @@ export function FastighetsdelarSteg({
                   return (
                     <li
                       key={rad.id}
-                      className="rounded-lg border border-border/80 bg-[#f7f9f8] px-2 py-2 sm:px-3"
+                      className="rounded-lg border border-border/80 bg-background px-2 py-2 sm:px-3"
                     >
                       <div className="flex flex-wrap items-start gap-2">
                         <OppnaStangKnapp
@@ -574,7 +574,7 @@ export function FastighetsdelarSteg({
                           [underdelKey(namn, rad.id)]: true,
                         }));
                       }}
-                      className="rounded-full border border-primary/40 bg-white px-2.5 py-1 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                      className="rounded-full border border-primary/40 bg-white px-2.5 py-1 text-xs font-medium text-primary-dark hover:bg-panel"
                     >
                       + Importera {rad.etikett}
                     </button>
@@ -609,7 +609,7 @@ export function FastighetsdelarSteg({
                   laggTillUnderdel(namn, nyUnder[namn] ?? "");
                   setNyUnder((current) => ({ ...current, [namn]: "" }));
                 }}
-                className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
               >
                 Lägg till underdel
               </button>
@@ -705,7 +705,7 @@ export function FastighetsdelarSteg({
           Inga delar kvar i planen. Lägg till det som finns på huset.
         </p>
       )}
-      <div className="rounded-xl border border-dashed border-primary/30 bg-[#eef6f0]/50 px-3 py-3">
+      <div className="rounded-xl border border-dashed border-primary/30 bg-panel/50 px-3 py-3">
         <p className="text-sm font-medium text-foreground">Lägg till komponent</p>
         <p className="mt-1 text-xs text-muted">
           Alla delar som ska finnas i planen väljer ni här — borttagna
@@ -744,7 +744,7 @@ export function FastighetsdelarSteg({
             type="button"
             onClick={laggTillDel}
             disabled={!valdDel.trim() && !nyDel.trim()}
-            className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6] disabled:opacity-50"
+            className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark disabled:opacity-50"
           >
             Lägg till komponent
           </button>
@@ -819,7 +819,7 @@ function HusFasadRader({
   onYta: (husId: string, id: FasadVaderstreckId, värde: string) => void;
 }) {
   return (
-    <div className="rounded-lg border border-[#d4e8da] bg-white p-3">
+    <div className="rounded-lg border border-border bg-white p-3">
       <p className="text-xs font-medium text-foreground">
         {namn} — {antal} av {MAX_ANTAL_FASADER} fasader
       </p>

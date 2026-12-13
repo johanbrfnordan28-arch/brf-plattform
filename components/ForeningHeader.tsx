@@ -56,13 +56,6 @@ const nav = [
   },
 ];
 
-const navKnapp =
-  "rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors";
-const navAktiv =
-  "border-primary bg-primary text-white shadow-[0_0_0_3px_rgba(90,154,110,0.35)]";
-const navVilande =
-  "border-transparent bg-white/70 text-muted hover:border-primary/40 hover:bg-[#eef6f0] hover:text-primary-dark";
-
 /** Modul som inte redan finns som egen menyknapp. */
 function arbetsModul(pathname: string) {
   const traff = FORENING_MODULER.find((modul) => {
@@ -114,7 +107,7 @@ export function ForeningHeader() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-surface/90 backdrop-blur-md">
+    <header className="z-50 sm:sticky sm:top-0 border-b border-border bg-surface">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <div className="flex items-center justify-between gap-4 py-3">
         <Link href="/forening" className="flex min-w-0 shrink-0 items-center gap-2">
@@ -140,7 +133,7 @@ export function ForeningHeader() {
           <span
             className={`inline-flex rounded-full border px-3 py-1 text-xs font-medium ${
               arKund
-                ? "border-primary/30 bg-[#e2f0e6] text-primary-dark"
+                ? "border-primary/30 bg-panel-stark text-primary-dark"
                 : "border-amber-300 bg-amber-50 text-amber-950"
             }`}
           >
@@ -154,56 +147,46 @@ export function ForeningHeader() {
           ) : (
             <Link
               href={arKund ? KUND_LOGIN_PATH : TEST_LOGIN_PATH}
-              className="inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-primary/45 bg-white px-3.5 text-sm font-semibold text-primary-dark hover:border-primary hover:bg-[#eef6f0]"
+              className="inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-primary/45 bg-white px-3.5 text-sm font-semibold text-primary-dark hover:border-primary hover:bg-panel"
             >
               {arKund ? "Logga in" : "Pröva på förening"}
             </Link>
           )}
         </div>
       </div>
+      </div>
       <nav
-        className="flex flex-wrap items-center gap-2 pb-3"
+        className="mx-auto flex max-w-6xl flex-wrap gap-x-5 px-4 text-sm font-medium text-muted sm:px-6"
         aria-label="Föreningsmeny"
       >
         {nav.map((item) => {
           const aktiv = item.aktivPa(pathname);
           return (
             <span key={item.label} className="contents">
+            <Link
+              href={item.href}
+              aria-current={aktiv ? "page" : undefined}
+              className={`whitespace-nowrap border-b-2 py-2 transition-colors hover:text-primary-dark ${
+                aktiv
+                  ? "border-primary font-semibold text-primary-dark"
+                  : "border-transparent"
+              }`}
+            >
+              {item.label}
+            </Link>
+            {item.label === "Moduler" && aktivModul ? (
               <Link
-                href={item.href}
-                aria-current={aktiv ? "page" : undefined}
-                className={`${navKnapp} ${aktiv ? navAktiv : navVilande}`}
-                style={
-                  aktiv
-                    ? {
-                        backgroundColor: "var(--primary)",
-                        color: "#fff",
-                        boxShadow: "0 0 0 3px rgba(90, 154, 110, 0.35)",
-                      }
-                    : undefined
-                }
+                href={`/forening${aktivModul.path}`}
+                aria-current="page"
+                className="whitespace-nowrap border-b-2 border-primary py-2 font-semibold text-primary-dark"
               >
-                {item.label}
+                {aktivModul.title}
               </Link>
-              {item.label === "Moduler" && aktivModul ? (
-                <Link
-                  href={`/forening${aktivModul.path}`}
-                  aria-current="page"
-                  className={`${navKnapp} ${navAktiv}`}
-                  style={{
-                    backgroundColor: "var(--primary)",
-                    color: "#fff",
-                    boxShadow: "0 0 0 3px rgba(90, 154, 110, 0.35)",
-                  }}
-                >
-                  {aktivModul.title}
-                </Link>
-              ) : null}
+            ) : null}
             </span>
           );
         })}
       </nav>
-      </div>
     </header>
   );
 }

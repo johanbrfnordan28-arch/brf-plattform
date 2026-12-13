@@ -181,7 +181,7 @@ function valKnapp(
       onClick={onClick}
       className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
         vald
-          ? "border-primary bg-[#e2f0e6] text-primary-dark"
+          ? "border-primary bg-panel-stark text-primary-dark"
           : "border-border bg-white text-foreground hover:border-primary/50"
       }`}
     >
@@ -736,7 +736,7 @@ export function TakbelaggningPanel({
         <button
           type="button"
           onClick={laggTill}
-          className="mt-3 rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+          className="mt-3 rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
         >
           + Lägg till takparti
         </button>
@@ -793,7 +793,7 @@ export function TakbelaggningPanel({
           onChange={(e) => onMåttChange({ värde: e.target.value })}
           placeholder="m²"
           readOnly={steg2Lage && kvmFranDelar > 0}
-          className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm read-only:bg-[#f7f9f8]"
+          className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm read-only:bg-background"
         />
       </label>
 

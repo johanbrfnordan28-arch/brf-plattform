@@ -77,7 +77,7 @@ export function ProjektChecklista({
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold ${
               klart
-                ? "bg-[#eef6f0] text-primary-dark"
+                ? "bg-panel text-primary-dark"
                 : "bg-amber-50 text-amber-950"
             }`}
           >
@@ -97,7 +97,7 @@ export function ProjektChecklista({
                 <div
                   className={`rounded-lg border transition-colors ${
                     klar
-                      ? "border-primary/40 bg-[#eef6f0]"
+                      ? "border-primary/40 bg-panel"
                       : "border-border bg-background/50"
                   }`}
                 >
@@ -203,7 +203,7 @@ export function ProjektChecklista({
 
   const wrapperClass = inbäddad
     ? ""
-    : "rounded-2xl border border-primary/20 bg-[#eef6f0]/40";
+    : "rounded-2xl border border-primary/20 bg-panel/40";
 
   return (
     <details

@@ -1,5 +1,6 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
 import { useEffect, useMemo, useState } from "react";
 import {
   demoEntreprenorer,
@@ -274,7 +275,7 @@ export function EntreprenorerRegister({
               onClick={() => toggleKategoriForm(k)}
               className={`rounded-full border px-3 py-1.5 text-sm ${
                 form.kategorier.includes(k)
-                  ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                  ? "border-primary bg-panel-stark text-primary-dark"
                   : "border-border bg-white text-foreground"
               }`}
             >
@@ -313,9 +314,9 @@ export function EntreprenorerRegister({
       {kanRegistrera && (
         <section
           id="registrera"
-          className="scroll-mt-24 rounded-2xl border-2 border-primary bg-[#eef6f0] p-5 shadow-sm sm:p-8"
+          className="scroll-mt-24 rounded-2xl border-2 border-primary bg-panel p-5 shadow-sm sm:p-8"
         >
-          <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+          <h2 className="text-xl font-semibold text-foreground sm:text-2xl">
             Registrera ditt företag
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-foreground">
@@ -359,6 +360,7 @@ export function EntreprenorerRegister({
             <h3 className="text-lg font-semibold text-foreground">
               {sokRubrik}
             </h3>
+            <EjIBruk>Listan innehåller påhittade exempelföretag, och registreringar sparas bara i den egna webbläsaren.</EjIBruk>
             {sokIngress ? (
               <p className="mt-0.5 text-sm text-muted">{sokIngress}</p>
             ) : kanRedigera ? (
@@ -376,7 +378,7 @@ export function EntreprenorerRegister({
                 setBehörigBekräftad(true);
                 setVisarLaggTillForm((v) => !v);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-primary px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -394,7 +396,7 @@ export function EntreprenorerRegister({
 
         {/* Lägg till-formulär (redigera-läge) */}
         {kanRedigera && visarLaggTillForm && (
-          <div className="mt-4 rounded-xl border border-primary/30 bg-[#f7fbf8] p-4">
+          <div className="mt-4 rounded-xl border border-primary/30 bg-background p-4">
             {registreringsFormular}
           </div>
         )}
@@ -424,7 +426,7 @@ export function EntreprenorerRegister({
 
         {/* Anbuds-bar */}
         {kanRedigera && valdaIds.size > 0 && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/30 bg-[#e2f0e6] px-4 py-3">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/30 bg-panel-stark px-4 py-3">
             <p className="text-sm font-medium text-primary-dark">
               {valdaIds.size} {valdaIds.size === 1 ? "företag" : "företag"} valt
             </p>
@@ -586,7 +588,7 @@ export function EntreprenorerRegister({
                       <button
                         type="button"
                         onClick={() => laggTillIHusLista(ent)}
-                        className="rounded-lg border border-primary bg-[#e2f0e6] px-2.5 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#d5e9db]"
+                        className="rounded-lg border border-primary bg-panel-stark px-2.5 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel-stark"
                       >
                         {tillagdFeedbackId === ent.id
                           ? "Tillagd i er lista"
@@ -603,7 +605,7 @@ export function EntreprenorerRegister({
 
       {/* ── Väntar godkännande ────────────────────────────────────────────── */}
       {kanRegistrera && vantarGodkannande.length > 0 && (
-        <section className="rounded-xl border border-dashed border-primary/40 bg-[#eef6f0]/50 p-4 sm:p-5">
+        <section className="rounded-xl border border-dashed border-primary/40 bg-panel/50 p-4 sm:p-5">
           <p className="text-sm font-semibold text-primary-dark">
             Väntar godkännande ({vantarGodkannande.length})
           </p>

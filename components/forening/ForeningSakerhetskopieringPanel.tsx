@@ -14,6 +14,11 @@ import {
   FORENING_BACKUP_KORT,
   FORENING_BACKUP_MODULER,
 } from "@/lib/forening-backup-omfattning";
+import {
+  AUTOSYNK_STATUS_EVENT,
+  lasAutoSynkLage,
+  type AutoSynkLage,
+} from "@/lib/forening-autosynk";
 import { hamtaServerAccessNyckel } from "@/lib/forening-server-sync";
 import {
   arGrundmallForening,
@@ -29,6 +34,7 @@ type KopiaRad = {
   exportedAt: string;
   antalNycklar: number;
   storlekBytes: number;
+  automatisk?: boolean;
 };
 
 function authHeaders(foreningId: string): HeadersInit {
@@ -55,6 +61,7 @@ export function ForeningSakerhetskopieringPanel() {
   const [sparar, setSparar] = useState(false);
   const [laddarLista, setLaddarLista] = useState(false);
   const [aterstallerId, setAterstallerId] = useState<string | null>(null);
+  const [autoLage, setAutoLage] = useState<AutoSynkLage>(lasAutoSynkLage);
   const filInputRef = useRef<HTMLInputElement>(null);
 
   const laddaProfil = useCallback(() => {
@@ -93,6 +100,12 @@ export function ForeningSakerhetskopieringPanel() {
     } finally {
       setLaddarLista(false);
     }
+  }, []);
+
+  useEffect(() => {
+    const uppdatera = () => setAutoLage(lasAutoSynkLage());
+    window.addEventListener(AUTOSYNK_STATUS_EVENT, uppdatera);
+    return () => window.removeEventListener(AUTOSYNK_STATUS_EVENT, uppdatera);
   }, []);
 
   useEffect(() => {
@@ -261,7 +274,7 @@ export function ForeningSakerhetskopieringPanel() {
     >
       <h2
         id="sakerhetskopiering-rubrik"
-        className="text-lg font-bold text-foreground"
+        className="text-lg font-semibold text-foreground"
       >
         Säkerhetskopiering
       </h2>
@@ -271,6 +284,18 @@ export function ForeningSakerhetskopieringPanel() {
           {foreningsNamn || "Er förening"}
         </strong>
         .
+      </p>
+      <p className="mt-2 text-sm text-muted">
+        <strong className="font-medium text-foreground">Automatisk sparning:</strong>{" "}
+        {autoLage.typ === "ok"
+          ? autoLage.senastSparad
+            ? `på — senast sparad ${formatBackupDatum(autoLage.senastSparad)}. En kopia per dag sparas i 14 dagar, och datan kan hämtas från andra datorer.`
+            : "på — sparas så fort något ändras."
+          : autoLage.typ === "server-nyare" || autoLage.typ === "konflikt"
+            ? "pausad — välj version i rutan längst ned på sidan."
+            : autoLage.typ === "fel"
+              ? autoLage.fel
+              : "inte aktiv i den här webbläsaren (kräver inloggning och databas)."}
       </p>
       <p className="mt-2 text-sm leading-relaxed text-muted">
         {FORENING_AATERSTALL_KORT}
@@ -371,6 +396,11 @@ export function ForeningSakerhetskopieringPanel() {
                   <div>
                     <p className="font-medium text-foreground">
                       {k.foreningsNamn}
+                      {k.automatisk ? (
+                        <span className="ml-2 rounded bg-surface px-1.5 py-0.5 text-xs font-normal text-muted">
+                          Automatisk
+                        </span>
+                      ) : null}
                     </p>
                     <p className="text-xs text-muted">
                       {formatBackupDatum(k.exportedAt)}
@@ -402,7 +432,7 @@ export function ForeningSakerhetskopieringPanel() {
 
       {meddelande && (
         <p
-          className="mt-3 rounded-lg border border-primary/30 bg-[#eef6f0] px-3 py-2 text-sm text-primary-dark"
+          className="mt-3 rounded-lg border border-primary/30 bg-panel px-3 py-2 text-sm text-primary-dark"
           role="status"
         >
           {meddelande}

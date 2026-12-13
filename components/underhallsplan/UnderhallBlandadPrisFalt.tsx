@@ -138,7 +138,7 @@ export function UnderhallBlandadPrisFalt({
       )}
 
       {impl && (
-        <div className="rounded-md border border-[#d4e8da] bg-[#eef6f0]/60 px-2.5 py-2 text-xs text-foreground">
+        <div className="rounded-md border border-border bg-panel/60 px-2.5 py-2 text-xs text-foreground">
           <p className="font-medium text-primary-dark">Fördelningsförslag</p>
           <p className="mt-0.5 text-muted">{impl.forklaring}</p>
           {impl.krPerKvm != null && (

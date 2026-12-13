@@ -6,7 +6,6 @@ import {
   hamtaPublikDriftPost,
   lasDriftState,
   sparaDriftState,
-  skickaPublikDriftAtgard,
 } from "@/components/rondering/drift-avtal-lager";
 import { genereraAvtalstext } from "@/components/rondering/drift-avtal-text";
 import type { DriftAvtal } from "@/components/rondering/drift-avtal-typer";
@@ -68,10 +67,7 @@ export function EntreprenorDriftAvtalSignering() {
     };
   }, [foreningId, token]);
 
-  async function signeraForetag(
-    signatur: BankIdSignatur,
-    personnummerKlartext: string,
-  ) {
+  async function signeraForetag(signatur: BankIdSignatur) {
     setFel(null);
     const lokal = signeraDriftAvtalIState(
       lasDriftState(foreningId),
@@ -83,17 +79,6 @@ export function EntreprenorDriftAvtalSignering() {
     }
     sparaDriftState(lokal.state, foreningId, { synkaServer: false });
     setAvtal(lokal.avtal);
-    const remote = await skickaPublikDriftAtgard({
-      foreningId,
-      token,
-      atgard: "godkann-avtal",
-      namn: signatur.namn,
-      personnummer: personnummerKlartext,
-      part: "foretag",
-    });
-    if ("fel" in remote) {
-      setFel(remote.fel);
-    }
   }
 
   if (laddar) {
@@ -129,7 +114,7 @@ export function EntreprenorDriftAvtalSignering() {
         <p className="text-xs font-medium uppercase tracking-wide text-primary-dark">
           Avtal · {info.dokument}
         </p>
-        <h1 className="mt-2 text-2xl font-bold text-foreground">
+        <h1 className="mt-2 text-2xl font-semibold text-foreground">
           Godkänn avtal med BankID
         </h1>
         <p className="mt-2 text-sm text-muted">
@@ -173,6 +158,7 @@ export function EntreprenorDriftAvtalSignering() {
               part="foretag"
               partEtikett={avtal.entreprenorNamn || "företaget"}
               signaturer={foretagSignaturer}
+              avsikt={{ typ: "drift-avtal", foreningId, token, part: "foretag" }}
               onSignera={signeraForetag}
             />
             {foretagKlart && (

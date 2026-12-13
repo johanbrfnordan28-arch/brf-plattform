@@ -113,7 +113,7 @@ export function BlandadStyckPosterLista({
         <button
           type="button"
           onClick={laggTillRad}
-          className="rounded-lg border border-primary px-2.5 py-1 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+          className="rounded-lg border border-primary px-2.5 py-1 text-xs font-medium text-primary-dark hover:bg-panel-stark"
         >
           + Lägg till styckpost
         </button>

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { databasArKonfigurerad } from "@/lib/db";
 import { bytLosenord } from "@/lib/auth/auth-tjanst";
-import { lasSession } from "@/lib/auth/session";
+import { fornyaSessionCookie, lasSession } from "@/lib/auth/session";
+import { bokaForsok, FOR_MANGA, MINUT } from "@/lib/begransning-server";
 
 export async function POST(req: Request) {
   if (!databasArKonfigurerad()) {
@@ -21,17 +22,26 @@ export async function POST(req: Request) {
       nuvarande?: string;
       nytt?: string;
     };
-    if (!body.nytt) {
+    if (!body.nuvarande || !body.nytt) {
       return NextResponse.json(
-        { fel: "Ange ett nytt lösenord." },
+        { fel: "Ange nuvarande och nytt lösenord." },
         { status: 400 },
       );
     }
-    await bytLosenord({
+    // En stulen session ska inte kunna gissa sig till lösenordet.
+    const lamnaTillbaka = await bokaForsok([
+      { nyckel: `byt-losenord:${session.kontoId}`, max: 5, fonsterMs: 15 * MINUT },
+    ]);
+    if (!lamnaTillbaka) {
+      return NextResponse.json({ fel: FOR_MANGA }, { status: 429 });
+    }
+    const { sessionVersion } = await bytLosenord({
       kontoId: session.kontoId,
-      nuvarande: body.nuvarande?.trim() || undefined,
+      nuvarande: body.nuvarande,
       nytt: body.nytt,
     });
+    await lamnaTillbaka();
+    await fornyaSessionCookie(session, sessionVersion);
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json(

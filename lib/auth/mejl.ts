@@ -7,6 +7,7 @@ import {
   hamtaMejlFranAdress,
   hamtaMejlTransportStatus,
 } from "@/lib/auth/mejl-konfiguration";
+import { brodtextForKopia } from "@/lib/personuppgifter-text";
 
 /** JSONL-utkorg i dev när Resend/SMTP saknas. */
 export const LOKAL_MEJL_OUTBOX_FIL = join(
@@ -26,7 +27,7 @@ function sparaFilOutbox(meddelande: MejlMeddelande): string | null {
         tid: new Date().toISOString(),
         till: meddelande.till,
         amne: meddelande.amne,
-        brodtext: meddelande.brodtext,
+        brodtext: kopiansBrodtext(meddelande),
       })}\n`,
     );
     return id;
@@ -42,7 +43,14 @@ export type MejlMeddelande = {
   brodtext: string;
   /** Svar går till denna adress (t.ex. kundens e-post vid offertförfrågan). */
   replyTo?: string;
+  /** Lösenord eller engångslänk i brödtexten — sparas inte i mejlkopian. */
+  hemlig?: string;
 };
+
+function kopiansBrodtext(meddelande: MejlMeddelande): string {
+  const status = hamtaMejlTransportStatus();
+  return brodtextForKopia(meddelande, status.resend || status.smtp);
+}
 
 export type MejlLeveransVia = "resend" | "smtp" | "outbox" | "ingen";
 
@@ -214,7 +222,7 @@ export async function skickaMejl(
           id: skapaId("outbox"),
           till: meddelande.till,
           amne: meddelande.amne,
-          brodtext: meddelande.brodtext,
+          brodtext: kopiansBrodtext(meddelande),
           skickadVia: direkt.via,
         },
       });
@@ -231,7 +239,7 @@ export async function skickaMejl(
         id,
         till: meddelande.till,
         amne: meddelande.amne,
-        brodtext: meddelande.brodtext,
+        brodtext: kopiansBrodtext(meddelande),
         skickadVia: "outbox",
       },
     });
@@ -273,6 +281,7 @@ export function byggLosenordMejl(opts: {
   return {
     till: opts.epost,
     amne: rubrik,
+    hemlig: opts.losenord,
     brodtext: [
       `Hej ${opts.mottagarNamn || "styrelsen"},`,
       "",
@@ -282,8 +291,7 @@ export function byggLosenordMejl(opts: {
       `E-post: ${opts.epost}`,
       `Tillfälligt lösenord: ${opts.losenord}`,
       "",
-      "När du loggar in kan du spara lösenordet eller byta till ett eget.",
-      "Du hittar också «Spara/visa» och «Byt lösenord» under Konto i menyn.",
+      "Byt gärna till ett eget lösenord under Konto när du loggat in.",
       "Glömt lösenordet senare? Använd «Glömt lösenord» på inloggningssidan.",
       "",
       "Vänliga hälsningar",
@@ -296,15 +304,17 @@ export function byggAterstallningsMejl(opts: {
   epost: string;
   namn: string;
   länk: string;
+  giltighet?: string;
 }): MejlMeddelande {
   return {
     till: opts.epost,
     amne: "Återställ lösenord — Styrelse-Navet",
+    hemlig: opts.länk,
     brodtext: [
       `Hej ${opts.namn || ""},`,
       "",
       "Någon har begärt återställning av lösenordet till Styrelse-Navet.",
-      `Öppna länken inom en timme: ${opts.länk}`,
+      `Öppna länken inom ${opts.giltighet || "en timme"}: ${opts.länk}`,
       "",
       "Om du inte begärde detta kan du ignorera mejlet.",
       "",

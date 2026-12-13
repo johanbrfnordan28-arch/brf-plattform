@@ -168,7 +168,7 @@ function ArendeKort({
         aria-expanded={öppen}
       >
         <span
-          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#e2f0e6] text-lg"
+          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-panel-stark text-lg"
           aria-hidden
         >
           {ikon}
@@ -240,7 +240,7 @@ function OvkKort({ data, ventilationssystem, onChange }: OvkKortProps) {
       status={data.status}
       sammanfattning={sammanfattning}
     >
-      <div className="sm:col-span-2 rounded-lg border border-primary/25 bg-[#eef6f0]/80 px-3 py-2.5 text-xs leading-relaxed text-primary-dark whitespace-pre-line">
+      <div className="sm:col-span-2 rounded-lg border border-primary/25 bg-panel/80 px-3 py-2.5 text-xs leading-relaxed text-primary-dark whitespace-pre-line">
         {ovkIntervallInformationsText(ventilationssystem)}
       </div>
       <div>
@@ -532,7 +532,7 @@ function GrunduppgifterRad({ grund }: { grund: Grunduppgifter }) {
   if (poster.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-border/60 bg-[#f7fbf8] p-4">
+    <div className="rounded-xl border border-border/60 bg-background p-4">
       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
         Fastighetsinformation (från grunduppgifter)
       </p>
@@ -710,7 +710,7 @@ export function ForenadUpphandlingModul() {
         </div>
 
         {visaSkapaEgetForm ? (
-          <div className="mt-3 rounded-xl border-2 border-dashed border-primary/30 bg-[#f7fbf8] p-4">
+          <div className="mt-3 rounded-xl border-2 border-dashed border-primary/30 bg-background p-4">
             <p className="mb-2 text-sm font-semibold text-foreground">
               Nytt ärende
             </p>

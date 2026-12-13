@@ -192,7 +192,7 @@ export function VentilationExtraPanel({
         </ul>
       )}
 
-      <div className="rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/40 p-3">
+      <div className="rounded-lg border border-panel-stark bg-panel/40 p-3">
         <p className="text-xs font-semibold text-primary-dark">
           Lägg till ventilation
         </p>

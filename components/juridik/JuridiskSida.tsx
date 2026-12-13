@@ -18,7 +18,7 @@ export function JuridiskSida({ title, intro, children }: Props) {
           >
             ← Styrelse-Navet
           </Link>
-          <h1 className="mt-6 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="mt-6 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             {title}
           </h1>
           <p className="mt-3 text-lg leading-relaxed text-muted">{intro}</p>

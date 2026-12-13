@@ -72,7 +72,7 @@ export function StommePanel({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-lg border border-[#d4e8da] bg-[#eef6f0]/50 px-3 py-2.5">
+      <div className="rounded-lg border border-border bg-panel/50 px-3 py-2.5">
         <p className="text-xs font-semibold text-primary-dark">
           Stomme och grund — samlad komponent
         </p>
@@ -200,7 +200,7 @@ export function StommePanel({
         </label>
       </section>
 
-      <section className="space-y-3 border-t border-[#d4e8da] pt-4">
+      <section className="space-y-3 border-t border-border pt-4">
         <div>
           <p className="text-sm font-medium text-foreground">
             Byggnadens anskaffningsvärde
@@ -330,7 +330,7 @@ export function StommePanel({
         </label>
       </section>
 
-      <section className="space-y-3 border-t border-[#d4e8da] pt-4">
+      <section className="space-y-3 border-t border-border pt-4">
         <div>
           <p className="text-sm font-medium text-foreground">
             FAR:s vägledande fördelning
@@ -387,7 +387,7 @@ export function StommePanel({
             />
           </label>
         </div>
-        <div className="rounded-lg border border-[#d4e8da] bg-white px-3 py-2.5 text-xs text-foreground">
+        <div className="rounded-lg border border-border bg-white px-3 py-2.5 text-xs text-foreground">
           {beraknat.byggnadsAnskaffningKr > 0 ? (
             <p>
               Byggnadens anskaffningsvärde:{" "}
@@ -430,7 +430,7 @@ export function StommePanel({
         </div>
       </section>
 
-      <section className="space-y-3 border-t border-[#d4e8da] pt-4">
+      <section className="space-y-3 border-t border-border pt-4">
         <div>
           <p className="text-sm font-medium text-foreground">
             Uppdelning (frivillig)
@@ -452,8 +452,8 @@ export function StommePanel({
             }
             className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
               data.uppdelning !== "uppdelad"
-                ? "border-primary bg-[#e2f0e6] text-primary-dark"
-                : "border-border bg-white text-muted hover:bg-[#f7f9f8]"
+                ? "border-primary bg-panel-stark text-primary-dark"
+                : "border-border bg-white text-muted hover:bg-background"
             }`}
           >
             Samlad komponent — stomme och grund
@@ -469,8 +469,8 @@ export function StommePanel({
             }
             className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
               data.uppdelning === "uppdelad"
-                ? "border-primary bg-[#e2f0e6] text-primary-dark"
-                : "border-border bg-white text-muted hover:bg-[#f7f9f8]"
+                ? "border-primary bg-panel-stark text-primary-dark"
+                : "border-border bg-white text-muted hover:bg-background"
             }`}
           >
             Dela upp stomme och grund
@@ -528,7 +528,7 @@ export function StommePanel({
         )}
       </section>
 
-      <section className="space-y-3 border-t border-[#d4e8da] pt-4">
+      <section className="space-y-3 border-t border-border pt-4">
         <div>
           <p className="text-sm font-medium text-foreground">
             Skick och underhåll
@@ -653,7 +653,7 @@ export function StommePanel({
         </label>
       </section>
 
-      <section className="space-y-3 border-t border-[#d4e8da] pt-4">
+      <section className="space-y-3 border-t border-border pt-4">
         <div>
           <p className="text-sm font-medium text-foreground">
             Underhållsansvar

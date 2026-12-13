@@ -52,7 +52,7 @@ export function HissAnbudMejlPanel({ kategoriNamn }: Props) {
   if (!skapad) {
     const aktuelltUppdrag = uppdrag;
     return (
-      <div className="rounded-xl border-2 border-dashed border-primary/40 bg-[#eef6f0]/60 p-4">
+      <div className="rounded-xl border-2 border-dashed border-primary/40 bg-panel/60 p-4">
         <p className="text-sm font-semibold text-primary-dark">
           Anbudsformulär enligt ABT-06 — {uppdrag.rubrik}
         </p>
@@ -147,7 +147,7 @@ export function HissAnbudMejlPanel({ kategoriNamn }: Props) {
   }
 
   return (
-    <div className="rounded-xl border-2 border-dashed border-primary/40 bg-[#eef6f0]/60 p-4">
+    <div className="rounded-xl border-2 border-dashed border-primary/40 bg-panel/60 p-4">
       <p className="text-sm font-semibold text-primary-dark">
         Anbudsformulär enligt ABT-06 — {uppdrag.rubrik}
       </p>

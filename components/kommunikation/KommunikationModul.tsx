@@ -80,10 +80,10 @@ function GdprNotis() {
         <div>
           <p className="font-semibold mb-1">Teknisk lagring</p>
           <p>
-            I nuvarande version lagras uppgifterna lokalt i webbläsarens
-            localStorage — de lämnar inte er enhet och skickas inte till
-            någon server. I en produktionssatt version ska uppgifterna hanteras
-            i en säker, krypterad databas med tillgångskontroll.
+            Uppgifterna lagras i webbläsarens localStorage. När föreningen är
+            kopplad till servern sparas de också automatiskt i föreningens
+            säkerhetskopia på våra servrar. Rensa därför inte bara webbläsaren när uppgifter
+            ska raderas.
           </p>
         </div>
 

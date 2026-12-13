@@ -208,7 +208,7 @@ export function BalkongerPanel({
   }
 
   const läggTillSektion = (
-    <div className="rounded-lg border border-primary/30 bg-[#fafcfa] p-3 space-y-3 sm:p-4">
+    <div className="rounded-lg border border-primary/30 bg-background p-3 space-y-3 sm:p-4">
       <p className="text-xs font-semibold text-primary-dark">
         {poster.length === 0 ? "Lägg till balkong" : "Lägg till fler balkonger"}
       </p>
@@ -284,7 +284,7 @@ export function BalkongerPanel({
               setNyBalkongTyp(t.id);
               läggTillBalkong(t.id, nyAtgard);
             }}
-            className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]/40"
+            className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel/40"
           >
             + {t.etikett}
           </button>
@@ -307,7 +307,7 @@ export function BalkongerPanel({
           {egnaTyper.map((t) => (
             <li
               key={t.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/80 bg-[#fafcfa] px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/80 bg-background px-3 py-2"
             >
               <span>
                 <span className="font-medium">{t.etikett}</span>
@@ -369,7 +369,7 @@ export function BalkongerPanel({
           type="button"
           onClick={() => läggTillEgenTyp(false)}
           disabled={!nyEgenEtikett.trim()}
-          className="rounded-lg border border-primary bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]/40 disabled:opacity-50"
+          className="rounded-lg border border-primary bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel/40 disabled:opacity-50"
         >
           Lägg till balkongtyp
         </button>
@@ -553,7 +553,7 @@ export function BalkongerPanel({
                   )}
                 </div>
 
-                <div className="mt-4 rounded-lg border border-border/80 bg-[#fafcfa] p-3">
+                <div className="mt-4 rounded-lg border border-border/80 bg-background p-3">
                   <p className="text-xs font-semibold text-primary-dark">
                     Balkongräcke
                   </p>
@@ -566,7 +566,7 @@ export function BalkongerPanel({
                     {balkongRakeMaterial.map((alt) => (
                       <label
                         key={alt.id}
-                        className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-[#eef6f0]/50"
+                        className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-panel/50"
                       >
                         <input
                           type="radio"
@@ -597,7 +597,7 @@ export function BalkongerPanel({
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-lg border border-border/80 bg-[#fafcfa] p-3">
+                <div className="mt-4 rounded-lg border border-border/80 bg-background p-3">
                   <p className="text-xs font-semibold text-primary-dark">
                     Ytskikt / golvbeläggning
                   </p>
@@ -610,7 +610,7 @@ export function BalkongerPanel({
                     {golvAlt.map((alt) => (
                       <label
                         key={alt.id}
-                        className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-[#eef6f0]/50"
+                        className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-panel/50"
                       >
                         <input
                           type="radio"
@@ -664,7 +664,7 @@ export function BalkongerPanel({
                 </div>
 
                 {delarDef.length > 0 && (
-                  <div className="mt-4 rounded-lg border border-border/80 bg-[#fafcfa] p-3">
+                  <div className="mt-4 rounded-lg border border-border/80 bg-background p-3">
                     <p className="text-xs font-semibold text-primary-dark">
                       Underhållskomponenter
                     </p>
@@ -761,7 +761,7 @@ export function BalkongerPanel({
         return (
           <>
             {kostnad.totaltKr > 0 && (
-              <div className="rounded-lg border border-primary/30 bg-[#eef6f0]/50 p-3 sm:p-4">
+              <div className="rounded-lg border border-primary/30 bg-panel/50 p-3 sm:p-4">
                 <p className="text-xs font-semibold text-primary-dark">
                   Uppskattad kostnad per balkongrad
                 </p>

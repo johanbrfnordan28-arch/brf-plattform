@@ -70,7 +70,7 @@ export function PlanDelSektion({
               <button
                 type="button"
                 onClick={onSparaDel}
-                className="rounded-lg border border-primary bg-white px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+                className="rounded-lg border border-primary bg-white px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel"
               >
                 Spara denna del
               </button>

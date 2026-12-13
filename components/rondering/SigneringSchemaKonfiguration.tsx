@@ -166,7 +166,7 @@ export function SigneringSchemaKonfiguration() {
               onClick={() => setAktivRoll(roll)}
               className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
                 aktivRoll === roll
-                  ? "border-primary bg-[#eef6f0] text-primary-dark"
+                  ? "border-primary bg-panel text-primary-dark"
                   : "border-border text-muted hover:border-primary/40"
               }`}
             >
@@ -193,7 +193,7 @@ export function SigneringSchemaKonfiguration() {
             <button
               type="button"
               onClick={() => setVisarLaggTill((v) => !v)}
-              className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+              className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel-stark"
             >
               {visarLaggTill ? "Avbryt" : "+ Eget moment"}
             </button>

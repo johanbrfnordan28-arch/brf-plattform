@@ -65,7 +65,7 @@ export function UpphandlingDokumentImportPanel({
                 <li
                   key={dok.id}
                   className={`flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between ${
-                    aktiv ? "border-primary bg-[#eef6f0]" : "border-border"
+                    aktiv ? "border-primary bg-panel" : "border-border"
                   }`}
                 >
                   <div className="min-w-0">
@@ -76,7 +76,7 @@ export function UpphandlingDokumentImportPanel({
                     type="button"
                     disabled={!harValtPlats}
                     onClick={() => onVäljRef(ref)}
-                    className="shrink-0 rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6] disabled:opacity-40"
+                    className="shrink-0 rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel-stark disabled:opacity-40"
                   >
                     Använd
                   </button>
@@ -106,7 +106,7 @@ export function UpphandlingDokumentImportPanel({
                 <li
                   key={`${rad.projektId}-${rad.dokument.id}`}
                   className={`flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between ${
-                    aktiv ? "border-primary bg-[#eef6f0]" : "border-border"
+                    aktiv ? "border-primary bg-panel" : "border-border"
                   }`}
                 >
                   <div className="min-w-0">
@@ -121,7 +121,7 @@ export function UpphandlingDokumentImportPanel({
                     type="button"
                     disabled={!harValtPlats}
                     onClick={() => onVäljRef(ref)}
-                    className="shrink-0 rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6] disabled:opacity-40"
+                    className="shrink-0 rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel-stark disabled:opacity-40"
                   >
                     Använd
                   </button>

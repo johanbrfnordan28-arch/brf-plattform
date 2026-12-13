@@ -1,10 +1,11 @@
+import { arGiltigtForeningId } from "@/lib/forening-konstanter";
 import { createHash, randomBytes } from "crypto";
 import type { Forening, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { kastaOmForeningBorttagen } from "@/lib/forening-borttag-server";
 import { matcharForeningsNamn } from "@/lib/forening-namn-match";
 import {
-  normaliseraBankIdSignaturer,
+  utanPersonnummerNyckel,
   type BankIdSignatur,
 } from "@/lib/bankid-signering";
 
@@ -36,9 +37,6 @@ export type ForeningUpsertInput = {
   ort?: string;
   kontaktperson?: string;
   grundinfoPaborjad?: boolean;
-  avtalGodkant?: boolean;
-  avtalGodkantTidpunkt?: string | null;
-  skapadTidpunkt?: string;
 };
 
 /** Samma normalisering som i klienten — för unikhet på servern. */
@@ -93,7 +91,7 @@ export function tillDto(rad: Forening): ForeningServerDto {
       ? rad.avtalBankidTidpunkt.toISOString()
       : "",
     avtalBankidNamn: rad.avtalBankidNamn ?? "",
-    avtalSignaturer: normaliseraBankIdSignaturer(rad.avtalSignaturer),
+    avtalSignaturer: utanPersonnummerNyckel(rad.avtalSignaturer),
     skapadTidpunkt: rad.skapadTidpunkt.toISOString(),
   };
 }
@@ -109,6 +107,7 @@ export async function skapaForeningPaServer(
 ): Promise<{ dto: ForeningServerDto; accessNyckel: string }> {
   const namn = input.namn.trim();
   if (!namn) throw new Error("Ange ett namn på föreningen.");
+  if (!arGiltigtForeningId(input.id)) throw new Error("Ogiltigt förenings-id.");
   const namnNyckel = normaliseraNamnNyckel(namn);
   const accessNyckel = skapaAccessNyckel();
 
@@ -131,14 +130,7 @@ export async function skapaForeningPaServer(
       ort: input.ort?.trim() ?? "",
       kontaktperson: input.kontaktperson?.trim() ?? "",
       grundinfoPaborjad: Boolean(input.grundinfoPaborjad),
-      avtalGodkant: Boolean(input.avtalGodkant),
-      avtalGodkantTidpunkt: input.avtalGodkantTidpunkt
-        ? new Date(input.avtalGodkantTidpunkt)
-        : null,
       accessNyckelHash: hashAccessNyckel(accessNyckel),
-      skapadTidpunkt: input.skapadTidpunkt
-        ? new Date(input.skapadTidpunkt)
-        : undefined,
     },
   });
 
@@ -193,50 +185,29 @@ export async function uppdateraForeningPaServer(
         input.grundinfoPaborjad !== undefined
           ? Boolean(input.grundinfoPaborjad)
           : undefined,
-      avtalGodkant:
-        input.avtalGodkant !== undefined
-          ? Boolean(input.avtalGodkant)
-          : undefined,
-      avtalGodkantTidpunkt:
-        input.avtalGodkantTidpunkt === undefined
-          ? undefined
-          : input.avtalGodkantTidpunkt
-            ? new Date(input.avtalGodkantTidpunkt)
-            : null,
     },
   });
 
   return tillDto(uppdaterad);
 }
 
-export async function godkannAvtalPaServer(
-  id: string,
-  accessNyckel: string,
-): Promise<ForeningServerDto> {
-  const rad = await prisma.forening.findUnique({ where: { id } });
-  if (!rad) throw new Error("Föreningen finns inte på servern.");
-  if (!verifieraAccessNyckel(accessNyckel, rad.accessNyckelHash)) {
-    throw new Error("Ogiltig åtkomstnyckel.");
-  }
-  kastaOmForeningBorttagen(rad);
+/** Uppgifter som måste finnas innan avtalet får signeras. */
+export function kravAvtalsuppgifter(rad: {
+  grundinfoPaborjad: boolean;
+  epost: string;
+  kontaktperson: string;
+  postadress: string;
+  organisationsnummer: string;
+}): void {
   if (!rad.grundinfoPaborjad) {
-    throw new Error("Spara föreningsuppgifter innan avtalet godkänns.");
+    throw new Error("Spara föreningsuppgifter innan avtalet signeras.");
   }
   if (!rad.epost.trim() || !rad.kontaktperson.trim() || !rad.postadress.trim()) {
     throw new Error("Fyll i e-post, kontaktperson och postadress först.");
   }
   if (!rad.organisationsnummer.trim()) {
-    throw new Error("Ange organisationsnummer innan avtalet godkänns.");
+    throw new Error("Ange organisationsnummer innan avtalet signeras.");
   }
-
-  const uppdaterad = await prisma.forening.update({
-    where: { id },
-    data: {
-      avtalGodkant: true,
-      avtalGodkantTidpunkt: rad.avtalGodkantTidpunkt ?? new Date(),
-    },
-  });
-  return tillDto(uppdaterad);
 }
 
 /**

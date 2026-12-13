@@ -118,7 +118,7 @@ export function UtskickModul({ state, onUppdatera }: Props) {
           Nytt utskick
         </button>
       ) : (
-        <div className="rounded-xl border-2 border-primary/30 bg-[#f7fbf8] p-5 space-y-4">
+        <div className="rounded-xl border-2 border-primary/30 bg-background p-5 space-y-4">
           <div className="flex items-center justify-between">
             <p className="font-semibold text-foreground">Nytt utskick</p>
             <button type="button" onClick={() => setVisaFormular(false)} className="text-sm text-muted hover:text-foreground">Avbryt</button>

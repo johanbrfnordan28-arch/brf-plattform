@@ -54,7 +54,7 @@ export default function RonderingPage() {
       icon="✅"
       intro="När rondering och städ bara är ett muntligt löfte blir det lätt att något missas. Med tydliga checklistor, signering och spårbar historik höjer ni nivån — och styrelsen ser direkt om något behöver åtgärdas."
     >
-      <div className="rounded-xl border border-primary/40 bg-[#eef6f0] p-5 sm:p-6">
+      <div className="rounded-xl border border-primary/40 bg-panel p-5 sm:p-6">
         <p className="text-sm font-semibold text-primary-dark">
           Signering höjer kvaliteten
         </p>
@@ -116,7 +116,7 @@ export default function RonderingPage() {
         </ul>
       </ContentSection>
 
-      <div className="rounded-2xl border border-dashed border-primary/40 bg-[#e8f3ec]/50 p-6 sm:p-8">
+      <div className="rounded-2xl border border-dashed border-primary/40 bg-panel/50 p-6 sm:p-8">
         <h3 className="font-semibold text-primary-dark">Vill ni testa modulen?</h3>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Skapa er förening eller logga in i en testförening och öppna rondering med

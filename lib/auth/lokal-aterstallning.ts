@@ -85,24 +85,6 @@ export function begärLokalAterstallning(epost: string): {
   };
 }
 
-/** Sparar lösenordet som servern mejlade så lokal inloggning matchar. */
-export function sparaNyttLosenordFranServer(
-  epost: string,
-  losenord: string,
-  foreningId?: string,
-  namn?: string,
-): void {
-  const konto = hamtaLokalKonto(epost, foreningId);
-  const id = foreningId || konto?.foreningId || lasAktivForeningId() || "";
-  if (!id && !konto) return;
-  sattLokalLosenord(
-    epost,
-    losenord,
-    id || konto?.foreningId || "",
-    namn || konto?.namn || "",
-  );
-}
-
 /** Nytt tillfälligt lösenord när servern saknar konto men webbläsaren har ett. */
 export function begärLokaltNyttLosenord(epost: string):
   | {

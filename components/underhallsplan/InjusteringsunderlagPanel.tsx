@@ -60,10 +60,10 @@ export function InjusteringsunderlagPanel({
     w.document.write(`<!doctype html><html lang="sv"><head><meta charset="utf-8"/><title>Injusteringsunderlag</title>
 <style>
   @page { margin: 16mm; }
-  body { margin: 0; font-family: Georgia, "Times New Roman", serif; color: #1c1917; background: #f7f5f2; line-height: 1.45; }
-  .sheet { max-width: 820px; margin: 0 auto; padding: 28px 32px; background: #fffefb; border: 1px solid #d6ddd7; }
-  h2 { margin: 24px 0 10px; font-size: 14px; font-family: ui-sans-serif, system-ui, sans-serif; color: #0f4c3a; text-transform: uppercase; letter-spacing: 0.04em; }
-  h3 { margin: 18px 0 6px; font-size: 17px; border-left: 3px solid #0f4c3a; padding-left: 10px; }
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; color: #1d2621; background: #f6f7f5; line-height: 1.45; }
+  .sheet { max-width: 820px; margin: 0 auto; padding: 28px 32px; background: #ffffff; border: 1px solid #d5dcd7; }
+  h2 { margin: 24px 0 10px; font-size: 14px; font-family: ui-sans-serif, system-ui, sans-serif; color: #1f4332; text-transform: uppercase; letter-spacing: 0.04em; }
+  h3 { margin: 18px 0 6px; font-size: 17px; border-left: 3px solid #1f4332; padding-left: 10px; }
   p { margin: 3px 0; font-size: 13px; }
   .gap { height: 8px; }
   @media print { body { background: white; } .sheet { border: none; max-width: none; padding: 0; } }
@@ -94,7 +94,7 @@ export function InjusteringsunderlagPanel({
           <button
             type="button"
             onClick={() => setVisaSparat((v) => !v)}
-            className="rounded-md border border-border px-2 py-1 font-medium text-primary-dark hover:bg-[#eef6f0]"
+            className="rounded-md border border-border px-2 py-1 font-medium text-primary-dark hover:bg-panel"
           >
             {visaSparat ? "Visa aktuell data" : "Visa sparad version"}
           </button>
@@ -121,14 +121,14 @@ export function InjusteringsunderlagPanel({
         <button
           type="button"
           onClick={() => void kopiera()}
-          className="rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+          className="rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel"
         >
           {kopierat ? "Kopierat" : "Kopiera text"}
         </button>
         <button
           type="button"
           onClick={skrivUt}
-          className="rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+          className="rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel"
         >
           Skriv ut / PDF
         </button>

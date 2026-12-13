@@ -157,7 +157,7 @@ export function HissUpphandlingPanel() {
   }
 
   return (
-    <div className="mt-4 space-y-4 rounded-xl border border-primary/30 bg-[#eef6f0] p-4">
+    <div className="mt-4 space-y-4 rounded-xl border border-primary/30 bg-panel p-4">
       <div>
         <h3 className="text-sm font-semibold text-primary-dark">Upphandla hiss</h3>
         <p className="mt-1 text-sm leading-relaxed text-muted">

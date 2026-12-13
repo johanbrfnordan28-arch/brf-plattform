@@ -35,7 +35,7 @@ export function KomponentAccordionRad({
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-[#eef6f0]/50"
+        className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-panel/50"
         aria-expanded={isOpen}
       >
         <OppnaStangIkon oppen={isOpen} storlek="sm" />
@@ -47,7 +47,7 @@ export function KomponentAccordionRad({
         </span>
       </button>
       {isOpen && children != null && (
-        <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+        <div className="border-t border-border bg-background px-3 py-3 sm:px-4">
           {children}
         </div>
       )}

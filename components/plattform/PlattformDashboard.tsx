@@ -55,11 +55,6 @@ type MejlRad = {
   skapadTidpunkt: string;
 };
 
-type MittLosenord = {
-  epost: string;
-  losenord: string | null;
-  meddelande?: string;
-};
 
 function formatTid(iso: string | null): string {
   if (!iso) return "Aldrig";
@@ -89,8 +84,6 @@ export function PlattformDashboard() {
       utgangen: 0,
     });
   const [laddarForeningar, setLaddarForeningar] = useState(true);
-  const [mittLosenord, setMittLosenord] = useState<MittLosenord | null>(null);
-  const [visaMittLosenord, setVisaMittLosenord] = useState(false);
   const [fel, setFel] = useState<string | null>(null);
   const [demoLage, setDemoLage] = useState(false);
   const [mejlStatus, setMejlStatus] = useState<string | null>(null);
@@ -112,10 +105,9 @@ export function PlattformDashboard() {
     setEpost(session.epost || null);
     setForbjuden(false);
 
-    const [statRes, mejlRes, losRes, foreningRes, mejlStatusRes] = await Promise.all([
+    const [statRes, mejlRes, foreningRes, mejlStatusRes] = await Promise.all([
       fetch("/api/plattform/statistik"),
       fetch("/api/plattform/mejl-outbox"),
-      fetch("/api/auth/mitt-losenord"),
       fetch("/api/plattform/foreningar", { cache: "no-store" }),
       fetch("/api/plattform/mejl-status"),
     ]);
@@ -179,14 +171,6 @@ export function PlattformDashboard() {
     }
 
     setLaddarForeningar(false);
-
-    if (losRes.ok) {
-      const losData = (await losRes.json()) as MittLosenord & {
-        demoLage?: boolean;
-      };
-      setMittLosenord(losData);
-      if (losData.demoLage) setDemoLage(true);
-    }
   }, []);
 
   useEffect(() => {
@@ -230,7 +214,7 @@ export function PlattformDashboard() {
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Intern yta — endast behörig personal
           </p>
-          <h1 className="text-2xl font-bold text-foreground">Plattform</h1>
+          <h1 className="text-2xl font-semibold text-foreground">Plattform</h1>
           {epost ? (
             <p className="mt-1 text-sm text-muted">
               Inloggad som {epost}. Här syns skapade föreningar, testperioder och
@@ -279,33 +263,6 @@ export function PlattformDashboard() {
         </p>
       ) : null}
 
-      {mittLosenord ? (
-        <section className="rounded-2xl border border-primary/30 bg-[#eef6f0] p-5 shadow-sm">
-          <h2 className="text-base font-bold text-foreground">
-            Ditt plattformslösenord
-          </h2>
-          <p className="mt-1 text-sm text-muted">
-            Endast du som är inloggad ser detta — aldrig styrelsen eller andra
-            adminars lösenord.
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <code className="rounded bg-white px-3 py-1.5 font-mono text-sm">
-              {visaMittLosenord && mittLosenord.losenord
-                ? mittLosenord.losenord
-                : "••••••••••••"}
-            </code>
-            <button
-              type="button"
-              onClick={() => setVisaMittLosenord((v) => !v)}
-              className="text-sm font-medium text-primary-dark underline"
-              disabled={!mittLosenord.losenord}
-            >
-              {visaMittLosenord ? "Dölj" : "Visa mitt lösenord"}
-            </button>
-          </div>
-        </section>
-      ) : null}
-
       <PlattformMalPanel
         aktuelltAvtal={foreningSammanfattning.kund}
         aktuelltTest={foreningSammanfattning.test}
@@ -329,7 +286,7 @@ export function PlattformDashboard() {
       <PlattformGdprPanel />
 
       <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-foreground">
+        <h2 className="text-lg font-semibold text-foreground">
           Upphandlingar på huvudsidan
         </h2>
         <p className="mt-1 text-sm text-muted">
@@ -370,7 +327,7 @@ export function PlattformDashboard() {
       ) : null}
 
       <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-foreground">
+        <h2 className="text-lg font-semibold text-foreground">
           Vem har inloggning
         </h2>
         <p className="mt-1 text-sm text-muted">
@@ -416,7 +373,7 @@ export function PlattformDashboard() {
       </section>
 
       <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-foreground">
+        <h2 className="text-lg font-semibold text-foreground">
           Inloggningsstatistik — vem och när
         </h2>
         <p className="mt-1 text-sm text-muted">
@@ -462,7 +419,7 @@ export function PlattformDashboard() {
       </section>
 
       <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-foreground">Mejl-outbox</h2>
+        <h2 className="text-lg font-semibold text-foreground">Mejl-outbox</h2>
         <p className="mt-1 text-sm text-muted">
           Mejl som inte kunde skickas via Resend/SMTP sparas här tills mejltjänsten
           är konfigurerad (t.ex. tillfälliga lösenord och offertförfrågningar).

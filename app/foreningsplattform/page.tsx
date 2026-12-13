@@ -88,7 +88,7 @@ export default function ForeningsplattformPage() {
           visas i föreningens egna miljö. Styrelsen får samma huvudfunktioner,
           anpassade med föreningens dokument, roller och ärenden.
         </p>
-        <div className="grid gap-4 pt-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid border-t border-border">
           {associationModules.map((mod) => (
             <ModuleCard key={mod.title} {...mod} />
           ))}

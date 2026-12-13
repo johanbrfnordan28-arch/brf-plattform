@@ -1,6 +1,9 @@
 "use client";
 
+import { EjIBruk } from "@/components/EjIBruk";
+import { OppnaFilKnapp, sparaUppladdadFil, taBortUppladdadFil } from "@/components/UppladdadFil";
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
 import { NavetBankIdGrind } from "@/components/upphandling/NavetBankIdGrind";
 import {
   bjudInEntreprenor,
@@ -368,9 +371,9 @@ export function InternNavetUpphandlingPanel({
       <div className="space-y-10">
         <p className="rounded-lg border border-border bg-background/80 px-4 py-3 text-sm leading-relaxed text-muted">
           Publicerade projekt syns på{" "}
-          <a href="/upphandling" className="font-medium text-primary-dark underline">
+          <Link href="/upphandling" className="font-medium text-primary-dark underline">
             /upphandling
-          </a>{" "}
+          </Link>{" "}
           (huvudsidans upphandlingsyta).{" "}
           <strong className="font-medium text-foreground">
             Inga handlingar laddas upp publikt
@@ -470,7 +473,7 @@ export function InternNavetUpphandlingPanel({
 
             <form
               onSubmit={onMejlAnbud}
-              className="rounded-xl border border-dashed border-primary/40 bg-[#e8f3ec]/40 p-5"
+              className="rounded-xl border border-dashed border-primary/40 bg-panel/40 p-5"
             >
               <h3 className="font-semibold text-primary-dark">
                 Registrera anbud från mejl
@@ -542,7 +545,7 @@ export function InternNavetUpphandlingPanel({
 
             <form
               onSubmit={onBjudIn}
-              className="rounded-xl border border-dashed border-primary/40 bg-[#e8f3ec]/40 p-5"
+              className="rounded-xl border border-dashed border-primary/40 bg-panel/40 p-5"
             >
               <h3 className="font-semibold text-primary-dark">
                 Mejla inbjudan / underlag
@@ -587,7 +590,7 @@ export function InternNavetUpphandlingPanel({
                 {senasteMailto && (
                   <a
                     href={senasteMailto}
-                    className="inline-flex rounded-lg border border-primary bg-[#eef6f0] px-4 py-2 text-sm font-medium text-primary-dark"
+                    className="inline-flex rounded-lg border border-primary bg-panel px-4 py-2 text-sm font-medium text-primary-dark"
                   >
                     Öppna mejl
                   </a>
@@ -613,10 +616,11 @@ export function InternNavetUpphandlingPanel({
                 Handlingar / förfrågningsunderlag
               </h3>
               <p className="mt-1 text-sm text-muted">
-                Ladda upp filer här (sparas som filnamn i prototypen). När ni
+                Ladda upp filer här. När ni
                 bjuder in en entreprenör mejlar ni handlingarna — de syns via den
                 personliga underlagslänken.
               </p>
+              <EjIBruk>Entreprenörens underlagslänk fungerar bara i den här webbläsaren.</EjIBruk>
               {dokFel && (
                 <p className="mt-2 text-sm text-red-700" role="alert">
                   {dokFel}
@@ -627,19 +631,21 @@ export function InternNavetUpphandlingPanel({
                   {underlagDokument.map((d) => (
                     <li
                       key={`${d.etikett}-${d.filnamn}`}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-[#fafcfa] px-3 py-2 text-sm"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm"
                     >
                       <span>
                         <span className="font-medium text-foreground">
                           {d.etikett}
                         </span>{" "}
-                        <span className="text-muted">({d.filnamn})</span>
+                        <span className="text-muted">({d.filnamn})</span>{" "}
+                        <OppnaFilKnapp fil={d.fil} />
                       </span>
                       <button
                         type="button"
                         className="text-xs text-muted hover:text-red-800"
                         onClick={() => {
                           if (!valdId) return;
+                          taBortUppladdadFil(d);
                           taBortNavetDokument(valdId, d.filnamn, d.etikett);
                           uppdatera(valdId);
                         }}
@@ -652,20 +658,23 @@ export function InternNavetUpphandlingPanel({
               ) : (
                 <p className="mt-2 text-sm text-muted">Inga handlingar ännu.</p>
               )}
-              <label className="mt-3 inline-flex cursor-pointer rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]">
+              <label className="mt-3 inline-flex cursor-pointer rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel">
                 Ladda upp handling
                 <input
                   type="file"
                   className="sr-only"
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const fil = e.target.files?.[0];
                     e.target.value = "";
                     if (!fil || !valdId) return;
                     setDokFel(null);
+                    const sparad = await sparaUppladdadFil("upphandling", fil);
+                    if (!sparad) return;
                     try {
                       laggTillNavetDokument(valdId, {
                         etikett: fil.name.replace(/\.[^.]+$/, "") || fil.name,
                         filnamn: fil.name,
+                        fil: sparad,
                       });
                       uppdatera(valdId);
                     } catch (error) {
@@ -714,7 +723,7 @@ export function InternNavetUpphandlingPanel({
                         {i.status === "ny" && (
                           <button
                             type="button"
-                            className="rounded-lg border border-primary bg-[#eef6f0] px-3 py-1.5 text-xs font-medium text-primary-dark"
+                            className="rounded-lg border border-primary bg-panel px-3 py-1.5 text-xs font-medium text-primary-dark"
                             onClick={() => {
                               try {
                                 const { lank } = bjudInEntreprenor({

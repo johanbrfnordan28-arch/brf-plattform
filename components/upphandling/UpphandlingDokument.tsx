@@ -413,7 +413,7 @@ export function UpphandlingSidaInnehall() {
   return (
     <>
       <ContentSection title="Så arbetar styrelsen" plain>
-        <div className="rounded-xl border border-primary/25 bg-[#eef6f0]/50 p-5 text-sm leading-relaxed text-foreground">
+        <div className="rounded-xl border border-primary/25 bg-panel/50 p-5 text-sm leading-relaxed text-foreground">
           <ol className="list-decimal space-y-2 pl-5">
             <li>
               Ta in en <strong>projektledare</strong> (kategori under Konsulter &
@@ -457,7 +457,7 @@ export function UpphandlingSidaInnehall() {
       <ContentSection title="Dokumentbank" plain>
         <div className="space-y-4">
           {väljMål && (
-            <p className="rounded-lg border border-primary/40 bg-[#e8f3ec] px-4 py-3 text-sm text-primary-dark">
+            <p className="rounded-lg border border-primary/40 bg-panel px-4 py-3 text-sm text-primary-dark">
               Du har valt en plats i en kategori — välj en mall nedan så kopplas den
               till rätt dokumentplats.
             </p>
@@ -497,7 +497,7 @@ function koppladeNycklar(state: KategoriState): Set<string> {
 
 function gruppSektionKlass(gruppId: UpphandlingsGrupp["id"]): string {
   if (!arInramadUpphandlingsGrupp(gruppId)) return "";
-  return "rounded-2xl border-2 border-dashed border-primary/35 bg-[#eef6f0]/60 p-4 sm:p-6";
+  return "rounded-2xl border-2 border-dashed border-primary/35 bg-panel/60 p-4 sm:p-6";
 }
 
 type UpphandlingsGruppSektionProps = {
@@ -708,7 +708,7 @@ function KategoriKort({
             </span>
           )}
           {antalIfyllda > 0 && (
-            <span className="rounded-full bg-[#eef6f0] px-2.5 py-0.5 text-xs font-medium text-primary-dark">
+            <span className="rounded-full bg-panel px-2.5 py-0.5 text-xs font-medium text-primary-dark">
               {antalIfyllda} dokument
             </span>
           )}
@@ -732,7 +732,7 @@ function KategoriKort({
               onStang={onStängPortal}
             />
           ) : (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-[#f7fbf8] px-4 py-3">
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-background px-4 py-3">
               <button
                 type="button"
                 onClick={onÖppnaPortal}
@@ -789,7 +789,7 @@ function KategoriKort({
           <button
             type="button"
             onClick={onLäggTillExtra}
-            className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+            className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
           >
             + Lägg till bilaga
           </button>
@@ -852,7 +852,7 @@ function PubliceringsPanel({
     : [];
 
   return (
-    <div className="mt-6 space-y-4 rounded-xl border border-primary/25 bg-[#eef6f0]/40 p-4 sm:p-5">
+    <div className="mt-6 space-y-4 rounded-xl border border-primary/25 bg-panel/40 p-4 sm:p-5">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wide text-primary-dark">
           Styrelse · spårbart
@@ -1056,7 +1056,7 @@ function DokumentRad({
               <button
                 type="button"
                 onClick={() => void oppnaUpphandlingsDokument(dokument)}
-                className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
               >
                 Öppna
               </button>
@@ -1095,8 +1095,8 @@ function DokumentRad({
             onClick={onFrånBank}
             className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${
               aktivBank
-                ? "border-primary bg-[#e2f0e6] text-primary-dark"
-                : "border-primary text-primary-dark hover:bg-[#e2f0e6]"
+                ? "border-primary bg-panel-stark text-primary-dark"
+                : "border-primary text-primary-dark hover:bg-panel-stark"
             }`}
           >
             Från dokumentbanken

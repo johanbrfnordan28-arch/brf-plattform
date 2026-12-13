@@ -78,11 +78,11 @@ export function YtaOchMaterialAiHjalp({
   }
 
   return (
-    <div className="rounded-xl border border-[#b8d4c4] bg-[#f7fbf8] p-4">
+    <div className="rounded-xl border border-border bg-background p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-primary-dark">
-            AI- och kartstöd — {typ.toLowerCase()}
+            Kartstöd (ej AI) — {typ.toLowerCase()}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted">
             Google Earth (tak), Street View (fasad mot gata) och egen bild. Hjälpen
@@ -99,7 +99,7 @@ export function YtaOchMaterialAiHjalp({
       </div>
 
       {oppet && (
-        <div className="mt-4 space-y-4 border-t border-[#d4e8da] pt-4">
+        <div className="mt-4 space-y-4 border-t border-border pt-4">
           <GoogleKartLankar adress={adress} kontext={kartKontext} />
 
           <div className="rounded-lg border border-dashed border-border bg-white/80 p-3">
@@ -124,7 +124,7 @@ export function YtaOchMaterialAiHjalp({
               <button
                 type="button"
                 onClick={() => filRef.current?.click()}
-                className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                className="rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary-dark hover:bg-panel-stark"
               >
                 Ladda upp bild
               </button>
@@ -159,7 +159,7 @@ export function YtaOchMaterialAiHjalp({
                       <button
                         type="button"
                         onClick={anvandCanvas}
-                        className="rounded border border-primary px-2 py-1 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                        className="rounded border border-primary px-2 py-1 text-xs font-medium text-primary-dark hover:bg-panel-stark"
                       >
                         Använd i register
                       </button>

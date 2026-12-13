@@ -152,7 +152,7 @@ export function PortalHandlingarValjare({
             onClick={() => setKalla(flik.id)}
             className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
               kalla === flik.id
-                ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                ? "border-primary bg-panel-stark text-primary-dark"
                 : "border-border text-muted hover:text-foreground"
             }`}
           >
@@ -184,7 +184,7 @@ export function PortalHandlingarValjare({
               <li
                 key={h.id}
                 className={`flex items-start gap-3 rounded-lg border px-3 py-2 ${
-                  valda.has(h.id) ? "border-primary bg-[#eef6f0]" : "border-border"
+                  valda.has(h.id) ? "border-primary bg-panel" : "border-border"
                 }`}
               >
                 <input

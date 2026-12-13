@@ -79,7 +79,7 @@ const FILTER_ETIKETTER: Record<Filter, string> = {
 
 function statusBadgeClass(status: InternForeningStatus): string {
   if (status === "kund") {
-    return "bg-[#e8f3ec] text-primary-dark ring-1 ring-primary/25";
+    return "bg-panel text-primary-dark ring-1 ring-primary/25";
   }
   if (status === "utgangen") {
     return "bg-amber-50 text-amber-950 ring-1 ring-amber-200";
@@ -226,7 +226,7 @@ export function PlattformForeningarOversikt({
     try {
       if (dialog === "borttag" && forening) {
         const res = await fetch(
-          `/api/plattform/foreningar/${forening.id}/borttag`,
+          `/api/plattform/foreningar/${encodeURIComponent(forening.id)}/borttag`,
           { method: "POST" },
         );
         const data = (await res.json()) as { fel?: string };
@@ -234,7 +234,7 @@ export function PlattformForeningarOversikt({
         setMeddelande(`«${forening.namn}» flyttades till borttagna.`);
       } else if (dialog === "aterstall" && forening) {
         const res = await fetch(
-          `/api/plattform/foreningar/${forening.id}/aterstall`,
+          `/api/plattform/foreningar/${encodeURIComponent(forening.id)}/aterstall`,
           { method: "POST" },
         );
         const data = (await res.json()) as { fel?: string };
@@ -294,7 +294,7 @@ export function PlattformForeningarOversikt({
     <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-foreground">Föreningar</h2>
+          <h2 className="text-lg font-semibold text-foreground">Föreningar</h2>
           <p className="mt-1 text-sm text-muted">
             Föreningarna som finns i databasen. Flytta till borttagna om ni
             vill kunna återställa. Radera permanent tar bort föreningen och
@@ -324,7 +324,7 @@ export function PlattformForeningarOversikt({
       </div>
 
       {meddelande ? (
-        <p className="mt-3 rounded-lg bg-[#e8f3ec] px-3 py-2 text-sm text-primary-dark">
+        <p className="mt-3 rounded-lg bg-panel px-3 py-2 text-sm text-primary-dark">
           {meddelande}
         </p>
       ) : null}
@@ -507,7 +507,7 @@ export function PlattformForeningarOversikt({
                 </td>
                 <td className="py-3">
                   <a
-                    href={`/api/plattform/foreningar/${f.id}/export`}
+                    href={`/api/plattform/foreningar/${encodeURIComponent(f.id)}/export`}
                     className="mb-1.5 block w-fit rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-medium text-foreground hover:bg-slate-50"
                   >
                     Exportera data
@@ -534,7 +534,7 @@ export function PlattformForeningarOversikt({
                       <button
                         type="button"
                         onClick={() => oppnaDialog("aterstall", f)}
-                        className="rounded-lg border border-primary/30 bg-[#e8f3ec] px-2.5 py-1 text-xs font-medium text-primary-dark hover:bg-primary/10"
+                        className="rounded-lg border border-primary/30 bg-panel px-2.5 py-1 text-xs font-medium text-primary-dark hover:bg-primary/10"
                       >
                         Återställ
                       </button>

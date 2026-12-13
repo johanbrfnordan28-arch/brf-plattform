@@ -27,7 +27,7 @@ export function PlattformHjalpBanner({
   if (kompakt) {
     return (
       <p
-        className={`rounded-lg border border-primary/20 bg-[#eef6f0]/70 px-3 py-2 text-sm text-foreground ${className}`}
+        className={`rounded-lg border border-primary/20 bg-panel/70 px-3 py-2 text-sm text-foreground ${className}`}
       >
         Behöver ni hjälp?{" "}
         <a
@@ -44,7 +44,7 @@ export function PlattformHjalpBanner({
 
   return (
     <aside
-      className={`rounded-xl border border-primary/25 bg-[#eef6f0] px-4 py-3 sm:px-5 ${className}`}
+      className={`rounded-xl border border-primary/25 bg-panel px-4 py-3 sm:px-5 ${className}`}
       aria-label="Hjälp från Styrelse-Navet"
     >
       <p className="text-sm font-semibold text-primary-dark">

@@ -24,7 +24,7 @@ export default function UnderhallsplanPage() {
         <PlanLagkravUpplysning />
       </div>
 
-      <div className="mt-6 rounded-xl border border-primary/40 bg-[#eef6f0] p-5 sm:p-6">
+      <div className="mt-6 rounded-xl border border-primary/40 bg-panel p-5 sm:p-6">
         <p className="text-sm font-semibold text-primary-dark">
           Interaktiv underhållsplan
         </p>
@@ -42,7 +42,7 @@ export default function UnderhallsplanPage() {
           </Link>
           <Link
             href="/forening/underhallsplan"
-            className="inline-flex rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+            className="inline-flex rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-panel-stark"
           >
             Gå direkt till verktyget
           </Link>

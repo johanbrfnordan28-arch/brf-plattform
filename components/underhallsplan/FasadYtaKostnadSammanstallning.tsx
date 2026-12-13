@@ -69,7 +69,7 @@ export function FasadYtaKostnadSammanstallning({
   }
 
   return (
-    <div className="rounded-xl border border-[#d4e8da] bg-[#eef6f0]/40 p-4">
+    <div className="rounded-xl border border-border bg-panel/40 p-4">
       <p className="text-xs font-semibold uppercase tracking-wide text-primary-dark">
         Sammanställning — yta och kostnad
       </p>
@@ -136,7 +136,7 @@ export function FasadYtaKostnadSammanstallning({
                 onClick={() =>
                   onApplyGrundSummaTillRegister(String(Math.round(grundKvm)))
                 }
-                className="mt-2 rounded-lg border border-primary px-3 py-1 text-xs font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                className="mt-2 rounded-lg border border-primary px-3 py-1 text-xs font-medium text-primary-dark hover:bg-panel-stark"
               >
                 För över grundsumma till total fasadyta
               </button>
@@ -145,7 +145,7 @@ export function FasadYtaKostnadSammanstallning({
       )}
 
       {tillfallen.length > 0 && (
-        <div className="mt-4 border-t border-[#d4e8da] pt-3">
+        <div className="mt-4 border-t border-border pt-3">
           <p className="text-xs font-medium text-foreground">
             Kostnad per tillfälle
           </p>

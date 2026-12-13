@@ -50,7 +50,7 @@ function Sektion({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-lg border border-[#d4e8da] bg-[#f7f9f8] px-3 py-3">
+    <section className="rounded-lg border border-border bg-background px-3 py-3">
       <p className="text-sm font-semibold text-foreground">{titel}</p>
       {intro ? <p className="mt-0.5 text-xs text-muted">{intro}</p> : null}
       <div className="mt-2">{children}</div>
@@ -192,7 +192,7 @@ export function TakKort({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-lg border border-[#d4e8da] bg-white px-3 py-2.5">
+      <div className="rounded-lg border border-border bg-white px-3 py-2.5">
         <p className="text-sm font-semibold text-foreground">{visning}</p>
         <p className="mt-0.5 text-xs text-muted">
           Registrera yta, beläggning och komponenter för just det här taket på
@@ -410,7 +410,7 @@ export function TakKort({
             type="button"
             onClick={laggTillKomponent}
             disabled={!valdKomponent && !egenKomponent.trim()}
-            className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6] disabled:opacity-50"
+            className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark disabled:opacity-50"
           >
             Lägg till komponent
           </button>
@@ -454,7 +454,7 @@ export function TakKort({
                 onClick={() =>
                   uppdateraRad(rad.id, { medIPlan: true, aktiv: true })
                 }
-                className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-panel-stark"
               >
                 + Lägg till {rad.etikett.toLowerCase()}
               </button>

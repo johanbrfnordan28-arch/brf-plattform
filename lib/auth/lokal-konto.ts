@@ -59,6 +59,12 @@ export function sparaLokalKonto(konto: LokalKonto): void {
   sparaAlla([...ovriga, { ...konto, epost }]);
 }
 
+/** Servern har kontot: ingen kopia av lösenordet ska ligga kvar i webbläsaren. */
+export function taBortLokaltKonto(epost: string): void {
+  const nyckel = epost.trim().toLowerCase();
+  sparaAlla(lasAlla().filter((k) => k.epost !== nyckel));
+}
+
 export function uppdateraLokalLosenord(
   epost: string,
   nuvarande: string,

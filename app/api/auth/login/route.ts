@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { databasArKonfigurerad } from "@/lib/db";
 import { loggaInStyrelse } from "@/lib/auth/auth-tjanst";
+import {
+  bokaForsok,
+  FOR_MANGA,
+  inloggningsGranser,
+} from "@/lib/begransning-server";
 import { skrivSessionCookie } from "@/lib/auth/session";
 import { hamtaRequestMeta } from "@/lib/auth/server-hjalp";
 
@@ -25,11 +30,18 @@ export async function POST(req: Request) {
     }
 
     const meta = hamtaRequestMeta(req);
+    const lamnaTillbaka = await bokaForsok(
+      await inloggningsGranser(body.epost, meta.ip),
+    );
+    if (!lamnaTillbaka) {
+      return NextResponse.json({ fel: FOR_MANGA }, { status: 429 });
+    }
     const resultat = await loggaInStyrelse({
       epost: body.epost,
       losenord: body.losenord,
       ...meta,
     });
+    await lamnaTillbaka();
     const { lasOchRensaIduraPending } = await import(
       "@/lib/auth/idura-oauth-cookies"
     );

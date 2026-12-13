@@ -51,7 +51,6 @@ import {
 } from "@/components/medlemmar/renoveringschecklistor";
 import { lasAktivForeningId, lasForeningProfil } from "@/lib/forening-registry";
 import {
-  hashaPersonnummer,
   maskeraPersonnummer,
   personnummerFelmeddelande,
 } from "@/lib/personnummer-format";
@@ -284,11 +283,6 @@ export function RenoveringsAnmalan() {
       setStatus("Ange e-post till medlemmen i lägenheten.");
       return;
     }
-    const nyckel = await hashaPersonnummer(nyPnr);
-    if (!nyckel) {
-      setStatus("Kunde inte läsa personnumret.");
-      return;
-    }
     setUndertecknare((current) => [
       ...current,
       {
@@ -296,7 +290,7 @@ export function RenoveringsAnmalan() {
         namn,
         epost,
         personnummerMaskerat: maskeraPersonnummer(nyPnr),
-        personnummerNyckel: nyckel,
+        personnummerNyckel: maskeraPersonnummer(nyPnr),
       },
     ]);
     setNyNamn("");
@@ -402,7 +396,7 @@ export function RenoveringsAnmalan() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-primary/25 bg-[#eef6f0]/60 p-4 text-sm text-muted">
+      <div className="rounded-xl border border-primary/25 bg-panel/60 p-4 text-sm text-muted">
         <strong className="text-primary-dark">Endast styrelsen.</strong> Medlemmar
         har inte tillgång till lägenhetsarkivet. När checklistan är klar och styrelsen
         enats skickas ombyggnadsavtalet till medlemmarna i lägenheten för signering med
@@ -557,7 +551,7 @@ export function RenoveringsAnmalan() {
             <div
               key={typ.id}
               className={`rounded-xl border p-4 ${
-                vald ? "border-primary bg-[#eef6f0]" : "border-border bg-background"
+                vald ? "border-primary bg-panel" : "border-border bg-background"
               }`}
             >
               <label className="flex cursor-pointer gap-3">
@@ -590,7 +584,7 @@ export function RenoveringsAnmalan() {
                 lägenhetsarkivet för framtida uppföljning.
               </p>
             </div>
-            <p className="rounded-full bg-[#e2f0e6] px-3 py-1 text-sm font-medium text-primary-dark">
+            <p className="rounded-full bg-panel-stark px-3 py-1 text-sm font-medium text-primary-dark">
               {antalKlara} av {allaPunktIds.length} klara
             </p>
           </div>
@@ -608,7 +602,7 @@ export function RenoveringsAnmalan() {
                         <label
                           className={`flex cursor-pointer gap-3 rounded-lg border px-3 py-2.5 ${
                             klar
-                              ? "border-primary/40 bg-[#eef6f0]"
+                              ? "border-primary/40 bg-panel"
                               : "border-border bg-white"
                           }`}
                         >
@@ -640,7 +634,7 @@ export function RenoveringsAnmalan() {
               type="button"
               onClick={skapaMapparIArkiv}
               disabled={!projekt?.apartmentId || valdaTyper.length === 0}
-              className="rounded-lg border border-primary px-4 py-2.5 text-sm font-medium text-primary-dark hover:bg-[#eef6f0] disabled:opacity-50"
+              className="rounded-lg border border-primary px-4 py-2.5 text-sm font-medium text-primary-dark hover:bg-panel disabled:opacity-50"
             >
               Skapa mappar i lägenhetsarkiv
             </button>
@@ -659,7 +653,7 @@ export function RenoveringsAnmalan() {
       )}
 
       {allaKlara && projekt?.apartmentId && (
-        <div className="rounded-2xl border-2 border-dashed border-primary/40 bg-[#eef6f0]/50 p-4 sm:p-6">
+        <div className="rounded-2xl border-2 border-dashed border-primary/40 bg-panel/50 p-4 sm:p-6">
           <h4 className="text-base font-semibold text-primary-dark">
             Ombyggnadsavtal till medlemmen
           </h4>

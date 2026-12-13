@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4faf6;
-  --foreground: #1a2e22;
-  --primary: #5a9a6e;
-  --primary-dark: #3d7354;
+  --background: #f6f7f5;
+  --foreground: #1d2621;
+  --primary: #2f5d46;
+  --primary-dark: #1f4332;
   --surface: #ffffff;
-  --muted: #4a6356;
-  --border: #b8d4c4;
-  --panel-gron: #eef6f0;
-  --panel-gron-hover: #e2f0e6;
-  --ikon-bakgrund: #e8f3ec;
+  --muted: #55625b;
+  --border: #d5dcd7;
+  --panel-gron: #e9eeea;
+  --panel-gron-hover: #dee6e0;
+  --ikon-bakgrund: #e9eeea;
 }
 
 @theme inline {
@@ -21,22 +21,61 @@
   --color-surface: var(--surface);
   --color-muted: var(--muted);
   --color-border: var(--border);
-  --font-sans: var(--font-geist-sans);
+  --color-panel: var(--panel-gron);
+  --color-panel-stark: var(--panel-gron-hover);
+  --font-sans: var(--font-brod);
+  --font-serif: var(--font-rubrik);
+}
+
+/* Form och skala för hela sidan: små hörn, inga kortskuggor */
+@theme {
+  --radius-md: 0.25rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --shadow-sm: 0 0 #0000;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
 }
 
 body {
-  background:
-    radial-gradient(circle at top right, rgba(90, 154, 110, 0.18), transparent 34rem),
-    var(--background);
+  background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-brod), system-ui, sans-serif;
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-rubrik), Georgia, serif;
+    text-wrap: balance;
+  }
+}
+
+/* Föreningssidornas huvud är två rader: ankarlänkar måste landa under det */
+@media (min-width: 640px) {
+  html:has(nav[aria-label="Föreningsmeny"]) {
+    scroll-padding-top: 10rem;
+  }
+
+  html:has(nav[aria-label="Föreningsmeny"]) .scroll-mt-24 {
+    scroll-margin-top: 0;
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* BRF Företag — grön design som alltid syns (även om Tailwind-klasser strular) */
 .brf-panel-gron {
   background-color: var(--panel-gron);
-  border: 2px solid color-mix(in srgb, var(--primary) 40%, transparent);
-  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+  border-radius: 0.5rem;
 }
 
 .brf-knapp-gron {
@@ -44,7 +83,7 @@ body {
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
   background-color: var(--primary);
   color: #ffffff;
   font-weight: 600;
@@ -65,8 +104,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--primary);
-  border-radius: 0.5rem;
+  border: 1px solid var(--primary);
+  border-radius: 0.25rem;
   background-color: #ffffff;
   color: var(--primary-dark);
   font-weight: 500;
@@ -94,8 +133,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #fcd34d;
-  border-radius: 0.5rem;
+  border: 1px solid #fcd34d;
+  border-radius: 0.25rem;
   background-color: #fffbeb;
   color: #92400e;
   font-weight: 600;
@@ -115,8 +154,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #c5d0c9;
-  border-radius: 0.5rem;
+  border: 1px solid #c5d0c9;
+  border-radius: 0.25rem;
   background-color: #f7f9f8;
   color: #3d5248;
   font-weight: 600;
@@ -130,7 +169,7 @@ body {
 .brf-knapp-neutral:hover:not(:disabled) {
   background-color: #eef2f0;
   border-color: #9aada3;
-  color: #1a2e22;
+  color: var(--foreground);
 }
 
 @keyframes navetFadeUp {

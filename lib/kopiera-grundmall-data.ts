@@ -61,10 +61,9 @@ export function forberedNyForening(foreningId: string): void {
 function nollstallArshjul(foreningId: string): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(
-      foreningStorageKey("brf-arshjul-handelser", foreningId),
-      JSON.stringify([]),
-    );
+    const nyckel = foreningStorageKey("brf-arshjul-handelser", foreningId);
+    if (localStorage.getItem(nyckel)) return;
+    localStorage.setItem(nyckel, JSON.stringify([]));
   } catch {
     /* ignore */
   }

@@ -101,11 +101,11 @@ export function TecknaAvtalSida() {
 
   return (
     <div className="space-y-8">
-      <div className="rounded-2xl border border-primary/30 bg-[#eef6f0] p-5 sm:p-7">
+      <div className="rounded-2xl border border-primary/30 bg-panel p-5 sm:p-7">
         <p className="text-xs font-semibold uppercase tracking-wide text-primary-dark">
           Från testförening till kund
         </p>
-        <h2 className="mt-1 text-2xl font-bold text-foreground">
+        <h2 className="mt-1 text-2xl font-semibold text-foreground">
           {kund
             ? `${profil?.namn ?? "Föreningen"} är kund`
             : "Teckna avtal och bli kund"}

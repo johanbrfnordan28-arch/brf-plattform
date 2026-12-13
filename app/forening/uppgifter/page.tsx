@@ -22,7 +22,7 @@ export default function ForeningUppgifterPage() {
       icon="🏠"
       intro="Uppgifterna ni angav när föreningen skapades ligger här. Ändra eller komplettera vid behov — då synkas det till underhållsplan, lägenhetsregister, pris och avtal."
     >
-      <div className="rounded-xl border border-primary/30 bg-[#eef6f0] p-5">
+      <div className="rounded-xl border border-primary/30 bg-panel p-5">
         <p className="text-sm font-semibold text-primary-dark">
           Från testförening till kund
         </p>

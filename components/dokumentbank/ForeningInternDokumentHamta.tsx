@@ -70,7 +70,7 @@ export function ForeningInternDokumentHamta({ className = "" }: Props) {
             <button
               type="button"
               onClick={() => void hamta(b)}
-              className="shrink-0 rounded-lg border border-primary px-3 py-1 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+              className="shrink-0 rounded-lg border border-primary px-3 py-1 text-xs font-medium text-primary-dark hover:bg-panel"
             >
               Spara här
             </button>

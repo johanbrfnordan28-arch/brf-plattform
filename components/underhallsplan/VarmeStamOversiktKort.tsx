@@ -29,7 +29,7 @@ export function VarmeStamOversiktKort({
   if (!harInnehall) return null;
 
   return (
-    <div className="mb-4 rounded-xl border border-[#d4e8da] bg-gradient-to-br from-[#f3f8f5] to-white px-3 py-3">
+    <div className="mb-4 rounded-xl border border-border bg-panel px-3 py-3">
       <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-primary-dark">
         Översikt för denna stam
       </p>
@@ -54,7 +54,7 @@ export function VarmeStamOversiktKort({
         ) : null}
       </div>
       {s.fakta.length > 0 ? (
-        <dl className="mt-2 grid gap-x-4 gap-y-1 border-t border-[#e2ebe5] pt-2 sm:grid-cols-2">
+        <dl className="mt-2 grid gap-x-4 gap-y-1 border-t border-border pt-2 sm:grid-cols-2">
           {s.fakta.map((f) => (
             <div
               key={f.etikett}
@@ -67,7 +67,7 @@ export function VarmeStamOversiktKort({
         </dl>
       ) : null}
       {s.radiatorer.length > 0 ? (
-        <ul className="mt-2 space-y-1 border-t border-[#e2ebe5] pt-2">
+        <ul className="mt-2 space-y-1 border-t border-border pt-2">
           {s.radiatorer.map((r, i) => (
             <li key={`${s.id}-r-${i}`} className="text-xs text-stone-700">
               {r.varde}
@@ -75,7 +75,7 @@ export function VarmeStamOversiktKort({
           ))}
         </ul>
       ) : (
-        <p className="mt-2 border-t border-[#e2ebe5] pt-2 text-xs italic text-stone-500">
+        <p className="mt-2 border-t border-border pt-2 text-xs italic text-stone-500">
           Radiatorer anges nedan på denna stam.
         </p>
       )}

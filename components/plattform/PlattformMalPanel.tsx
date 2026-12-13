@@ -196,14 +196,14 @@ export function PlattformMalPanel({
 
   return (
     <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-foreground">Mål &amp; uppföljning</h2>
+      <h2 className="text-lg font-semibold text-foreground">Mål &amp; uppföljning</h2>
       <p className="mt-1 text-sm text-muted">
         Skapa flera mål med tidpunkt. När ett mål nås markeras det som uppfyllt.
         Justera också när varning för för många testföreningar ska visas.
       </p>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-primary/25 bg-[#eef6f0] px-4 py-3 text-center">
+        <div className="rounded-xl border border-primary/25 bg-panel px-4 py-3 text-center">
           <p className="text-2xl font-bold text-foreground">{aktuelltAvtal}</p>
           <p className="text-xs text-muted">Med avtal</p>
         </div>
@@ -260,7 +260,7 @@ export function PlattformMalPanel({
 
       <form
         onSubmit={skapaMal}
-        className="mt-6 space-y-3 rounded-xl border border-primary/20 bg-[#eef6f0]/50 p-4"
+        className="mt-6 space-y-3 rounded-xl border border-primary/20 bg-panel/50 p-4"
       >
         <h3 className="text-base font-semibold text-foreground">Skapa mål</h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -322,7 +322,7 @@ export function PlattformMalPanel({
         </p>
       ) : null}
       {ok ? (
-        <p className="mt-3 rounded-lg border border-primary/30 bg-[#eef6f0] px-3 py-2 text-sm text-primary-dark">
+        <p className="mt-3 rounded-lg border border-primary/30 bg-panel px-3 py-2 text-sm text-primary-dark">
           {ok}
         </p>
       ) : null}
@@ -405,7 +405,7 @@ export function PlattformMalPanel({
             {uppfyllda.map((m) => (
               <li
                 key={m.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/20 bg-[#eef6f0]/70 px-3 py-2 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/20 bg-panel/70 px-3 py-2 text-sm"
               >
                 <div>
                   <p className="font-medium text-foreground">

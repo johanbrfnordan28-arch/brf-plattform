@@ -8,7 +8,7 @@ import {
 } from "@/components/lagenhetsarkiv/ombyggnadsavtal-signering-lager";
 import { byggOmbyggnadsavtalHtml } from "@/components/lagenhetsarkiv/ombyggnadsavtal";
 import {
-  hashaPersonnummer,
+  maskeraPersonnummer,
   personnummerFelmeddelande,
 } from "@/lib/personnummer-format";
 
@@ -67,16 +67,10 @@ export function MedlemOmbyggnadsavtalSignering() {
     setBankidSteg("pagar");
     try {
       await new Promise((r) => window.setTimeout(r, 1600));
-      const nyckel = await hashaPersonnummer(personnummer);
-      if (!nyckel) {
-        setFel("Kunde inte läsa personnumret.");
-        setBankidSteg("idle");
-        return;
-      }
       const resultat = signeraOmbyggnadsavtalUndertecknare(
         foreningId,
         signering.id,
-        nyckel,
+        maskeraPersonnummer(personnummer),
         namn.trim(),
       );
       if (!resultat.ok) {
@@ -160,7 +154,7 @@ export function MedlemOmbyggnadsavtalSignering() {
         </p>
 
         {allaKlara || bankidSteg === "klar" ? (
-          <div className="mt-6 rounded-xl border border-primary/30 bg-[#eef6f0] p-4">
+          <div className="mt-6 rounded-xl border border-primary/30 bg-panel p-4">
             <p className="text-sm font-semibold text-primary-dark">
               Godkänt med BankID
             </p>
@@ -266,7 +260,7 @@ export function MedlemOmbyggnadsavtalSignering() {
               type="button"
               disabled={!bekraftad || bankidSteg === "pagar"}
               onClick={() => void signeraMedBankId()}
-              className="mt-6 w-full rounded-lg bg-[#1e3a5f] px-4 py-3 text-sm font-semibold text-white hover:bg-[#152a45] disabled:opacity-50"
+              className="mt-6 w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-50"
             >
               {bankidSteg === "pagar"
                 ? "Öppnar BankID (demo)…"

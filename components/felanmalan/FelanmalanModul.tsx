@@ -149,7 +149,7 @@ export function FelanmalanModul() {
 
   return (
     <div className="space-y-8">
-      <div className="rounded-xl border border-primary/25 bg-[#eef6f0]/80 px-4 py-3 text-sm">
+      <div className="rounded-xl border border-primary/25 bg-panel/80 px-4 py-3 text-sm">
         <p className="font-medium text-primary-dark">Medlemmar använder medlemsportalen</p>
         <p className="mt-1 text-muted">
           Boende ska inte logga in här. Dela länken till medlemsportalen — där
@@ -183,7 +183,7 @@ export function FelanmalanModul() {
 
       <section>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-foreground">
+          <h2 className="text-lg font-semibold text-foreground">
             Ärenden — förvaltare
           </h2>
           <button
@@ -224,7 +224,7 @@ export function FelanmalanModul() {
                       }}
                       className={
                         valdId === a.id
-                          ? "w-full rounded-lg border border-primary/40 bg-[#eef6f0] px-3 py-2 text-left text-sm"
+                          ? "w-full rounded-lg border border-primary/40 bg-panel px-3 py-2 text-left text-sm"
                           : "w-full rounded-lg border border-transparent px-3 py-2 text-left text-sm hover:bg-white"
                       }
                     >
@@ -381,7 +381,7 @@ export function FelanmalanModul() {
                       kommentar: `Mejl skickat till ${vidareEpost.trim()}`,
                     })
                   }
-                  className="mt-2 rounded-lg border border-primary/40 px-3 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0] disabled:opacity-50"
+                  className="mt-2 rounded-lg border border-primary/40 px-3 py-2 text-sm font-medium text-primary-dark hover:bg-panel disabled:opacity-50"
                 >
                   Skicka ärende via mejl
                 </button>
