@@ -32,6 +32,7 @@ import {
 } from "@/components/underhallsplan/plan-budget-sammanfattning";
 import type { UtfördRenovering } from "@/components/underhallsplan/renoveringar";
 import {
+  fastighetsdelVisningsnamn,
   formateraKomponentSammanfattning,
   hamtaKomponentMall,
   type KomponentDetaljData,
@@ -61,6 +62,7 @@ import {
   PLAN_SLUTSIDA_PROFFS,
   PLAN_SLUTSIDA_RAD,
 } from "@/components/underhallsplan/plan-slutsida-rad";
+import { UnderhallsplanModulLagLank } from "@/components/underhallsplan/UnderhallsplanModulLagLank";
 
 type UnderhallsplanSlutsidaProps = {
   unlocked: boolean;
@@ -429,6 +431,12 @@ export function UnderhallsplanSlutsida({
         </p>
       )}
 
+      {unlocked && (
+        <div className="mx-6 mt-6 sm:mx-10 print:hidden">
+          <UnderhallsplanModulLagLank />
+        </div>
+      )}
+
       <div className={`space-y-8 px-6 py-8 sm:px-10 print:px-0 print:py-4 ${lockedClass}`}>
         <PrintSida sidnummer={1} titel="Avsättning och nyckeltal">
           <p className="rounded-lg border border-primary/20 bg-[#eef6f0]/60 px-4 py-3 text-sm leading-relaxed text-foreground">
@@ -440,7 +448,7 @@ export function UnderhallsplanSlutsida({
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             {FORKLARING_AVSATTNING} Beräknat utifrån bo- och lokalyta (steg 1) och
-            avsättning kr/m²/år (steg 6 — {PLAN_BEGREPP.arsbudgetStegKort}).
+            avsättning kr/m²/år (steg 7 — {PLAN_BEGREPP.arsbudgetStegKort}).
           </p>
 
           <div className="mt-6 rounded-2xl border-2 border-primary/30 bg-[#eef6f0] p-6 sm:p-8">
@@ -474,7 +482,7 @@ export function UnderhallsplanSlutsida({
                   <p className="mt-3 rounded-lg border border-amber-300/70 bg-amber-50/80 px-3 py-2 text-xs text-amber-950">
                     Typisk avsättning ligger ofta kring{" "}
                     {TYPISK_AVSATTNING_KR_PER_KVM.lage}–
-                    {TYPISK_AVSATTNING_KR_PER_KVM.hog} kr/m²/år. Justera i steg 6
+                    {TYPISK_AVSATTNING_KR_PER_KVM.hog} kr/m²/år. Justera i steg 7
                     och kontrollera komponentbeloppen nedan om siffran känns
                     orimlig.
                   </p>
@@ -482,7 +490,7 @@ export function UnderhallsplanSlutsida({
               </>
             ) : (
               <p className="text-sm text-amber-950">
-                Ange boarea och lokalyta i steg 1 och avsättning (kr/m²/år) i steg 6 för att
+                Ange boarea och lokalyta i steg 1 och avsättning (kr/m²/år) i steg 7 för att
                 visa beräkningen.
               </p>
             )}
@@ -495,7 +503,7 @@ export function UnderhallsplanSlutsida({
             <p className="mt-1 text-xs text-muted">
               Ungefärliga installationsvärden från byggåret för er fastighets
               komponenter. Saknas uppgifter kompletteras med uppskattningar.
-              Ta bort komponenter som inte är aktuella i steg 3.
+              Ta bort komponenter som inte är aktuella i steg 2.
             </p>
             {k3Underlag.length > 0 ? (
               <ul className="mt-4 space-y-2">
@@ -525,7 +533,7 @@ export function UnderhallsplanSlutsida({
               </ul>
             ) : (
               <p className="mt-3 text-sm text-muted">
-                Aktivera komponenter i steg 3 för att se uppskattade värden.
+                Aktivera komponenter i steg 2 för att se uppskattade värden.
               </p>
             )}
             {komponentInstallationsSumma > 0 && (
@@ -973,7 +981,7 @@ export function UnderhallsplanSlutsida({
                 </>
               ) : (
                 <p className="mt-3 text-sm text-muted">
-                  Fyll i steg 2 eller lägg till renoveringar manuellt.
+                  Fyll i steg 3 eller lägg till renoveringar manuellt.
                 </p>
               )}
             </div>
@@ -996,7 +1004,7 @@ export function UnderhallsplanSlutsida({
                     className="rounded-lg border border-border bg-white px-3 py-2 text-sm text-foreground"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="font-medium">{name}</span>
+                      <span className="font-medium">{fastighetsdelVisningsnamn(name)}</span>
                       {belopp && belopp.summaKr > 0 && (
                         <span className="text-xs font-semibold tabular-nums text-primary-dark">
                           {formatKr(belopp.summaKr)}
@@ -1081,7 +1089,7 @@ export function UnderhallsplanSlutsida({
             </div>
           ) : (
             <p className="mt-4 rounded-lg border border-dashed border-border bg-background px-4 py-3 text-sm text-muted">
-              Aktivera komponenter i steg 3. Ta bort delar som inte är aktuella
+              Aktivera komponenter i steg 2. Ta bort delar som inte är aktuella
               för er fastighet — så blir planen mer överskådlig.
             </p>
           )}
@@ -1099,7 +1107,7 @@ export function UnderhallsplanSlutsida({
 
         <PrintSida sidnummer={6} titel="Planerade underhållstider">
           <p className="text-sm leading-relaxed text-muted">
-            Tiderna bygger på underhållstillfällen i registret (steg 3). Justera
+            Tiderna bygger på underhållstillfällen i planerat underhåll (steg 4). Justera
             varje kostnad här om riktpriserna blivit för höga eller låga — ändringen
             sparas i er förenings plan.
           </p>
@@ -1195,7 +1203,7 @@ export function UnderhallsplanSlutsida({
             </>
           ) : (
             <p className="mt-4 rounded-lg border border-dashed border-border bg-background px-4 py-3 text-sm text-muted">
-              Inga tillfällen med år och intervall är inlagda ännu. Gå till steg 3
+              Inga tillfällen med år och intervall är inlagda ännu. Gå till steg 4
               (komponentregister) och fyll i underhållstillfällen — t.ex. takmålning
               och takomläggning med olika intervall.
             </p>

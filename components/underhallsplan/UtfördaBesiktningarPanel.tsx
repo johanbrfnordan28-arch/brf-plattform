@@ -5,17 +5,25 @@ import {
   besiktningKostnadFormel,
   besiktningMallar,
   formatKr,
+  besiktningHarFastLagkravIntervall,
+  besiktningVisarSenastUtförtAv,
+  ENERGI_RADON_LAGKRAV_INTERVALL_AR,
   hamtaBesiktningIntervallAlternativ,
   ingarEjIForeningensBudget,
+  normaliseraLagkravBesiktning,
   normaliseraOvkBesiktning,
   OVK_DEFAULT_VERKSAMHET_KR,
   OVK_INTERVALL_VERKSAMHET_AR,
   ovkIntervallBostadHint,
   ovkBostadIntervallFromVentilation,
   synkaNastaBesiktningFranUtfört,
+  besiktningIntervallBasAr,
+  besiktningKanUnderkannas,
   type Besiktning,
   type BesiktningId,
 } from "@/components/underhallsplan/besiktningar";
+import { BesiktningIntervallInfo } from "@/components/BesiktningResultatFalt";
+import { beraknaNastaBesiktningAr } from "@/lib/besiktning-intervall";
 
 export { synkaNastaBesiktningFranUtfört };
 
@@ -27,7 +35,7 @@ type UtfördaBesiktningarPanelProps = {
   onChange: (lista: Besiktning[]) => void;
 };
 
-/** Senast utförda obligatoriska besiktningar — fylls i steg 2. */
+/** Senast utförda obligatoriska besiktningar — fylls i utförda arbeten (steg 3). */
 export function UtfördaBesiktningarPanel({
   lista,
   antalLagenheter,
@@ -45,7 +53,7 @@ export function UtfördaBesiktningarPanel({
         if (id === "ovk") {
           return normaliseraOvkBesiktning(next, ventilationssystem);
         }
-        return next;
+        return normaliseraLagkravBesiktning(next);
       }),
     );
   }
@@ -64,9 +72,10 @@ export function UtfördaBesiktningarPanel({
         Utförda besiktningar (OVK, sotning m.m.)
       </p>
       <p className="mt-1 text-xs leading-relaxed text-muted">
-        Ange senaste tillfälle och kostnad här. Vid sparning i steg 2 räknas nästa
-        besiktning ut (senast år + intervall) — schemat justeras i steg 4. Stäng av
-        det som inte gäller er förening.
+        Ange vem som utförde senaste besiktningen, vilket år den gjordes och vad
+        den kostade. När du sparar steg 3 räknas nästa besiktning ut (år + intervall)
+        och schemat kan sedan justeras i steg 5. Stäng av det som inte gäller er
+        förening.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -222,12 +231,70 @@ export function UtfördaBesiktningarPanel({
                   </div>
                 )}
 
+                {besiktningHarFastLagkravIntervall(besiktning.id) && (
+                  <p className="text-xs text-muted">
+                    Intervall: vart {ENERGI_RADON_LAGKRAV_INTERVALL_AR}:e år (lagkrav)
+                  </p>
+                )}
+
+                {besiktning.id === "hiss" && (
+                  <label className="block max-w-[12rem] text-sm">
+                    <span className="text-xs font-medium text-muted">
+                      Intervall (år)
+                    </span>
+                    <select
+                      value={besiktning.intervallAr}
+                      onChange={(event) =>
+                        uppdatera(besiktning.id, {
+                          intervallAr: Number(event.target.value),
+                        })
+                      }
+                      className="mt-1 w-full rounded-lg border border-border px-2.5 py-1.5 text-sm"
+                    >
+                      {intervallAlternativ.map((ar) => (
+                        <option key={ar} value={ar}>
+                          Vart {ar}:e år
+                          {mall?.defaultIntervall === ar ? " (rekomm.)" : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
                 <div className="grid gap-3 sm:grid-cols-2">
+                  {besiktningVisarSenastUtförtAv(besiktning) && (
+                    <label className="block text-sm sm:col-span-2">
+                      <span className="text-xs font-medium text-muted">
+                        Senast utförd av (företag / utförare)
+                      </span>
+                      <input
+                        type="text"
+                        value={besiktning.senastUtförtAv ?? ""}
+                        onChange={(event) =>
+                          uppdatera(besiktning.id, {
+                            senastUtförtAv: event.target.value.trim()
+                              ? event.target.value
+                              : undefined,
+                          })
+                        }
+                        placeholder={
+                          besiktning.id === "energideklaration"
+                            ? "Ackrediterad energiexpert"
+                            : besiktning.id === "radon"
+                              ? "Radonmätning / laboratorium"
+                              : "Certifierat företag"
+                        }
+                        className="mt-1 w-full rounded-lg border border-border px-2.5 py-1.5 text-sm"
+                      />
+                    </label>
+                  )}
                   <label className="block text-sm">
                     <span className="text-xs font-medium text-muted">
                       {besiktning.id === "ovk" && besiktning.ovkInkluderaVerksamhet
-                        ? "Senast OVK bostäder (år)"
-                        : "Senast utförd (år)"}
+                        ? "Senaste ordinarie OVK bostäder (år)"
+                        : besiktningKanUnderkannas(besiktning.id)
+                          ? "Senaste ordinarie besiktning (år)"
+                          : "Senast utförd (år)"}
                     </span>
                     <input
                       type="number"
@@ -244,10 +311,35 @@ export function UtfördaBesiktningarPanel({
                       className="mt-1 w-full rounded-lg border border-border px-2.5 py-1.5 text-sm"
                     />
                   </label>
+                  {besiktningKanUnderkannas(besiktning.id) && (
+                    <div className="text-xs text-muted sm:col-span-2">
+                      Ange året för den ordinarie besiktningen, även om den godkändes
+                      först vid en ombesiktning senare.
+                      <BesiktningIntervallInfo />
+                    </div>
+                  )}
+                  {(() => {
+                    const nasta = beraknaNastaBesiktningAr({
+                      godkandAr: besiktning.senastUtförtAr,
+                      ordinarieAr: besiktningIntervallBasAr(besiktning),
+                      intervallAr: besiktning.intervallAr,
+                    });
+                    return nasta ? (
+                      <p className="text-xs text-muted sm:col-span-2">
+                        Nästa {besiktning.id === "ovk" ? "OVK (bostäder)" : "tillfälle"}:{" "}
+                        <span className="font-medium text-foreground">år {nasta}</span>{" "}
+                        – vart {besiktning.intervallAr}:e år räknat från{" "}
+                        {besiktningKanUnderkannas(besiktning.id)
+                          ? "senaste ordinarie besiktning"
+                          : "senaste tillfället"}
+                        . Uppdateras i planen när du sparar.
+                      </p>
+                    ) : null;
+                  })()}
                   {besiktning.id === "ovk" && besiktning.ovkInkluderaVerksamhet && (
                     <label className="block text-sm">
                       <span className="text-xs font-medium text-muted">
-                        Senast OVK verksamhet (år)
+                        Senaste ordinarie OVK verksamhet (år)
                       </span>
                       <input
                         type="number"

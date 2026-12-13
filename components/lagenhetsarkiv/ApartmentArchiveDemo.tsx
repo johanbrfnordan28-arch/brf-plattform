@@ -5,7 +5,15 @@ import {
   appliceraLagenhetsnummerByte,
   bytLagenhetsnummer,
   bytRenoveringsMappMall,
+  byggLagenhetsVisning,
+  filtreraLagenheter,
   formatLagenhetEtikett,
+  lagenhetAdressGrupp,
+  lagenhetVaningGrupp,
+  nycklarForOppnaAlla,
+  unikaGrupper,
+  jamforVaning,
+  VANING_EJ_ANGIVEN,
   hamtaNastaLagenhetsnummer,
   lagenhetsBasSidor,
   renoveringsMappOversiktEtikett,
@@ -27,19 +35,37 @@ import {
   forsokMigreraLegacyLagenhetsarkiv,
   lasLagenhetsarkiv,
   skapaGrundmallDemoArkiv,
+  skapaLagenhetsarkivMedAntal,
   skapaTomtLagenhetsarkiv,
   sparaLagenhetsarkiv,
+  synkaLagenhetsarkivTillAntal,
   type LagenhetsarkivState,
 } from "@/components/lagenhetsarkiv/lagenhetsarkiv-lager";
 import { ForeningSakerhetskopiaKompakt } from "@/components/forening/ForeningSakerhetskopiaKompakt";
-import { arGrundmallForening, lasAktivForeningId } from "@/lib/forening-registry";
 import {
+  hamtaAntalLagenheterSynkat,
+  hamtaSynkadForeningGrund,
+  skrivAntalLagenheterSynkat,
+} from "@/lib/forening-grund-synk";
+import {
+  arGrundmallForening,
+  lasAktivForeningId,
+  lasForeningProfil,
+} from "@/lib/forening-registry";
+import {
+  hamtaAktivtRenoveringsProjekt,
   lasRenoveringsAnmalan,
   MEDLEMMAR_RENOVERING_EVENT,
 } from "@/components/medlemmar/medlemmar-lager";
 import {
   RENOVERING_MEDLEM_SIGNERING_EVENT,
 } from "@/components/medlemmar/renovering-medlems-signering-lager";
+import { OMBYGGNADSAVTAL_SIGNERING_EVENT } from "@/components/lagenhetsarkiv/ombyggnadsavtal-signering-lager";
+import { OmbyggnadsavtalPanel } from "@/components/lagenhetsarkiv/OmbyggnadsavtalPanel";
+import {
+  ombyggnadsavtalStatus,
+  ombyggnadsavtalStatusEtikett,
+} from "@/components/lagenhetsarkiv/lagenhet-ombyggnadsavtal";
 import type { MedlemsKravState } from "@/components/lagenhetsarkiv/medlems-krav";
 import {
   RenoveringsMappPanel,
@@ -53,6 +79,7 @@ import {
   arStartbesiktningPunkt,
   type RenoveringsMallId,
 } from "@/components/lagenhetsarkiv/renoverings-mallar";
+import { LagenhetSokRullgardin } from "@/components/lagenhetsarkiv/LagenhetSokRullgardin";
 import { OppnaStangKnapp } from "@/components/OppnaStangKnapp";
 import { localStorageFelMeddelande } from "@/lib/localStorage";
 import { DemoFilSparningNotis } from "@/components/DemoFilSparningNotis";
@@ -68,6 +95,9 @@ function uppdateraRenoveringsMapp(
 export function ApartmentArchiveDemo() {
   const [apartments, setApartments] = useState<ApartmentFolder[]>([]);
   const [oppenLagenhetsId, setOppenLagenhetsId] = useState<number | null>(null);
+  const [lagenhetSok, setLagenhetSok] = useState("");
+  const [omfattning, setOmfattning] = useState("");
+  const [oppnaGrupper, setOppnaGrupper] = useState<string[]>([]);
   const [nextApartmentNumber, setNextApartmentNumber] = useState(1002);
   const [hydrated, setHydrated] = useState(false);
   const skipFirstSave = useRef(true);
@@ -89,17 +119,43 @@ export function ApartmentArchiveDemo() {
   } | null>(null);
   const [bekraftarBorttagningLagenhetId, setBekraftarBorttagningLagenhetId] =
     useState<number | null>(null);
+  const [oppenRenoveringLagenhetId, setOppenRenoveringLagenhetId] = useState<
+    number | null
+  >(null);
 
   useEffect(() => {
     const sparad =
       lasLagenhetsarkiv() ?? forsokMigreraLegacyLagenhetsarkiv();
     let state: LagenhetsarkivState;
-    if (sparad) {
+    const foreningId = lasAktivForeningId();
+    if (sparad && !arGrundmallForening(foreningId)) {
+      const profil = lasForeningProfil(foreningId);
+      const antal = hamtaAntalLagenheterSynkat(profil);
+      const adress = profil
+        ? hamtaSynkadForeningGrund(profil).adresser.map((a) => a.trim()).find(Boolean)
+        : undefined;
+      if (antal > 0 && sparad.apartments.length !== antal) {
+        state = synkaLagenhetsarkivTillAntal(antal, { foreningId, adress });
+        if (state.apartments.length !== antal) {
+          skrivAntalLagenheterSynkat(state.apartments.length, foreningId);
+        }
+      } else {
+        state = sparad;
+      }
+    } else if (sparad) {
       state = sparad;
-    } else if (arGrundmallForening(lasAktivForeningId())) {
+    } else if (arGrundmallForening(foreningId)) {
       state = skapaGrundmallDemoArkiv();
     } else {
-      state = skapaTomtLagenhetsarkiv();
+      const profil = lasForeningProfil(lasAktivForeningId());
+      const synkad = profil ? hamtaSynkadForeningGrund(profil) : null;
+      const antal = hamtaAntalLagenheterSynkat(profil);
+      const adress = synkad?.adresser.map((a) => a.trim()).find(Boolean);
+      state =
+        antal > 0
+          ? skapaLagenhetsarkivMedAntal(antal, { adress })
+          : skapaTomtLagenhetsarkiv();
+      sparaLagenhetsarkiv(state, foreningId);
     }
     setApartments(state.apartments);
     setNextApartmentNumber(state.nextApartmentNumber);
@@ -107,6 +163,21 @@ export function ApartmentArchiveDemo() {
     skipFirstSave.current = true;
     setHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!hydrated || apartments.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    const lgh = params.get("lgh")?.trim();
+    if (!lgh) return;
+    const apt = apartments.find(
+      (a) =>
+        a.lagenhetsnummer === lgh ||
+        formatLagenhetEtikett(a.lagenhetsnummer)
+          .toLowerCase()
+          .includes(lgh.toLowerCase()),
+    );
+    if (apt) valjLagenhetFranSok(apt.id);
+  }, [hydrated, apartments]);
 
   useEffect(() => {
     if (!hydrated || apartments.length === 0) return;
@@ -127,7 +198,10 @@ export function ApartmentArchiveDemo() {
 
   useEffect(() => {
     function syncRenoveringstyper() {
-      setValdaRenoveringstyper(lasRenoveringsAnmalan()?.valdaTyper ?? []);
+      const aktiv = hamtaAktivtRenoveringsProjekt();
+      setValdaRenoveringstyper(
+        aktiv?.valdaTyper ?? lasRenoveringsAnmalan()?.valdaTyper ?? [],
+      );
     }
     syncRenoveringstyper();
     window.addEventListener(MEDLEMMAR_RENOVERING_EVENT, syncRenoveringstyper);
@@ -144,12 +218,47 @@ export function ApartmentArchiveDemo() {
       RENOVERING_MEDLEM_SIGNERING_EVENT,
       syncEfterMedlemSignering,
     );
-    return () =>
+    window.addEventListener(
+      OMBYGGNADSAVTAL_SIGNERING_EVENT,
+      syncEfterMedlemSignering,
+    );
+    return () => {
       window.removeEventListener(
         RENOVERING_MEDLEM_SIGNERING_EVENT,
         syncEfterMedlemSignering,
       );
+      window.removeEventListener(
+        OMBYGGNADSAVTAL_SIGNERING_EVENT,
+        syncEfterMedlemSignering,
+      );
+    };
   }, []);
+
+  const visadeLagenheter = useMemo(
+    () => filtreraLagenheter(apartments, lagenhetSok),
+    [apartments, lagenhetSok],
+  );
+
+  const adressVal = useMemo(
+    () => unikaGrupper(apartments.map(lagenhetAdressGrupp)),
+    [apartments],
+  );
+
+  const vaningVal = useMemo(
+    () => unikaGrupper(apartments.map(lagenhetVaningGrupp), jamforVaning),
+    [apartments],
+  );
+
+  const visningsNoder = useMemo(() => {
+    if (lagenhetSok.trim()) {
+      return visadeLagenheter.map((apartment) => ({
+        typ: "lagenhet" as const,
+        apartment,
+        niva: 0,
+      }));
+    }
+    return byggLagenhetsVisning(apartments, omfattning, new Set(oppnaGrupper));
+  }, [apartments, lagenhetSok, visadeLagenheter, omfattning, oppnaGrupper]);
 
   const valdMallObj = useMemo(
     () => hamtaRenoveringsMall(valdMall),
@@ -163,7 +272,7 @@ export function ApartmentArchiveDemo() {
       .filter((mall) => !apartment.folders.some((f) => f.mallId === mall.id));
   }
 
-  if (!hydrated || apartments.length === 0) {
+  if (!hydrated) {
     return (
       <div className="rounded-3xl border border-border bg-surface p-8 text-center text-sm text-muted">
         Laddar lägenhetsarkiv…
@@ -177,6 +286,36 @@ export function ApartmentArchiveDemo() {
   ) {
     setApartments((current) =>
       current.map((a) => (a.id === apartmentId ? uppdatera(a) : a)),
+    );
+  }
+
+  function valjLagenhetFranSok(id: number) {
+    const apartment = apartments.find((a) => a.id === id);
+    if (apartment) setLagenhetSok(apartment.lagenhetsnummer);
+    setOppenLagenhetsId(id);
+    setSkapadFeedback(null);
+    setNummerbyteMeddelande(null);
+    window.setTimeout(() => {
+      document
+        .getElementById(`lagenhet-kort-${id}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  }
+
+  function valjOmfattning(value: string) {
+    setOmfattning(value);
+    if (value.startsWith("adress:") || value.startsWith("vaning:")) {
+      setOppnaGrupper([value]);
+      return;
+    }
+    setOppnaGrupper([]);
+  }
+
+  function vaxlaGrupp(nyckel: string) {
+    setOppnaGrupper((current) =>
+      current.includes(nyckel)
+        ? current.filter((k) => k !== nyckel)
+        : [...current, nyckel],
     );
   }
 
@@ -199,17 +338,19 @@ export function ApartmentArchiveDemo() {
       folders: [],
     };
 
-    setApartments((current) => [...current, apartment]);
+    const nasta = [...apartments, apartment];
+    setApartments(nasta);
     setOppenLagenhetsId(id);
+    setLagenhetSok(apartment.lagenhetsnummer);
     setNextApartmentNumber((current) => current + 1);
+    skrivAntalLagenheterSynkat(nasta.length);
   }
 
   function deleteApartment(id: number) {
-    if (apartments.length === 1) return;
-
     const remaining = apartments.filter((apartment) => apartment.id !== id);
     setApartments(remaining);
     setNextApartmentNumber(hamtaNastaLagenhetsnummer(remaining));
+    skrivAntalLagenheterSynkat(remaining.length);
 
     if (oppenLagenhetsId === id) {
       setOppenLagenhetsId(null);
@@ -546,8 +687,10 @@ export function ApartmentArchiveDemo() {
               Lägenhetsregister
             </p>
             <p className="mt-1 text-sm text-muted">
-              Sammanställning av alla lägenheter högst upp. Öppna en lägenhet för
-              grunduppgifter, renoveringsmappar och signerade överenskommelser.
+              {apartments.length}{" "}
+              {apartments.length === 1 ? "lägenhet" : "lägenheter"}, samma antal
+              som i grunduppgifterna.
+              Lägg till eller ta bort här så uppdateras antalet där också.
             </p>
           </div>
           <button
@@ -558,6 +701,15 @@ export function ApartmentArchiveDemo() {
             Skapa lägenhet
           </button>
         </div>
+        <div className="mt-4">
+          <LagenhetSokRullgardin
+            apartments={apartments}
+            sok={lagenhetSok}
+            onSokChange={setLagenhetSok}
+            valdId={oppenLagenhetsId}
+            onValj={valjLagenhetFranSok}
+          />
+        </div>
       </div>
 
       <LagenhetsarkivSammanstallning apartments={apartments} />
@@ -567,10 +719,120 @@ export function ApartmentArchiveDemo() {
       </div>
 
       <div className="space-y-4 p-5 sm:p-6">
-        {apartments.map((apartment) => {
+        {apartments.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-border bg-white px-4 py-8 text-center text-sm text-muted">
+            Inga lägenheter i registret. Antalet följer grunduppgifterna — lägg
+            till den första med «Skapa lägenhet».
+          </p>
+        ) : visadeLagenheter.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-border bg-white px-4 py-8 text-center text-sm text-muted">
+            Ingen lägenhet matchar sökningen. Rensa fältet eller sök på nummer
+            eller adress.
+          </p>
+        ) : null}
+        {apartments.length > 0 && !lagenhetSok.trim() && (
+          <div className="rounded-2xl border border-border bg-[#f7f9f8] p-4">
+            <label className="block text-sm font-medium text-foreground">
+              Öppna lägenheter
+              <select
+                value={omfattning}
+                onChange={(e) => valjOmfattning(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
+              >
+                <option value="">Välj adress, våningsplan eller alla</option>
+                <optgroup label="Adress">
+                  {adressVal.map((adress) => (
+                    <option
+                      key={adress}
+                      value={`adress:${encodeURIComponent(adress)}`}
+                    >
+                      {adress} (
+                      {
+                        apartments.filter((a) => lagenhetAdressGrupp(a) === adress)
+                          .length
+                      }
+                      )
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Våningsplan">
+                  {vaningVal.map((vaning) => (
+                    <option
+                      key={vaning}
+                      value={`vaning:${encodeURIComponent(vaning)}`}
+                    >
+                      {vaning === VANING_EJ_ANGIVEN ? vaning : `Våning ${vaning}`}{" "}
+                      (
+                      {
+                        apartments.filter((a) => lagenhetVaningGrupp(a) === vaning)
+                          .length
+                      }
+                      )
+                    </option>
+                  ))}
+                </optgroup>
+                <option value="alla">
+                  Alla lägenheter ({apartments.length})
+                </option>
+              </select>
+            </label>
+            <p className="mt-2 text-xs text-muted">
+              Lägenhetskorten nedan är hopfällda per adress eller våning. Tabellen
+              «Sammanställning» ovan visar alla lägenheter på en gång — öppna
+              enskilda kort med den gröna + knappen här.
+            </p>
+            {omfattning === "alla" && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setOppnaGrupper(nycklarForOppnaAlla(apartments))}
+                  className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-dark"
+                >
+                  Öppna alla
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOppnaGrupper([])}
+                  className="rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium text-muted hover:border-primary/40"
+                >
+                  Fäll ihop alla
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        {visningsNoder.map((nod) => {
+          if (nod.typ === "grupp") {
+            const oppenGrupp = oppnaGrupper.includes(nod.nyckel);
+            return (
+              <div
+                key={nod.nyckel}
+                className={`flex items-center justify-between gap-3 rounded-xl border border-border bg-white px-4 py-3 ${
+                  nod.niva > 0 ? "ml-4 sm:ml-8" : ""
+                }`}
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold text-foreground">{nod.rubrik}</p>
+                  <p className="text-xs text-muted">
+                    {nod.antal} {nod.antal === 1 ? "lägenhet" : "lägenheter"}
+                  </p>
+                </div>
+                <OppnaStangKnapp
+                  oppen={oppenGrupp}
+                  onClick={() => vaxlaGrupp(nod.nyckel)}
+                  ariaLabel={
+                    oppenGrupp ? `Stäng ${nod.rubrik}` : `Öppna ${nod.rubrik}`
+                  }
+                />
+              </div>
+            );
+          }
+          const apartment = nod.apartment;
           const oppen = apartment.id === oppenLagenhetsId;
           const foreslagnaMallar = hamtaForeslagnaMallar(apartment);
           const etikett = formatLagenhetEtikett(apartment.lagenhetsnummer);
+          const avtalStatus = ombyggnadsavtalStatus(apartment.ombyggnadsavtal);
+          const avtalEtikett = ombyggnadsavtalStatusEtikett(avtalStatus);
           const renoveringsOversikt = [...apartment.folders]
             .map((m) => ({
               mapp: m,
@@ -581,7 +843,10 @@ export function ApartmentArchiveDemo() {
           return (
             <article
               key={apartment.id}
-              className="rounded-2xl border-2 border-border bg-white transition-shadow hover:border-primary/20"
+              id={`lagenhet-kort-${apartment.id}`}
+              className={`scroll-mt-24 rounded-2xl border-2 border-border bg-white transition-shadow hover:border-primary/20 ${
+                nod.niva > 1 ? "ml-8 sm:ml-14" : nod.niva > 0 ? "ml-4 sm:ml-8" : ""
+              }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3 p-4">
                 <div className="min-w-0 flex-1">
@@ -593,6 +858,9 @@ export function ApartmentArchiveDemo() {
                         }`
                       : "Inga renoveringsmappar"}
                     {apartment.adress ? ` · ${apartment.adress}` : ""}
+                    {apartment.vaning?.trim()
+                      ? ` · vån ${apartment.vaning.trim()}`
+                      : ""}
                   </p>
                   {renoveringsOversikt.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -610,6 +878,30 @@ export function ApartmentArchiveDemo() {
                           {mapp.historisk ? " (historisk)" : ""}
                         </span>
                       ))}
+                      {avtalEtikett && (
+                        <span
+                          className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                            avtalStatus === "klart"
+                              ? "border-primary/25 bg-[#eef6f0] text-primary-dark"
+                              : "border-amber-200 bg-amber-50 text-amber-950"
+                          }`}
+                        >
+                          {avtalEtikett}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  {!renoveringsOversikt.length && avtalEtikett && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <span
+                        className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                          avtalStatus === "klart"
+                            ? "border-primary/25 bg-[#eef6f0] text-primary-dark"
+                            : "border-amber-200 bg-amber-50 text-amber-950"
+                        }`}
+                      >
+                        {avtalEtikett}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -633,6 +925,26 @@ export function ApartmentArchiveDemo() {
                     onUppdatera={(patch) =>
                       uppdateraLägenhet(apartment.id, (a) => ({ ...a, ...patch }))
                     }
+                    onStangLagenhet={() => setOppenLagenhetsId(null)}
+                  />
+
+                  <OmbyggnadsavtalPanel
+                    apartment={apartment}
+                    onUppdatera={(avtal) =>
+                      uppdateraLägenhet(apartment.id, (a) => ({
+                        ...a,
+                        ombyggnadsavtal: avtal,
+                      }))
+                    }
+                    onArkivera={(signerat) =>
+                      uppdateraLägenhet(apartment.id, (a) => ({
+                        ...a,
+                        ombyggnadsavtalHistorik: [
+                          signerat,
+                          ...(a.ombyggnadsavtalHistorik ?? []),
+                        ],
+                      }))
+                    }
                   />
 
                   <p className="rounded-lg border border-border bg-[#fafcfa] px-3 py-2 text-xs text-muted">
@@ -652,12 +964,31 @@ export function ApartmentArchiveDemo() {
                   </div>
 
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-dark">
-                      Renoveringsarkiv
-                    </p>
-                    <p className="mt-1 text-sm text-muted">
-                      Mappar och dokument för {etikett}.
-                    </p>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-dark">
+                          Renoveringsarkiv
+                        </p>
+                        <p className="mt-1 text-sm text-muted">
+                          {apartment.folders.length > 0
+                            ? `${apartment.folders.length} renovering${apartment.folders.length > 1 ? "ar" : ""} för ${etikett}`
+                            : `Inga renoveringar för ${etikett} ännu`}
+                        </p>
+                      </div>
+                      <OppnaStangKnapp
+                        oppen={oppenRenoveringLagenhetId === apartment.id}
+                        onClick={() =>
+                          setOppenRenoveringLagenhetId((current) =>
+                            current === apartment.id ? null : apartment.id,
+                          )
+                        }
+                        ariaLabel={
+                          oppenRenoveringLagenhetId === apartment.id
+                            ? `Stäng renoveringar för ${etikett}`
+                            : `Öppna renoveringar för ${etikett}`
+                        }
+                      />
+                    </div>
 
                     <div className="mt-5 rounded-2xl border border-border p-4">
             <h4 className="font-semibold text-foreground">Byt lägenhetsnummer</h4>
@@ -723,6 +1054,8 @@ export function ApartmentArchiveDemo() {
             )}
           </div>
 
+          {oppenRenoveringLagenhetId === apartment.id && (
+          <div>
           <div className="mt-6 rounded-2xl border border-primary/25 bg-[#fafcfa] p-4">
             <h4 className="font-semibold text-foreground">
               Ny renoveringsmapp
@@ -963,8 +1296,11 @@ export function ApartmentArchiveDemo() {
               ))
             )}
           </div>
+          </div>
+          )}
+                  </div>
 
-                  {apartments.length > 1 && (
+                  {apartments.length > 0 && (
                     <div className="border-t border-border pt-5">
                       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                         Administration
@@ -1016,7 +1352,6 @@ export function ApartmentArchiveDemo() {
                       )}
                     </div>
                   )}
-                  </div>
                 </div>
               )}
             </article>

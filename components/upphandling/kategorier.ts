@@ -6,6 +6,9 @@ export const entreprenadKategorier = [
   "Målning",
   "VVS",
   "Byggservice",
+  "Hiss service",
+  "Hissreparation",
+  "Ny hiss",
 ] as const;
 
 /** Konsulter och specialisttjänster — upphandlas ofta separat från entreprenaden. */
@@ -19,6 +22,8 @@ export const konsultKategorier = [
   "Brandkonsult",
   "Brandskydd",
   "Energideklaration",
+  "OVK",
+  "Radonmätning",
 ] as const;
 
 /** Löpande drift och förvaltning — separat från entreprenad och konsulter. */
@@ -97,7 +102,7 @@ export function kategoriId(namn: string): string {
 }
 
 export function skapaDokumentId(): string {
-  return `dok-${Date.now()}`;
+  return `dok-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 export function hamtaUpphandlingsGrupp(

@@ -14,6 +14,8 @@ export const TAKFONSTER_STORLEK_ANNAT = "annat";
 export type TakfonsterStorlek = {
   id: string;
   etikett: string;
+  /** Velux typkod när måttet motsvarar en standardstorlek. */
+  kod?: string;
   breddMm: number;
   hojdMm: number;
 };
@@ -22,6 +24,8 @@ export type TakfonsterStorlek = {
 export type TakfonsterSingelPost = {
   id: string;
   namn: string;
+  /** Byggnad/adress från grunduppgifter eller fritext. */
+  adress?: string;
   storlekId: string;
   breddMm: string;
   hojdMm: string;
@@ -33,6 +37,7 @@ export type TakfonsterSingelPost = {
 export type TakfonsterKombinationPost = {
   id: string;
   namn: string;
+  adress?: string;
   /** Antal fönster i rad (2–4) */
   fonsterIRad: string;
   /** Modulmått per fönster i kombinationen */
@@ -55,33 +60,69 @@ export const takfonsterIRadAlternativ: { id: string; etikett: string }[] = [
 ];
 
 /**
- * Standardstorlekar för takfönster (yttre karm, mm).
- * Mått enligt branschens vanliga sortiment — inget tillverkarnamn i gränssnittet.
+ * Velux standardstorlekar (yttre karm, mm). Koden är Velux typbeteckning.
  */
 export const takfonsterStandardStorlekar: TakfonsterStorlek[] = [
-  { id: "472x550", etikett: "472 × 550 mm", breddMm: 472, hojdMm: 550 },
-  { id: "550x780", etikett: "550 × 780 mm", breddMm: 550, hojdMm: 780 },
-  { id: "550x980", etikett: "550 × 980 mm", breddMm: 550, hojdMm: 980 },
-  { id: "660x980", etikett: "660 × 980 mm", breddMm: 660, hojdMm: 980 },
-  { id: "780x980", etikett: "780 × 980 mm", breddMm: 780, hojdMm: 980 },
-  { id: "942x980", etikett: "942 × 980 mm", breddMm: 942, hojdMm: 980 },
-  { id: "1140x980", etikett: "1 140 × 980 mm", breddMm: 1140, hojdMm: 980 },
-  { id: "1340x980", etikett: "1 340 × 980 mm", breddMm: 1340, hojdMm: 980 },
-  { id: "550x1178", etikett: "550 × 1 178 mm", breddMm: 550, hojdMm: 1178 },
-  { id: "660x1178", etikett: "660 × 1 178 mm", breddMm: 660, hojdMm: 1178 },
-  { id: "780x1178", etikett: "780 × 1 178 mm", breddMm: 780, hojdMm: 1178 },
-  { id: "942x1178", etikett: "942 × 1 178 mm", breddMm: 942, hojdMm: 1178 },
-  { id: "1140x1178", etikett: "1 140 × 1 178 mm", breddMm: 1140, hojdMm: 1178 },
-  { id: "1340x1178", etikett: "1 340 × 1 178 mm", breddMm: 1340, hojdMm: 1178 },
-  { id: "780x1400", etikett: "780 × 1 400 mm", breddMm: 780, hojdMm: 1400 },
-  { id: "942x1400", etikett: "942 × 1 400 mm", breddMm: 942, hojdMm: 1400 },
-  { id: "1140x1400", etikett: "1 140 × 1 400 mm", breddMm: 1140, hojdMm: 1400 },
-  { id: "780x1600", etikett: "780 × 1 600 mm", breddMm: 780, hojdMm: 1600 },
-  { id: "942x1600", etikett: "942 × 1 600 mm", breddMm: 942, hojdMm: 1600 },
-  { id: "1140x1600", etikett: "1 140 × 1 600 mm", breddMm: 1140, hojdMm: 1600 },
-  { id: "1340x1600", etikett: "1 340 × 1 600 mm", breddMm: 1340, hojdMm: 1600 },
-  { id: "1340x1800", etikett: "1 340 × 1 800 mm", breddMm: 1340, hojdMm: 1800 },
+  { id: "472x550", etikett: "Velux 472 × 550 mm", breddMm: 472, hojdMm: 550 },
+  { id: "550x700", etikett: "Velux CK01 · 550 × 700 mm", kod: "CK01", breddMm: 550, hojdMm: 700 },
+  { id: "550x780", etikett: "Velux CK02 · 550 × 780 mm", kod: "CK02", breddMm: 550, hojdMm: 780 },
+  { id: "550x980", etikett: "Velux CK04 · 550 × 980 mm", kod: "CK04", breddMm: 550, hojdMm: 980 },
+  { id: "660x780", etikett: "Velux FK02 · 660 × 780 mm", kod: "FK02", breddMm: 660, hojdMm: 780 },
+  { id: "660x980", etikett: "Velux FK04 · 660 × 980 mm", kod: "FK04", breddMm: 660, hojdMm: 980 },
+  { id: "780x980", etikett: "Velux MK04 · 780 × 980 mm", kod: "MK04", breddMm: 780, hojdMm: 980 },
+  { id: "942x780", etikett: "Velux PK02 · 942 × 780 mm", kod: "PK02", breddMm: 942, hojdMm: 780 },
+  { id: "942x980", etikett: "Velux PK04 · 942 × 980 mm", kod: "PK04", breddMm: 942, hojdMm: 980 },
+  { id: "1140x980", etikett: "Velux SK04 · 1 140 × 980 mm", kod: "SK04", breddMm: 1140, hojdMm: 980 },
+  { id: "1340x980", etikett: "Velux UK04 · 1 340 × 980 mm", kod: "UK04", breddMm: 1340, hojdMm: 980 },
+  { id: "550x1178", etikett: "Velux CK06 · 550 × 1 178 mm", kod: "CK06", breddMm: 550, hojdMm: 1178 },
+  { id: "550x1400", etikett: "Velux CK08 · 550 × 1 400 mm", kod: "CK08", breddMm: 550, hojdMm: 1400 },
+  { id: "660x1178", etikett: "Velux FK06 · 660 × 1 178 mm", kod: "FK06", breddMm: 660, hojdMm: 1178 },
+  { id: "780x1178", etikett: "Velux MK06 · 780 × 1 178 mm", kod: "MK06", breddMm: 780, hojdMm: 1178 },
+  { id: "942x1178", etikett: "Velux PK06 · 942 × 1 178 mm", kod: "PK06", breddMm: 942, hojdMm: 1178 },
+  { id: "1140x1178", etikett: "Velux SK06 · 1 140 × 1 178 mm", kod: "SK06", breddMm: 1140, hojdMm: 1178 },
+  { id: "1340x1178", etikett: "Velux UK06 · 1 340 × 1 178 mm", kod: "UK06", breddMm: 1340, hojdMm: 1178 },
+  { id: "1340x1400", etikett: "Velux UK08 · 1 340 × 1 400 mm", kod: "UK08", breddMm: 1340, hojdMm: 1400 },
+  { id: "780x1400", etikett: "Velux MK08 · 780 × 1 400 mm", kod: "MK08", breddMm: 780, hojdMm: 1400 },
+  { id: "942x1400", etikett: "Velux PK08 · 942 × 1 400 mm", kod: "PK08", breddMm: 942, hojdMm: 1400 },
+  { id: "1140x1400", etikett: "Velux SK08 · 1 140 × 1 400 mm", kod: "SK08", breddMm: 1140, hojdMm: 1400 },
+  { id: "780x1600", etikett: "Velux MK10 · 780 × 1 600 mm", kod: "MK10", breddMm: 780, hojdMm: 1600 },
+  { id: "942x1600", etikett: "Velux PK10 · 942 × 1 600 mm", kod: "PK10", breddMm: 942, hojdMm: 1600 },
+  { id: "1140x1600", etikett: "Velux SK10 · 1 140 × 1 600 mm", kod: "SK10", breddMm: 1140, hojdMm: 1600 },
+  { id: "1340x1600", etikett: "Velux UK10 · 1 340 × 1 600 mm", kod: "UK10", breddMm: 1340, hojdMm: 1600 },
+  { id: "1140x1800", etikett: "Velux 1 140 × 1 800 mm", breddMm: 1140, hojdMm: 1800 },
+  { id: "1340x1800", etikett: "Velux 1 340 × 1 800 mm", breddMm: 1340, hojdMm: 1800 },
 ];
+
+/** Grupperar Velux-mått efter bredd (yttre karm) för enklare val i listan. */
+export function takfonsterStorlekarPerBredd(): {
+  breddMm: number;
+  etikett: string;
+  storlekar: TakfonsterStorlek[];
+}[] {
+  const map = new Map<number, TakfonsterStorlek[]>();
+  for (const s of takfonsterStandardStorlekar) {
+    const lista = map.get(s.breddMm) ?? [];
+    lista.push(s);
+    map.set(s.breddMm, lista);
+  }
+  return [...map.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([breddMm, storlekar]) => ({
+      breddMm,
+      etikett: `Bredd ${breddMm.toLocaleString("sv-SE")} mm`,
+      storlekar: storlekar.sort((a, b) => a.hojdMm - b.hojdMm),
+    }));
+}
+
+export function takfonsterPlatsEtikett(post: {
+  adress?: string;
+  namn?: string;
+}): string {
+  const adress = post.adress?.trim();
+  const namn = post.namn?.trim();
+  if (adress && namn) return `${adress} · ${namn}`;
+  return adress || namn || "";
+}
 
 export type TakfonsterRegister = Record<string, TakfonsterData>;
 
@@ -325,7 +366,10 @@ export function formateraTakfonsterPris(totaltKr: number): string {
   return formatKr(totaltKr);
 }
 
-export function formateraTakfonsterData(data: TakfonsterData): string {
+export function formateraTakfonsterData(
+  data: TakfonsterData,
+  options?: { utanPris?: boolean },
+): string {
   const d = normaliseraTakfonsterData(data);
   const delar: string[] = [];
 
@@ -336,7 +380,11 @@ export function formateraTakfonsterData(data: TakfonsterData): string {
     const rader = singelAktiva
       .map((p) => {
         const antal = p.antal.trim() || "?";
-        return `${antal} st ${takfonsterSingelStorlekEtikett(p)}`;
+        const plats = takfonsterPlatsEtikett(p);
+        const storlek = takfonsterSingelStorlekEtikett(p);
+        return plats
+          ? `${antal} st ${storlek} (${plats})`
+          : `${antal} st ${storlek}`;
       })
       .slice(0, 3);
     const fler =
@@ -351,7 +399,11 @@ export function formateraTakfonsterData(data: TakfonsterData): string {
     const rader = kombAktiva
       .map((p) => {
         const antal = p.antal.trim() || "?";
-        return `${antal} komb. ${takfonsterKombinationStorlekEtikett(p)}`;
+        const plats = takfonsterPlatsEtikett(p);
+        const storlek = takfonsterKombinationStorlekEtikett(p);
+        return plats
+          ? `${antal} komb. ${storlek} (${plats})`
+          : `${antal} komb. ${storlek}`;
       })
       .slice(0, 2);
     const fler =
@@ -359,11 +411,51 @@ export function formateraTakfonsterData(data: TakfonsterData): string {
     delar.push(`kombinationer: ${rader.join(", ")}${fler}`);
   }
 
-  const { totaltKr } = beraknaTakfonsterPris(d);
-  const pris = formateraTakfonsterPris(totaltKr);
-  if (pris) delar.push(pris);
+  if (!options?.utanPris) {
+    const { totaltKr } = beraknaTakfonsterPris(d);
+    const pris = formateraTakfonsterPris(totaltKr);
+    if (pris) delar.push(pris);
+  }
 
   return delar.join(" · ");
+}
+
+/** Radvis sammanställning i steg 2 (benämning + antal). */
+export function takfonsterSteg2DetaljRader(
+  data: TakfonsterData,
+): { benamning: string; varde: string }[] {
+  const d = normaliseraTakfonsterData(data);
+  const rader: { benamning: string; varde: string }[] = [];
+
+  for (const [i, p] of d.singel.entries()) {
+    if (!p.antal.trim() && !p.storlekId.trim() && !p.breddMm.trim()) continue;
+    const benamning =
+      p.namn.trim() ||
+      takfonsterPlatsEtikett(p) ||
+      `Typ ${i + 1}`;
+    const storlek = takfonsterSingelStorlekEtikett(p);
+    const antal = p.antal.trim() || "—";
+    rader.push({
+      benamning: `${benamning} · ${storlek}`,
+      varde: `${antal} st`,
+    });
+  }
+
+  for (const [i, p] of d.kombinationer.entries()) {
+    if (!p.antal.trim() && !p.modulStorlekId.trim() && !p.fonsterIRad.trim()) {
+      continue;
+    }
+    const benamning =
+      p.namn.trim() || p.adress?.trim() || `Kombination ${i + 1}`;
+    const storlek = takfonsterKombinationStorlekEtikett(p);
+    const antal = p.antal.trim() || "—";
+    rader.push({
+      benamning: `${benamning} · ${storlek}`,
+      varde: `${antal} komb.`,
+    });
+  }
+
+  return rader;
 }
 
 /** @deprecated */

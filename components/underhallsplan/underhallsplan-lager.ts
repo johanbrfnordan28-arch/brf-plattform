@@ -6,6 +6,7 @@ import {
 import { foreningStorageKey } from "@/lib/foreningStorage";
 import type { Besiktning } from "@/components/underhallsplan/besiktningar";
 import type { KomponentDetaljData } from "@/components/underhallsplan/komponentregister";
+import { normaliseraGrund } from "@/components/underhallsplan/grund-synk";
 import {
   normaliseraPlaninstallningar,
   standardPlaninstallningar,
@@ -24,8 +25,8 @@ export const UNDERHALLSPLAN_STATE_EVENT = "underhallsplan-state-uppdaterad";
 
 const STORAGE_KEY_BASE = "brf-underhallsplan-state";
 
-function storageKey(): string {
-  return foreningStorageKey(STORAGE_KEY_BASE);
+function storageKey(foreningId?: string): string {
+  return foreningStorageKey(STORAGE_KEY_BASE, foreningId);
 }
 const LAGER_VERSION = 1;
 
@@ -42,6 +43,8 @@ export type UnderhallsplanLagratState = {
   komponenterSaved: boolean;
   besiktningarSaved: boolean;
   activeComponents: string[];
+  /** Komponenter som föreningen tagit bort permanent. Syns inte i planen förrän de läggs till igen. */
+  borttagnaKomponenter?: string[];
   komponentDetaljer: Record<string, KomponentDetaljData>;
   besiktningar: Besiktning[];
   /** Valfritt — äldre sparade planer saknar fältet. */
@@ -92,6 +95,9 @@ function uppgraderaUnderhallsplanState(
     komponenterSaved: parsed.komponenterSaved ?? false,
     besiktningarSaved: parsed.besiktningarSaved ?? false,
     activeComponents: parsed.activeComponents,
+    borttagnaKomponenter: Array.isArray(parsed.borttagnaKomponenter)
+      ? parsed.borttagnaKomponenter.filter((n) => typeof n === "string" && n.trim())
+      : [],
     komponentDetaljer: parsed.komponentDetaljer ?? {},
     besiktningar: parsed.besiktningar ?? [],
     samfallighetsavgift: parsed.samfallighetsavgift,
@@ -102,10 +108,62 @@ function uppgraderaUnderhallsplanState(
   };
 }
 
-export function lasUnderhallsplanState(): UnderhallsplanLagratState | null {
+export function tomGrunduppgifter(
+  patch?: Partial<Grunduppgifter>,
+): Grunduppgifter {
+  return {
+    boarea: "",
+    lokalyta: "",
+    lokaler: [],
+    antalLagenheter: "",
+    byggar: "",
+    tomtstorlek: "",
+    antalVaningar: "",
+    antalByggnader: "1",
+    adresser: [""],
+    uppvarmning: "",
+    ventilationssystem: "",
+    fastighetsbeteckning: "",
+    ...patch,
+  };
+}
+
+export function tomtUnderhallsplanState(
+  grund: Grunduppgifter,
+  planNamn?: string | null,
+): UnderhallsplanLagratState {
+  const grundNorm = normaliseraGrund(grund);
+  const harStart =
+    grundNorm.adresser.some((a) => a.trim()) ||
+    Boolean(grundNorm.antalLagenheter.trim());
+  return {
+    version: LAGER_VERSION,
+    sparad: new Date().toISOString(),
+    aktivTestplan: null,
+    planNamn: planNamn ?? null,
+    planNotering: null,
+    grund: grundNorm,
+    planinstallningar: standardPlaninstallningar(),
+    grundSaved: harStart,
+    renoveringarSaved: false,
+    komponenterSaved: false,
+    besiktningarSaved: false,
+    activeComponents: [],
+    borttagnaKomponenter: [],
+    komponentDetaljer: {},
+    besiktningar: [],
+    renoveringarLista: [],
+    renoveringSammanfattning: null,
+    krPerKvmAr: 0,
+  };
+}
+
+export function lasUnderhallsplanState(
+  foreningId?: string,
+): UnderhallsplanLagratState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(storageKey());
+    const raw = localStorage.getItem(storageKey(foreningId));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<UnderhallsplanLagratState>;
     if (!parsed) return null;

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
-  FORENING_MODULER,
   hamtaModul,
+  hubbModuler,
   type ForeningModulDef,
 } from "@/lib/forening-moduler";
 import {
@@ -63,7 +63,7 @@ export function ForeningSnabbvagar() {
               Vanliga verktyg för styrelsen
             </h2>
             <p className="mt-2 text-muted">
-              Samma moduler som i listan nedan — standard är de fyra översta.
+              De fyra verktyg ni använder oftast. Övriga moduler ligger under.
               Flytta om ordningen eller byt ut mot andra moduler.
             </p>
           </div>
@@ -145,7 +145,9 @@ export function ForeningSnabbvagar() {
                   <p className="px-2 py-1 text-xs font-medium text-muted">
                     Ersätt med
                   </p>
-                  {FORENING_MODULER.filter((m) => !ids.includes(m.id)).map(
+                  {hubbModuler()
+                    .filter((m) => !ids.includes(m.id))
+                    .map(
                     (alt) => (
                       <button
                         key={alt.id}

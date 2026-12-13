@@ -1,8 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { OppnaStangIkon } from "@/components/OppnaStangKnapp";
-import { DemoFilSparningNotis } from "@/components/DemoFilSparningNotis";
+import { oppnaTextSomPdf } from "@/components/forening/avtal-pdf";
+import {
+  KUNDAVTAL_EVENT,
+  lasSparatKundavtal,
+  type SparatKundavtal,
+} from "@/components/foreningsinformation/kundavtal-lager";
 import { NyckelKvittenserPanel } from "@/components/foreningsinformation/NyckelKvittenserPanel";
 import {
   antalUtlamnadeNycklar,
@@ -10,6 +15,22 @@ import {
 } from "@/components/foreningsinformation/nyckel-kvittenser";
 import { UtlamnadeNycklarOversikt } from "@/components/foreningsinformation/UtlamnadeNycklarOversikt";
 import { SotningProtokollMappar } from "@/components/foreningsinformation/SotningProtokollMappar";
+import { BesiktningUpphandlingPanel } from "@/components/foreningsinformation/BesiktningUpphandlingPanel";
+import { HissUpphandlingPanel } from "@/components/foreningsinformation/HissUpphandlingPanel";
+import {
+  HissBesiktningPanel,
+  HissReparationerPanel,
+  HissServicePanel,
+} from "@/components/foreningsinformation/HissMappPaneler";
+import {
+  antalHissHandlingar,
+  HISS_UPPHANDLING_EVENT,
+} from "@/components/foreningsinformation/hiss-upphandling";
+import {
+  antalSparadeBesiktningHandlingar,
+  BESIKTNING_UPPHANDLING_EVENT,
+  besiktningTjanstForMapp,
+} from "@/components/foreningsinformation/besiktning-upphandling";
 import {
   allaUndermappNycklar,
   antalForeningsHuvudmappar,
@@ -20,12 +41,31 @@ import {
   type ForeningsHuvudmapp,
   type ForeningsUndermapp,
 } from "@/components/foreningsinformation/mappar";
+import {
+  BIBLIOTEK_EVENT,
+  bekraftaOmDubblett,
+  bibliotekStorageKey,
+  hamtaBibliotekFilUrl,
+  lasBibliotekState,
+  laddaUppBibliotekFil,
+  sparaBibliotekState,
+  taBortBibliotekFil,
+  type BibliotekUppladdatDokument,
+} from "@/components/foreningsinformation/foreningsinformation-bibliotek-lager";
+import { oppnaFilIFlik } from "@/lib/forening-fil-lagring";
+import {
+  FilUppladdningsRuta,
+  type FilUppladdningsResultat,
+} from "@/components/FilUppladdningsRuta";
+import { slappDeladFil } from "@/lib/forening-dokument-platser";
 
-type UppladdatDokument = {
-  id: string;
-  filnamn: string;
-  uppladdad: string;
-};
+type UppladdatDokument = BibliotekUppladdatDokument;
+
+type UppladdningsHandler = (
+  underPath: string,
+  fil: File,
+  onProgress?: (procent: number) => void,
+) => Promise<FilUppladdningsResultat>;
 
 type UndermappState = {
   öppen: boolean;
@@ -54,7 +94,7 @@ function initialState(): Record<string, HuvudmappState> {
     foreningsHuvudmappar.map((huvud) => [
       huvud.id,
       {
-        öppen: huvud.id === "styrelse-stadgar",
+        öppen: false,
         undermappar: Object.fromEntries(
           undermappNoderForHuvud(huvud).map((nod) => [
             nod.path,
@@ -66,14 +106,48 @@ function initialState(): Record<string, HuvudmappState> {
   );
 }
 
+function slåIhopBibliotekState(
+  sparad: ReturnType<typeof lasBibliotekState>,
+): Record<string, HuvudmappState> {
+  const bas = initialState();
+  if (!sparad) return bas;
+  for (const huvudId of Object.keys(bas)) {
+    const sparadHuvud = sparad[huvudId];
+    if (!sparadHuvud) continue;
+    bas[huvudId] = {
+      öppen: sparadHuvud.öppen ?? bas[huvudId].öppen,
+      undermappar: { ...bas[huvudId].undermappar },
+    };
+    for (const path of Object.keys(bas[huvudId].undermappar)) {
+      const sparadUnder = sparadHuvud.undermappar[path];
+      if (!sparadUnder) continue;
+      bas[huvudId].undermappar[path] = {
+        öppen: sparadUnder.öppen ?? false,
+        dokument: sparadUnder.dokument ?? [],
+      };
+    }
+  }
+  return bas;
+}
+
 export function ForeningsinformationBibliotek() {
   const [huvudmappar, setHuvudmappar] = useState(initialState);
+  const [hydrated, setHydrated] = useState(false);
+  const skipFirstSave = useRef(true);
+  const senastSparat = useRef<string | null>(null);
   const [pågåendeUppladdning, setPågåendeUppladdning] = useState<string | null>(
     null,
   );
   const [sotningProtokollAntal, setSotningProtokollAntal] = useState(0);
   const [nyckelKvittenserAntal, setNyckelKvittenserAntal] = useState(0);
   const [utlamnadeNycklarAntal, setUtlamnadeNycklarAntal] = useState(0);
+  const [kundavtalAntal, setKundavtalAntal] = useState(0);
+  const [besiktningPerMapp, setBesiktningPerMapp] = useState({
+    ovk: 0,
+    energideklaration: 0,
+    radon: 0,
+  });
+  const [hissAntal, setHissAntal] = useState(0);
 
   const onSotningProtokollAntal = useCallback((antal: number) => {
     setSotningProtokollAntal(antal);
@@ -93,6 +167,76 @@ export function ForeningsinformationBibliotek() {
     return () => window.removeEventListener("nyckel-kvittenser-uppdaterad", onCustom);
   }, []);
 
+  useEffect(() => {
+    function lasAvtal() {
+      setKundavtalAntal(lasSparatKundavtal() ? 1 : 0);
+    }
+    lasAvtal();
+    window.addEventListener(KUNDAVTAL_EVENT, lasAvtal);
+    return () => window.removeEventListener(KUNDAVTAL_EVENT, lasAvtal);
+  }, []);
+
+  useEffect(() => {
+    function lasBesiktning() {
+      setBesiktningPerMapp({
+        ovk: antalSparadeBesiktningHandlingar("ovk"),
+        energideklaration: antalSparadeBesiktningHandlingar("energideklaration"),
+        radon: antalSparadeBesiktningHandlingar("radon"),
+      });
+    }
+    lasBesiktning();
+    window.addEventListener(BESIKTNING_UPPHANDLING_EVENT, lasBesiktning);
+    return () =>
+      window.removeEventListener(BESIKTNING_UPPHANDLING_EVENT, lasBesiktning);
+  }, []);
+
+  useEffect(() => {
+    function lasHiss() {
+      setHissAntal(antalHissHandlingar());
+    }
+    lasHiss();
+    window.addEventListener(HISS_UPPHANDLING_EVENT, lasHiss);
+    return () => window.removeEventListener(HISS_UPPHANDLING_EVENT, lasHiss);
+  }, []);
+
+  useEffect(() => {
+    setHuvudmappar(slåIhopBibliotekState(lasBibliotekState()));
+    skipFirstSave.current = true;
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    if (skipFirstSave.current) {
+      skipFirstSave.current = false;
+      return;
+    }
+    senastSparat.current = JSON.stringify(huvudmappar);
+    sparaBibliotekState(huvudmappar);
+  }, [huvudmappar, hydrated]);
+
+  useEffect(() => {
+    // Hisspanelerna lägger till och tar bort filer direkt i lagringen.
+    function lasOmAndradUtifran() {
+      if (localStorage.getItem(bibliotekStorageKey()) === senastSparat.current) return;
+      setHuvudmappar((current) => {
+        const sparad = slåIhopBibliotekState(lasBibliotekState());
+        for (const [huvudId, huvud] of Object.entries(current)) {
+          if (!sparad[huvudId]) continue;
+          sparad[huvudId].öppen = huvud.öppen;
+          for (const [path, under] of Object.entries(huvud.undermappar)) {
+            if (sparad[huvudId].undermappar[path]) {
+              sparad[huvudId].undermappar[path].öppen = under.öppen;
+            }
+          }
+        }
+        return sparad;
+      });
+    }
+    window.addEventListener(BIBLIOTEK_EVENT, lasOmAndradUtifran);
+    return () => window.removeEventListener(BIBLIOTEK_EVENT, lasOmAndradUtifran);
+  }, []);
+
   const totaltDokument = useMemo(
     () =>
       allaUndermappNycklar().reduce((sum, key) => {
@@ -102,8 +246,14 @@ export function ForeningsinformationBibliotek() {
         return (
           sum + (huvudmappar[huvudId]?.undermappar[underPath]?.dokument.length ?? 0)
         );
-      }, 0) + sotningProtokollAntal,
-    [huvudmappar, sotningProtokollAntal],
+      }, 0) +
+      sotningProtokollAntal +
+      kundavtalAntal +
+      besiktningPerMapp.ovk +
+      besiktningPerMapp.energideklaration +
+      besiktningPerMapp.radon +
+      hissAntal,
+    [huvudmappar, sotningProtokollAntal, kundavtalAntal, besiktningPerMapp, hissAntal],
   );
 
   function toggleHuvudmapp(huvudId: string) {
@@ -130,35 +280,56 @@ export function ForeningsinformationBibliotek() {
     });
   }
 
-  function läggTillDokument(huvudId: string, underPath: string, fil: File | null) {
-    if (!fil) return;
-    const dokument: UppladdatDokument = {
-      id: skapaForeningsDokumentId(),
-      filnamn: fil.name,
-      uppladdad: new Date().toLocaleDateString("sv-SE"),
-    };
+  async function läggTillDokument(
+    huvudId: string,
+    underPath: string,
+    fil: File,
+    onProgress?: (procent: number) => void,
+  ): Promise<FilUppladdningsResultat> {
+    const befintliga = huvudmappar[huvudId]?.undermappar[underPath]?.dokument ?? [];
+    if (!bekraftaOmDubblett(befintliga, fil.name)) {
+      setPågåendeUppladdning(null);
+      return { ok: false, fel: `${fil.name} finns redan i mappen och laddades inte upp igen.` };
+    }
+    const sparat = await laddaUppBibliotekFil(fil, onProgress);
+    if (!sparat.ok) return sparat;
+    const delad = sparat.fil;
+    const idag = new Date().toLocaleDateString("sv-SE");
     setHuvudmappar((current) => {
       const huvud = current[huvudId];
-      const under = huvud.undermappar[underPath];
+      const under = huvud?.undermappar[underPath];
+      if (!huvud || !under) return current;
       return {
         ...current,
         [huvudId]: {
           ...huvud,
           undermappar: {
             ...huvud.undermappar,
-            [underPath]: { ...under, dokument: [...under.dokument, dokument] },
+            [underPath]: {
+              ...under,
+              dokument: [
+                ...under.dokument,
+                { id: skapaForeningsDokumentId(), filnamn: fil.name, uppladdad: idag, fil: delad },
+              ],
+            },
           },
         },
       };
     });
     setPågåendeUppladdning(null);
+    window.dispatchEvent(new CustomEvent(BESIKTNING_UPPHANDLING_EVENT));
+    return { ok: true };
   }
 
   function taBortDokument(
     huvudId: string,
     underPath: string,
-    dokumentId: string,
+    dokument: UppladdatDokument,
   ) {
+    if (!window.confirm(`Ta bort ${dokument.filnamn}?`)) return;
+    const dokumentId = dokument.id;
+    taBortBibliotekFil(dokument);
+    if (dokument.fil) slappDeladFil(dokument.fil, dokumentId);
     setHuvudmappar((current) => {
       const huvud = current[huvudId];
       const under = huvud.undermappar[underPath];
@@ -176,6 +347,7 @@ export function ForeningsinformationBibliotek() {
         },
       };
     });
+    window.dispatchEvent(new CustomEvent(BESIKTNING_UPPHANDLING_EVENT));
   }
 
   function antalDokumentHuvud(huvudId: string, huvud: HuvudmappState): number {
@@ -183,7 +355,22 @@ export function ForeningsinformationBibliotek() {
       (sum, u) => sum + u.dokument.length,
       0,
     );
-    return huvudId === "ventilation" ? summa + sotningProtokollAntal : summa;
+    const medKundavtal =
+      huvudId === "styrelse-stadgar" ? summa + kundavtalAntal : summa;
+    const medSotning =
+      huvudId === "ventilation" ? medKundavtal + sotningProtokollAntal : medKundavtal;
+    if (huvudId === "ventilation") {
+      return medSotning + besiktningPerMapp.ovk;
+    }
+    if (huvudId === "tioarskontroller") {
+      return (
+        medSotning +
+        besiktningPerMapp.energideklaration +
+        besiktningPerMapp.radon
+      );
+    }
+    if (huvudId === "hiss") return medSotning + hissAntal;
+    return medSotning;
   }
 
   return (
@@ -197,7 +384,6 @@ export function ForeningsinformationBibliotek() {
       <p className="text-xs text-muted">
         Totalt {totaltDokument} dokument i biblioteket.
       </p>
-      <DemoFilSparningNotis />
 
       <UtlamnadeNycklarOversikt variant="kompakt" />
 
@@ -214,11 +400,13 @@ export function ForeningsinformationBibliotek() {
             onVisaUppladdning={(underPath) =>
               setPågåendeUppladdning(undermappNyckel(huvud.id, underPath))
             }
-            onUpload={(underPath, fil) =>
-              läggTillDokument(huvud.id, underPath, fil)
+            onAvbrytUppladdning={() => setPågåendeUppladdning(null)}
+            onUpload={(underPath, fil, onProgress) =>
+              läggTillDokument(huvud.id, underPath, fil, onProgress)
             }
-            onTaBort={(underPath, docId) =>
-              taBortDokument(huvud.id, underPath, docId)
+            onOppnaFil={(dok) => void oppnaFilIFlik(() => hamtaBibliotekFilUrl(dok))}
+            onTaBort={(underPath, dok) =>
+              taBortDokument(huvud.id, underPath, dok)
             }
             sotningProtokollAntal={sotningProtokollAntal}
             onSotningProtokollAntal={onSotningProtokollAntal}
@@ -239,8 +427,10 @@ type HuvudmappRadProps = {
   onToggleHuvud: () => void;
   onToggleUnder: (underPath: string) => void;
   onVisaUppladdning: (underPath: string) => void;
-  onUpload: (underPath: string, fil: File | null) => void;
-  onTaBort: (underPath: string, dokumentId: string) => void;
+  onAvbrytUppladdning: () => void;
+  onUpload: UppladdningsHandler;
+  onTaBort: (underPath: string, dokument: UppladdatDokument) => void;
+  onOppnaFil: (dokument: UppladdatDokument) => void;
   sotningProtokollAntal: number;
   onSotningProtokollAntal: (antal: number) => void;
   nyckelKvittenserAntal: number;
@@ -255,8 +445,10 @@ function HuvudmappRad({
   onToggleHuvud,
   onToggleUnder,
   onVisaUppladdning,
+  onAvbrytUppladdning,
   onUpload,
   onTaBort,
+  onOppnaFil,
   sotningProtokollAntal,
   onSotningProtokollAntal,
   nyckelKvittenserAntal,
@@ -304,8 +496,16 @@ function HuvudmappRad({
         </span>
       </button>
 
+      {state.öppen && huvud.id === "hiss" ? (
+        <div className="border-t border-border px-3 pt-1 sm:px-5">
+          <HissUpphandlingPanel />
+        </div>
+      ) : null}
+
       {state.öppen && (
-        <ul className="space-y-2 border-t border-border px-3 py-4 sm:px-5">
+        <ul
+          className={`space-y-2 px-3 py-4 sm:px-5 ${huvud.id === "hiss" ? "" : "border-t border-border"}`}
+        >
           {huvud.undermappar.map((under) => (
             <UndermappRad
               key={under.id}
@@ -321,8 +521,10 @@ function HuvudmappRad({
               pågåendeUppladdning={pågåendeUppladdning}
               onToggle={(path) => onToggleUnder(path)}
               onVisaUppladdning={(path) => onVisaUppladdning(path)}
-              onUpload={(path, fil) => onUpload(path, fil)}
-              onTaBort={(path, docId) => onTaBort(path, docId)}
+              onAvbrytUppladdning={onAvbrytUppladdning}
+              onUpload={onUpload}
+              onTaBort={onTaBort}
+              onOppnaFil={onOppnaFil}
               sotningProtokollAntal={sotningProtokollAntal}
               onSotningProtokollAntal={onSotningProtokollAntal}
               nyckelKvittenserAntal={nyckelKvittenserAntal}
@@ -346,8 +548,10 @@ type UndermappRadProps = {
   pågåendeUppladdning: string | null;
   onToggle: (underPath: string) => void;
   onVisaUppladdning: (underPath: string) => void;
-  onUpload: (underPath: string, fil: File | null) => void;
-  onTaBort: (underPath: string, dokumentId: string) => void;
+  onAvbrytUppladdning: () => void;
+  onUpload: UppladdningsHandler;
+  onTaBort: (underPath: string, dokument: UppladdatDokument) => void;
+  onOppnaFil: (dokument: UppladdatDokument) => void;
   sotningProtokollAntal: number;
   onSotningProtokollAntal: (antal: number) => void;
   nyckelKvittenserAntal: number;
@@ -365,8 +569,10 @@ function UndermappRad({
   pågåendeUppladdning,
   onToggle,
   onVisaUppladdning,
+  onAvbrytUppladdning,
   onUpload,
   onTaBort,
+  onOppnaFil,
   sotningProtokollAntal,
   onSotningProtokollAntal,
   nyckelKvittenserAntal,
@@ -376,6 +582,32 @@ function UndermappRad({
   const ärGrupp = barn.length > 0;
   const ärDynamisk = Boolean(under.dynamiskaUndermappar);
   const ärNyckelKvittenser = Boolean(under.nyckelKvittenser);
+  const besiktning = besiktningTjanstForMapp(under.id);
+  const visarDokumentLista =
+    !ärNyckelKvittenser && !ärDynamisk && !ärGrupp;
+  const [besiktningHandlingar, setBesiktningHandlingar] = useState(0);
+  const [kundavtal, setKundavtal] = useState<SparatKundavtal | null>(null);
+
+  useEffect(() => {
+    if (!besiktning) return;
+    const id = besiktning.id;
+    function las() {
+      setBesiktningHandlingar(antalSparadeBesiktningHandlingar(id));
+    }
+    las();
+    window.addEventListener(BESIKTNING_UPPHANDLING_EVENT, las);
+    return () => window.removeEventListener(BESIKTNING_UPPHANDLING_EVENT, las);
+  }, [besiktning]);
+
+  useEffect(() => {
+    if (under.id !== "avtal") return;
+    function las() {
+      setKundavtal(lasSparatKundavtal());
+    }
+    las();
+    window.addEventListener(KUNDAVTAL_EVENT, las);
+    return () => window.removeEventListener(KUNDAVTAL_EVENT, las);
+  }, [under.id]);
 
   const antalDokumentGrupp = ärNyckelKvittenser
     ? nyckelKvittenserAntal
@@ -388,7 +620,9 @@ function UndermappRad({
               child.dynamiskaUndermappar ? sum + sotningProtokollAntal : sum,
             0,
           )
-        : state.dokument.length;
+        : state.dokument.length +
+          (under.id === "avtal" && kundavtal ? 1 : 0) +
+          (besiktning ? besiktningHandlingar : 0);
 
   const paddingVänster = nested > 0 ? { paddingLeft: `${nested * 0.75 + 0.5}rem` } : undefined;
 
@@ -445,6 +679,23 @@ function UndermappRad({
         <div className="border-t border-border px-4 pb-4 pt-3">
           <p className="text-xs leading-relaxed text-muted">{under.vägledning}</p>
 
+          {besiktning && (
+            <BesiktningUpphandlingPanel
+              tjanstId={besiktning.id}
+              uppladdadeFilnamn={state.dokument.map((dokument) => dokument.filnamn)}
+              onLaddaUppProtokollFil={(fil) => onUpload(underPath, fil)}
+              onOppnaProtokoll={(filnamn) => {
+                const dok = state.dokument.find((d) => d.filnamn === filnamn);
+                if (dok) onOppnaFil(dok);
+              }}
+            />
+          )}
+
+
+          {huvudId === "hiss" && under.id === "besiktning" ? <HissBesiktningPanel /> : null}
+          {huvudId === "hiss" && under.id === "service-rapport" ? <HissServicePanel /> : null}
+          {huvudId === "hiss" && under.id === "reparationer" ? <HissReparationerPanel /> : null}
+
           {ärNyckelKvittenser ? (
             <NyckelKvittenserPanel />
           ) : ärDynamisk ? (
@@ -470,8 +721,10 @@ function UndermappRad({
                     pågåendeUppladdning={pågåendeUppladdning}
                     onToggle={onToggle}
                     onVisaUppladdning={onVisaUppladdning}
+                    onAvbrytUppladdning={onAvbrytUppladdning}
                     onUpload={onUpload}
                     onTaBort={onTaBort}
+                    onOppnaFil={onOppnaFil}
                     sotningProtokollAntal={sotningProtokollAntal}
                     onSotningProtokollAntal={onSotningProtokollAntal}
                     nyckelKvittenserAntal={nyckelKvittenserAntal}
@@ -480,10 +733,18 @@ function UndermappRad({
                 );
               })}
             </ul>
-          ) : (
+          ) : null}
+
+          {visarDokumentLista ? (
             <>
-              {state.dokument.length > 0 ? (
-                <ul className="mt-3 space-y-2">
+              <p className="mt-3 text-xs font-medium text-foreground">
+                Dokument i mappen
+              </p>
+              {state.dokument.length > 0 || (under.id === "avtal" && kundavtal) ? (
+                <ul className="mt-2 space-y-2">
+                  {under.id === "avtal" && kundavtal ? (
+                    <KundavtalRad avtal={kundavtal} />
+                  ) : null}
                   {state.dokument.map((doc) => (
                     <li
                       key={doc.id}
@@ -497,18 +758,27 @@ function UndermappRad({
                           Uppladdad {doc.uppladdad}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => onTaBort(underPath, doc.id)}
-                        className="rounded-lg border border-border px-3 py-1 text-xs text-muted"
-                      >
-                        Ta bort
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onOppnaFil(doc)}
+                          className="rounded-lg border border-primary/40 px-3 py-1 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                        >
+                          Öppna
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onTaBort(underPath, doc)}
+                          className="rounded-lg border border-border px-3 py-1 text-xs text-muted"
+                        >
+                          Ta bort
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-xs text-muted">Inga dokument ännu.</p>
+                <p className="mt-2 text-xs text-muted">Inga dokument ännu.</p>
               )}
 
               <div className="mt-3">
@@ -521,21 +791,50 @@ function UndermappRad({
                     Ladda upp dokument
                   </button>
                 ) : (
-                  <label className="inline-flex cursor-pointer rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark">
-                    Välj fil
-                    <input
-                      type="file"
-                      accept=".pdf,.doc,.docx,image/*,application/pdf"
-                      className="sr-only"
-                      onChange={(e) => onUpload(underPath, e.target.files?.[0] ?? null)}
-                    />
-                  </label>
+                  <FilUppladdningsRuta
+                    onSpara={(fil, onProgress) => onUpload(underPath, fil, onProgress)}
+                    onAvbryt={onAvbrytUppladdning}
+                  />
                 )}
               </div>
             </>
-          )}
+          ) : null}
         </div>
       )}
+    </li>
+  );
+}
+
+function KundavtalRad({ avtal }: { avtal: SparatKundavtal }) {
+  const datum = avtal.uppdaterad
+    ? new Date(avtal.uppdaterad).toLocaleDateString("sv-SE")
+    : "";
+  const mejl = avtal.undertecknare
+    .map((p) => p.epost)
+    .filter(Boolean)
+    .join(" och ");
+
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-[#f7fbf8] px-3 py-2">
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-foreground">
+          Kundavtal {avtal.foreningsNamn}
+        </p>
+        <p className="text-xs text-muted">
+          {avtal.status === "signerat" ? "Signerat med BankID" : "Utkast"}
+          {datum ? ` · ${datum}` : ""}
+          {mejl ? ` · mejlat till ${mejl}` : ""}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() =>
+          oppnaTextSomPdf(`Kundavtal ${avtal.foreningsNamn}`, avtal.text)
+        }
+        className="rounded-lg bg-primary px-3 py-1 text-xs font-medium text-white hover:bg-primary-dark"
+      >
+        Öppna som PDF
+      </button>
     </li>
   );
 }

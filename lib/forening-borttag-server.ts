@@ -1,6 +1,7 @@
 import type { Forening } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { normaliseraEpost } from "@/lib/auth/epost";
+import { raderaForeningFilerIMolnet } from "@/lib/forening-filer-server";
 import { tillDto, type ForeningServerDto } from "@/lib/forening-server";
 
 export const GALLRING_AV_EPOST = "automatisk-gallring";
@@ -64,17 +65,59 @@ export async function aterstallBorttagenForening(
   return tillBorttagDto(uppdaterad);
 }
 
-/** Permanent radering — kräver att föreningen redan ligger i borttagna. */
+async function medTidsgrans(arbete: Promise<void>, ms: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      arbete,
+      new Promise<void>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("tidsgrans")), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/**
+ * Tar bort föreningen och alla uppgifter som hör till den ur databasen.
+ * Gäller både aktiva och redan borttagna föreningar. Kan inte ångras.
+ * Databasen rensas först. Filer i molnet får inte hindra det.
+ */
 export async function raderaForeningPermanent(foreningId: string): Promise<void> {
   const rad = await prisma.forening.findUnique({ where: { id: foreningId } });
   if (!rad) return;
-  if (!rad.borttagenTidpunkt) {
-    throw new Error(
-      "Flytta föreningen till borttagna först — permanent radering kräver det steget.",
-    );
+
+  try {
+    await prisma.styrelsemassaLead.updateMany({
+      where: { foreningId },
+      data: { foreningId: null },
+    });
+  } catch {
+    // Saknad koppling får inte hindra att föreningen raderas.
   }
 
   await raderaForeningMedKonton(foreningId);
+
+  try {
+    await medTidsgrans(raderaForeningFilerIMolnet(foreningId), 4000);
+  } catch {
+    // Filerna i molnet får inte hindra att databasen redan är rensad.
+  }
+}
+
+/** Tar bort alla föreningar som ligger under Borttagna. */
+export async function raderaAllaBorttagnaForeningar(): Promise<string[]> {
+  const rader = await prisma.forening.findMany({
+    where: { borttagenTidpunkt: { not: null } },
+    select: { id: true },
+  });
+  const raderade: string[] = [];
+  for (const rad of rader) {
+    await raderaForeningPermanent(rad.id);
+    raderade.push(rad.id);
+  }
+  return raderade;
 }
 
 /** Raderar föreningen och styrelsekonton som inte längre har någon förening. */

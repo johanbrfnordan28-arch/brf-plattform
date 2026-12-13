@@ -12,12 +12,22 @@ export function offertMejlMedAbk09(opts: {
   tjanster: string;
   prisText: string;
   giltigTill?: string;
+  antalLagenheter?: string;
+  ytaKvm?: string;
+  omfattning?: string;
 }): string {
   const namn = opts.mottagareNamn?.trim() || "ni";
   const forening = opts.forening?.trim() || "er förening";
   const giltig = opts.giltigTill?.trim()
     ? `Offerten gäller till ${opts.giltigTill.trim()}.`
     : "Offerten gäller i 30 dagar från detta mejl om inget annat anges.";
+  const detaljer = [
+    opts.antalLagenheter?.trim()
+      ? `Antal lägenheter: ${opts.antalLagenheter.trim()}`
+      : "",
+    opts.ytaKvm?.trim() ? `Yta: ${opts.ytaKvm.trim()} m²` : "",
+    opts.omfattning?.trim() ? `Omfattning:\n${opts.omfattning.trim()}` : "",
+  ].filter(Boolean);
 
   return [
     `Hej ${namn},`,
@@ -25,7 +35,10 @@ export function offertMejlMedAbk09(opts: {
     `Tack för er förfrågan gällande ${forening}.`,
     "",
     `Tjänster: ${opts.tjanster}`,
+    ...detaljer,
     `Pris / upplägg: ${opts.prisText}`,
+    "",
+    "Offerten avser konsultuppdraget och inkluderar inte provperiod eller tillgång till plattformen.",
     "",
     ABK_09_LANG,
     "",

@@ -1,17 +1,26 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import {
   AVTAL_KPI_TEXT,
   AVTAL_LANGD_AR,
   AVTAL_UPPSAGNING_MANADER,
   PROVOPERIODE_DAGAR,
   byggAvtalsSektioner,
+  byggAvtalsText,
   dagarKvarAvProvoperiod,
   formatAvtalsDatum,
   type AvtalsPart,
 } from "@/lib/forening-avtal";
-import { LEVERANTOR, leverantorPostadress } from "@/lib/leverantor";
+import { formateraBankIdSignatur, type BankIdSignatur } from "@/lib/bankid-signering";
+import { SvenskAdressBlock } from "@/components/forening/SvenskAdressBlock";
+import { oppnaTextSomPdf } from "@/components/forening/avtal-pdf";
+import type { PdfUndertecknareBlockData } from "@/components/forening/pdf-undertecknare-block";
+import { sparaKundavtal } from "@/components/foreningsinformation/kundavtal-lager";
+import { LEVERANTOR } from "@/lib/leverantor";
 import { ARSAVTAL_RABATT_PROCENT } from "@/lib/prislista";
+import { KONTAKT_EPOST } from "@/lib/kontakt-epost";
 
 type Props = {
   part: AvtalsPart;
@@ -21,6 +30,7 @@ type Props = {
   signerat?: {
     namn: string;
     tidpunkt: string;
+    signaturer?: BankIdSignatur[];
   } | null;
 };
 
@@ -32,7 +42,65 @@ export function ForeningAvtalsdokument({
   skapadTidpunkt,
   signerat,
 }: Props) {
+  const [sparatMeddelande, setSparatMeddelande] = useState<string | null>(null);
   const sektioner = byggAvtalsSektioner(part);
+  const avtalText = byggAvtalsText(part, {
+    statusrad: signerat?.tidpunkt
+      ? `Status: signerat med BankID ${formatAvtalsDatum(signerat.tidpunkt)}.`
+      : "Status: utkast — väntar på BankID-signering av två företrädare.",
+  });
+  const undertecknare = (part.foretradare ?? [])
+    .filter((p) => p.namn.trim() || p.epost?.trim())
+    .map((p) => ({ namn: p.namn, epost: p.epost?.trim() ?? "" }));
+
+  function oppnaPdf() {
+    const undertecknare: PdfUndertecknareBlockData = {
+      forening: (part.foretradare ?? [])
+        .filter((p) => p.namn.trim())
+        .slice(0, 2)
+        .map((p) => ({
+          namn: p.namn.trim(),
+          roll: p.roll?.trim() || "Styrelseledamot",
+          epost: p.epost?.trim(),
+        })),
+      entreprenor: [
+        { namn: "Styrelse-Navet", roll: "Leverantör", epost: "" },
+        { namn: "", epost: "" },
+      ],
+      instruktion:
+        "Avtalet signeras med BankID av två behöriga företrädare för föreningen. Personerna nedan ska underteckna enligt PDF:en.",
+    };
+    while (undertecknare.forening.length < 2) {
+      undertecknare.forening.push({ namn: "", roll: "", epost: "" });
+    }
+    undertecknare.mejlForSignering =
+      undertecknare.forening.find((p) => p.epost?.trim())?.epost ?? "";
+
+    const ok = oppnaTextSomPdf(
+      `Kundavtal ${part.foreningsNamn.trim() || "föreningen"}`,
+      avtalText,
+      { undertecknare },
+    );
+    if (!ok) {
+      setSparatMeddelande(
+        "Webbläsaren blockerade det nya fönstret. Tillåt popup och öppna avtalet igen.",
+      );
+    }
+  }
+
+  function sparaAvtalet() {
+    sparaKundavtal({
+      foreningsNamn: part.foreningsNamn,
+      text: avtalText,
+      status: signerat?.tidpunkt ? "signerat" : "utkast",
+      undertecknare,
+    });
+    setSparatMeddelande(
+      signerat?.tidpunkt
+        ? "Det signerade avtalet ligger i Styrning och Dokument, under Styrelse Arkiv → Avtal."
+        : "Avtalet är sparat som utkast i Styrning och Dokument, under Styrelse Arkiv → Avtal.",
+    );
+  }
   const dagarKvar =
     skapadTidpunkt && !signerat
       ? dagarKvarAvProvoperiod(skapadTidpunkt)
@@ -107,35 +175,93 @@ export function ForeningAvtalsdokument({
 
       <div className="space-y-5 px-5 py-5 sm:px-7 sm:py-6">
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-border bg-white px-4 py-3 text-sm">
-            <p className="font-semibold text-foreground">Leverantör</p>
-            <p className="mt-1 text-lg font-bold text-primary-dark">
+          <div className="rounded-xl border border-border bg-white px-4 py-4 text-sm">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary-dark">
+              Leverantör
+            </p>
+            <p className="mt-1 font-serif text-lg font-semibold text-foreground">
               {LEVERANTOR.namn}
             </p>
             <p className="mt-1 text-muted">
               Org.nr {LEVERANTOR.organisationsnummer}
             </p>
-            <p className="mt-1 text-muted">{leverantorPostadress()}</p>
-            <p className="mt-1 text-xs text-muted">
+            <SvenskAdressBlock
+              className="mt-3 text-sm leading-relaxed text-foreground"
+              gata={LEVERANTOR.gatuadress}
+              postnummer={LEVERANTOR.postnummer}
+              ort={LEVERANTOR.ort}
+            />
+            <p className="mt-3 text-xs text-muted">
               Plattform: {LEVERANTOR.varumarke}
             </p>
+            <p className="mt-1 text-xs text-muted">{KONTAKT_EPOST.info}</p>
           </div>
-          <div className="rounded-xl border border-border bg-white px-4 py-3 text-sm">
-            <p className="font-semibold text-foreground">Kund</p>
-            <p className="mt-1 text-lg font-bold text-primary-dark">
+          <div className="rounded-xl border border-border bg-white px-4 py-4 text-sm">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary-dark">
+              Kund
+            </p>
+            <p className="mt-1 font-serif text-lg font-semibold text-foreground">
               {part.foreningsNamn}
             </p>
-            {(part.organisationsnummer || part.ort) && (
+            {part.organisationsnummer?.trim() ? (
               <p className="mt-1 text-muted">
-                {[
-                  part.organisationsnummer &&
-                    `Org.nr ${part.organisationsnummer}`,
-                  part.ort,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                Org.nr {part.organisationsnummer.trim()}
               </p>
-            )}
+            ) : null}
+            <SvenskAdressBlock
+              className="mt-3 text-sm leading-relaxed text-foreground"
+              gator={part.gatadresser}
+              gata={part.postadress}
+              postnummer={part.postnummer}
+              ort={part.ort}
+            />
+            {part.epost?.trim() ? (
+              <p className="mt-3 text-sm text-muted">{part.epost.trim()}</p>
+            ) : null}
+            {part.fakturaEpost?.trim() ? (
+              <p className="mt-1 text-xs text-muted">
+                Faktura: {part.fakturaEpost.trim()}
+              </p>
+            ) : null}
+            <div className="mt-4 border-t border-border pt-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Två personer som tecknar avtalet
+              </p>
+              <ul className="mt-2 space-y-2">
+                {[0, 1].map((index) => {
+                  const person = part.foretradare?.[index];
+                  const saknas = !person?.namn?.trim();
+                  return (
+                    <li
+                      key={index}
+                      className={
+                        saknas
+                          ? "rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5"
+                          : undefined
+                      }
+                    >
+                      {saknas ? (
+                        <p className="text-sm text-amber-950">
+                          Person {index + 1} — en person saknas
+                        </p>
+                      ) : (
+                        <>
+                          <p className="font-medium text-foreground">
+                            {person?.namn.trim()}
+                          </p>
+                          {person?.roll?.trim() ? (
+                            <p className="text-xs text-muted">{person.roll.trim()}</p>
+                          ) : null}
+                          {person?.epost?.trim() ? (
+                            <p className="text-xs text-muted">{person.epost.trim()}</p>
+                          ) : null}
+                        </>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -146,7 +272,7 @@ export function ForeningAvtalsdokument({
               {s.punkter.map((p) => (
                 <li key={p} className="flex gap-2">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                  <span>{p}</span>
+                  <span className="whitespace-pre-line">{p}</span>
                 </li>
               ))}
             </ul>
@@ -161,16 +287,66 @@ export function ForeningAvtalsdokument({
           </p>
         </aside>
 
-        {signerat?.tidpunkt ? (
-          <p className="rounded-lg border border-primary/30 bg-white px-3 py-2 text-sm text-foreground">
-            Signerat med BankID
-            {signerat.namn ? ` av ${signerat.namn}` : ""} den{" "}
-            {formatAvtalsDatum(signerat.tidpunkt)}.
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={oppnaPdf}
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark"
+          >
+            Öppna avtalet som PDF
+          </button>
+          <button
+            type="button"
+            onClick={sparaAvtalet}
+            className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+          >
+            Spara i Styrning och Dokument
+          </button>
+        </div>
+        {sparatMeddelande ? (
+          <p className="text-sm text-primary-dark" role="status">
+            {sparatMeddelande}{" "}
+            <Link
+              href="/forening/foreningsinformation"
+              className="font-medium underline"
+            >
+              Öppna biblioteket
+            </Link>
           </p>
         ) : (
           <p className="text-xs text-muted">
-            Avtalet blir bindande när behörig företrädare signerar med BankID
-            nedan.
+            PDF:en öppnas i ett nytt fönster. Välj ”Spara som PDF” i
+            utskriften. Samma text mejlas till undertecknarna och sparas under
+            Styrelse Arkiv → Avtal.
+          </p>
+        )}
+
+        {signerat?.tidpunkt ? (
+          <div className="rounded-lg border border-primary/30 bg-white px-3 py-2 text-sm text-foreground">
+            <p>
+              Signerat med BankID av två företrädare den{" "}
+              {formatAvtalsDatum(signerat.tidpunkt)}.
+            </p>
+            {signerat.signaturer && signerat.signaturer.length > 0 ? (
+              <ul className="mt-2 space-y-1 text-muted">
+                {signerat.signaturer.map((s) => (
+                  <li key={s.personnummerNyckel}>
+                    {formateraBankIdSignatur(s)}
+                  </li>
+                ))}
+              </ul>
+            ) : signerat.namn ? (
+              <p className="mt-1 text-muted">{signerat.namn}</p>
+            ) : null}
+            <p className="mt-2 text-muted">
+              Det signerade avtalet ligger i Styrning och Dokument, under
+              Styrelse Arkiv → Avtal.
+            </p>
+          </div>
+        ) : (
+          <p className="text-xs text-muted">
+            Avtalet blir bindande när två behöriga företrädare signerar med
+            BankID — personnummer på den som ska signera anges i BankID.
           </p>
         )}
       </div>

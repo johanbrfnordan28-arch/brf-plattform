@@ -18,7 +18,7 @@ export default function ForeningDokumentbankPage() {
     <ModulePage
       title="Dokumentbank"
       icon="📁"
-      intro="Välj en mall, skapa er kopia och ladda ned som textfil — klar att fylla i och anpassa. Namnge kopian med projektnamnet så att ni hittar rätt dokument nästa gång."
+      intro="Välj Föreningens dokument eller Mallkatalog. Skapa redigerbara kopior (t.ex. Takbyte 2026), spara bara i föreningen eller även i ett projekt — och ladda upp egna filer."
     >
       <TipsPanel tips={tips.dokumentbank} />
       <ForeningsDokumentbank />

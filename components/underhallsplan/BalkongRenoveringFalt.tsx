@@ -30,7 +30,7 @@ export function BalkongRenoveringFalt({
   registerPoster = [],
   onChange,
 }: BalkongRenoveringFaltProps) {
-  const normaliserade = registerPoster.map(normaliseraBalkongPost);
+  const normaliserade = registerPoster.map((p) => normaliseraBalkongPost(p));
   const valtAtgard = (balkongAtgard || "renovering") as BalkongAtgardId;
   const valtTyp = balkongTyp as BalkongTypId;
   const atgardInfo = balkongAtgardAlternativ.find((a) => a.id === valtAtgard);
@@ -77,6 +77,7 @@ export function BalkongRenoveringFalt({
             <option value="">— Välj balkongrad —</option>
             {normaliserade.map((p) => (
               <option key={p.id} value={p.id}>
+                {p.antal.trim() ? `${p.antal.trim()} st ` : ""}
                 {p.namn.trim() || balkongTypEtikett(p.balkongTyp)} (
                 {balkongAtgardEtikett(p.atgard)})
               </option>

@@ -3,7 +3,7 @@ import { databasArKonfigurerad } from "@/lib/db";
 import { lasSession } from "@/lib/auth/session";
 import { raderaForeningPermanent } from "@/lib/forening-borttag-server";
 
-/** Permanent radering — kräver att föreningen redan ligger i borttagna. */
+/** Permanent radering ur databasen — aktiva och redan borttagna föreningar. */
 export async function DELETE(
   _req: Request,
   ctx: { params: Promise<{ id: string }> },

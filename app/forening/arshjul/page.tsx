@@ -17,7 +17,7 @@ export default function ForeningArshjulPage() {
     <ModulePage
       title="Årshjul"
       icon="📅"
-      intro="Styrelsemöten, byggmöten, garantbesiktning, OVK, sotning, energideklaration och radon — med månads- eller årsintervall. Hoppa över sommaren när ni inte har möten."
+      intro="Styrelsemöten med ordinarie möte, konstituerande möte och överlämning till ny styrelse, plus stämma, OVK och möteskedja. Varje del börjar med ett möte — fler läggs till när de behövs, så listan hålls kort."
     >
       <ContentSection title="Styrelsens årshjul" plain>
         <ArshjulModul />

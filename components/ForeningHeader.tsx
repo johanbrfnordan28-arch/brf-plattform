@@ -3,32 +3,41 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ForeningVaxlare } from "@/components/forening/ForeningVaxlare";
+import { LoggaUtKnapp } from "@/components/auth/LoggaUtKnapp";
+import { ForeningSakerhetskopiaHeaderKnapp } from "@/components/forening/ForeningSakerhetskopiaHeaderKnapp";
 import { useAktivForeningsNamn } from "@/components/forening/useAktivForeningsNamn";
-import { arAktivKundForening } from "@/lib/forening-kund";
-import { FORENING_AKTIV_EVENT, GRUNDMALL_NAMN } from "@/lib/forening-registry";
+import { arInloggadIMenyn } from "@/lib/forening-behorighet-klient";
+import {
+  arAktivKundForening,
+  KUND_LOGIN_PATH,
+  TECKNA_AVTAL_PATH,
+  TEST_LOGIN_PATH,
+} from "@/lib/forening-kund";
+import { arEgenTestForening } from "@/lib/forening-inloggning";
+import { dagarKvarAvProvoperiod } from "@/lib/forening-avtal";
+import { FORENING_MODULER } from "@/lib/forening-moduler";
+import {
+  FORENING_AKTIV_EVENT,
+  GRUNDMALL_NAMN,
+  lasAktivForeningId,
+  lasForeningProfil,
+} from "@/lib/forening-registry";
 
 const nav = [
-  { href: "/forening#moduler", label: "Moduler", aktivPa: (p: string) => p === "/forening" },
   {
-    href: "/forening/underhallsplan",
-    label: "Underhåll",
-    aktivPa: (p: string) => p.startsWith("/forening/underhallsplan"),
+    href: "/forening#moduler",
+    label: "Moduler",
+    aktivPa: (p: string) => p === "/forening",
   },
   {
-    href: "/forening/rondering#manadssignering-schema",
-    label: "Rondering",
-    aktivPa: (p: string) => p.startsWith("/forening/rondering"),
+    href: "/forening/entreprenorer",
+    label: "Entreprenörer",
+    aktivPa: (p: string) => p.startsWith("/forening/entreprenorer"),
   },
   {
-    href: "/forening/arshjul",
-    label: "Årshjul",
-    aktivPa: (p: string) => p.startsWith("/forening/arshjul"),
-  },
-  {
-    href: "/forening/medlemmar",
-    label: "Medlemmar",
-    aktivPa: (p: string) => p.startsWith("/forening/medlemmar"),
+    href: "/forening/dokumentbank",
+    label: "Dokumentbank",
+    aktivPa: (p: string) => p.startsWith("/forening/dokumentbank"),
   },
   {
     href: "/forening/guider",
@@ -47,89 +56,153 @@ const nav = [
   },
 ];
 
+const navKnapp =
+  "rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors";
+const navAktiv =
+  "border-primary bg-primary text-white shadow-[0_0_0_3px_rgba(90,154,110,0.35)]";
+const navVilande =
+  "border-transparent bg-white/70 text-muted hover:border-primary/40 hover:bg-[#eef6f0] hover:text-primary-dark";
+
+/** Modul som inte redan finns som egen menyknapp. */
+function arbetsModul(pathname: string) {
+  const traff = FORENING_MODULER.find((modul) => {
+    const full = `/forening${modul.path}`;
+    return pathname === full || pathname.startsWith(`${full}/`);
+  });
+  if (!traff || traff.visaPaHubb === false || traff.id === "guider") return null;
+  return traff;
+}
+
+function testperiodEtikett(dagarKvar: number | null): string {
+  if (dagarKvar == null) return "Testperiod";
+  if (dagarKvar <= 0) return "0 dagar kvar";
+  if (dagarKvar === 1) return "1 dag kvar";
+  return `${dagarKvar} dagar kvar`;
+}
+
 export function ForeningHeader() {
   const pathname = usePathname();
   const foreningsNamn = useAktivForeningsNamn();
   const [arKund, setArKund] = useState(false);
-  const [loggarUt, setLoggarUt] = useState(false);
+  const [inloggad, setInloggad] = useState(false);
+  const [visaTecknaAvtal, setVisaTecknaAvtal] = useState(false);
+  const [dagarKvar, setDagarKvar] = useState<number | null>(null);
+  const aktivModul = arbetsModul(pathname);
+  const visatNamn = foreningsNamn.trim() || "Föreningsportal";
   const initial =
-    foreningsNamn === GRUNDMALL_NAMN
+    visatNamn === GRUNDMALL_NAMN
       ? "G"
-      : foreningsNamn.replace(/^brf\s+/i, "").charAt(0).toUpperCase() || "F";
+      : visatNamn.replace(/^brf\s+/i, "").charAt(0).toUpperCase() || "F";
 
   useEffect(() => {
     function ladda() {
-      setArKund(arAktivKundForening());
+      const id = lasAktivForeningId();
+      const kund = arAktivKundForening();
+      const profil = lasForeningProfil(id);
+      setArKund(kund);
+      void arInloggadIMenyn().then(setInloggad);
+      setVisaTecknaAvtal(arEgenTestForening(id) && !kund);
+      setDagarKvar(
+        !kund && profil
+          ? dagarKvarAvProvoperiod(profil.skapadTidpunkt)
+          : null,
+      );
     }
     ladda();
     window.addEventListener(FORENING_AKTIV_EVENT, ladda);
     return () => window.removeEventListener(FORENING_AKTIV_EVENT, ladda);
   }, []);
 
-  async function loggaUt() {
-    setLoggarUt(true);
-    try {
-      const { rensaLokalSession } = await import("@/lib/auth/lokal-session");
-      rensaLokalSession();
-      await fetch("/api/auth/logout", { method: "POST" });
-    } catch {
-      /* fortsätt till startsidan ändå */
-    }
-    window.location.href = "/";
-  }
-
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-surface/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <Link href="/forening" className="flex items-center gap-2">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="flex items-center justify-between gap-4 py-3">
+        <Link href="/forening" className="flex min-w-0 shrink-0 items-center gap-2">
           <span
             className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white"
             aria-hidden
           >
             {initial}
           </span>
-          <span className="text-lg font-semibold tracking-tight text-foreground">
-            {foreningsNamn}
+          <span className="max-w-[10rem] truncate text-lg font-semibold tracking-tight text-foreground sm:max-w-[16rem]">
+            {visatNamn}
           </span>
         </Link>
-        <nav
-          className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-sm font-medium text-muted sm:gap-6"
-          aria-label="Föreningsmeny"
-        >
-          {nav.map((item) => (
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          {visaTecknaAvtal && (
             <Link
-              key={item.label}
-              href={item.href}
-              className={`transition-colors hover:text-primary-dark ${
-                item.aktivPa(pathname)
-                  ? "font-semibold text-primary-dark"
-                  : ""
-              }`}
+              href={TECKNA_AVTAL_PATH}
+              className="brf-knapp-gron px-3 py-2 text-sm"
             >
-              {item.label}
+              Teckna avtal
             </Link>
-          ))}
-        </nav>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <ForeningVaxlare />
-          <span className="hidden rounded-full border border-primary/30 bg-[#e2f0e6] px-3 py-1 text-xs font-medium text-primary-dark lg:inline-flex">
-            {arKund ? "Kund · er förening" : "Inloggad styrelse"}
+          )}
+          <span
+            className={`inline-flex rounded-full border px-3 py-1 text-xs font-medium ${
+              arKund
+                ? "border-primary/30 bg-[#e2f0e6] text-primary-dark"
+                : "border-amber-300 bg-amber-50 text-amber-950"
+            }`}
+          >
+            {arKund ? "Kund" : testperiodEtikett(dagarKvar)}
           </span>
-          <Link
-            href="/"
-            className="hidden rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-muted transition-colors hover:border-primary/50 hover:text-primary-dark lg:inline-flex"
-          >
-            Styrelse-Navet
-          </Link>
-          <button
-            type="button"
-            disabled={loggarUt}
-            onClick={() => void loggaUt()}
-            className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-muted transition-colors hover:border-primary/50 hover:text-primary-dark disabled:opacity-50"
-          >
-            {loggarUt ? "Loggar ut…" : "Logga ut"}
-          </button>
+          {inloggad ? (
+            <>
+              <ForeningSakerhetskopiaHeaderKnapp />
+              <LoggaUtKnapp />
+            </>
+          ) : (
+            <Link
+              href={arKund ? KUND_LOGIN_PATH : TEST_LOGIN_PATH}
+              className="inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-primary/45 bg-white px-3.5 text-sm font-semibold text-primary-dark hover:border-primary hover:bg-[#eef6f0]"
+            >
+              {arKund ? "Logga in" : "Pröva på förening"}
+            </Link>
+          )}
         </div>
+      </div>
+      <nav
+        className="flex flex-wrap items-center gap-2 pb-3"
+        aria-label="Föreningsmeny"
+      >
+        {nav.map((item) => {
+          const aktiv = item.aktivPa(pathname);
+          return (
+            <span key={item.label} className="contents">
+              <Link
+                href={item.href}
+                aria-current={aktiv ? "page" : undefined}
+                className={`${navKnapp} ${aktiv ? navAktiv : navVilande}`}
+                style={
+                  aktiv
+                    ? {
+                        backgroundColor: "var(--primary)",
+                        color: "#fff",
+                        boxShadow: "0 0 0 3px rgba(90, 154, 110, 0.35)",
+                      }
+                    : undefined
+                }
+              >
+                {item.label}
+              </Link>
+              {item.label === "Moduler" && aktivModul ? (
+                <Link
+                  href={`/forening${aktivModul.path}`}
+                  aria-current="page"
+                  className={`${navKnapp} ${navAktiv}`}
+                  style={{
+                    backgroundColor: "var(--primary)",
+                    color: "#fff",
+                    boxShadow: "0 0 0 3px rgba(90, 154, 110, 0.35)",
+                  }}
+                >
+                  {aktivModul.title}
+                </Link>
+              ) : null}
+            </span>
+          );
+        })}
+      </nav>
       </div>
     </header>
   );

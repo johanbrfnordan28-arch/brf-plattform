@@ -1,7 +1,9 @@
 import {
   hamtaKomponentMall,
+  hamtaTakBelaggningData,
   type KomponentDetaljData,
 } from "@/components/underhallsplan/komponentregister";
+import { summeraTakBelaggningKvm } from "@/components/underhallsplan/tak-belaggning";
 
 const TAKYTA_ID = "takyta";
 const FASADMATERIAL_ID = "fasadmaterial";
@@ -34,13 +36,16 @@ export function hamtaRegisterYtaTak(
   if (data) {
     const mall = hamtaKomponentMall("Tak");
     for (const rad of data.underkomponenter) {
-      if (!rad.aktiv || rad.måttenhet !== "kvm") continue;
+      if (!rad.aktiv || rad.medIPlan === false || rad.måttenhet !== "kvm") continue;
       const kvm = parseKvm(rad.värde);
       if (kvm == null) continue;
       const etikett =
         mall.underkomponenter.find((u) => u.id === rad.id)?.etikett ?? rad.etikett;
       if (rad.id === TAKYTA_ID) {
-        takytaKvm = kvm;
+        const kvmDelar = summeraTakBelaggningKvm(
+          hamtaTakBelaggningData(data, TAKYTA_ID),
+        );
+        takytaKvm = kvm ?? (kvmDelar > 0 ? kvmDelar : null);
       } else {
         kvmDelar.push({ etikett, kvm });
       }

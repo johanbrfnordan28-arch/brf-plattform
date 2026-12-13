@@ -14,10 +14,17 @@ import {
  */
 const INLINE_AKTIVERA_BODY = `
     var profilKey = "brf-f-" + id + "--${FORENING_PROFIL_BASE_KEY}";
+    function lasProfilJson(raw) {
+      if (!raw) return null;
+      try {
+        var p = JSON.parse(raw);
+        if (p && p.id === id) return p;
+      } catch (eParse) {}
+      return null;
+    }
     var befintlig = null;
     try {
-      var rawProfil = localStorage.getItem(profilKey);
-      if (rawProfil) befintlig = JSON.parse(rawProfil);
+      befintlig = lasProfilJson(localStorage.getItem(profilKey));
     } catch (e0) {}
     if (!befintlig) {
       try {
@@ -33,24 +40,34 @@ const INLINE_AKTIVERA_BODY = `
         }
       } catch (e0b) {}
     }
-    var skaSkrivaProfil =
-      !befintlig ||
-      befintlig.id === "${GRUNDMALL_FORENING_ID}" ||
-      befintlig.namn !== namn;
-    var profil = skaSkrivaProfil
-      ? {
+    if (!befintlig) {
+      try {
+        befintlig = lasProfilJson(sessionStorage.getItem("${SENAST_SKAPAD_PROFIL_KEY}"));
+      } catch (e0c) {}
+    }
+    if (!befintlig) {
+      try {
+        var ck = document.cookie.match(/(?:^|; )brf_senast_profil=([^;]*)/);
+        if (ck) befintlig = lasProfilJson(decodeURIComponent(ck[1]));
+      } catch (e0d) {}
+    }
+    var profil = (befintlig && befintlig.id !== "${GRUNDMALL_FORENING_ID}")
+      ? befintlig
+      : {
           id: id,
           namn: namn,
           skapadTidpunkt: new Date().toISOString(),
-          organisationsnummer: befintlig && befintlig.organisationsnummer ? befintlig.organisationsnummer : "",
-          epost: befintlig && befintlig.epost ? befintlig.epost : "",
-          postadress: befintlig && befintlig.postadress ? befintlig.postadress : "",
-          ort: befintlig && befintlig.ort ? befintlig.ort : "",
-          kontaktperson: befintlig && befintlig.kontaktperson ? befintlig.kontaktperson : "",
-          grundinfoPaborjad: befintlig && befintlig.grundinfoPaborjad ? befintlig.grundinfoPaborjad : false
-        }
-      : befintlig;
+          organisationsnummer: "",
+          epost: "",
+          postadress: "",
+          postnummer: "",
+          ort: "",
+          kontaktperson: "",
+          grundinfoPaborjad: false
+        };
+    if (namn && !(profil.namn && String(profil.namn).trim())) profil.namn = namn;
     var profilJson = JSON.stringify(profil);
+    var skaSkrivaProfil = true;
     try {
       if (skaSkrivaProfil) {
         var regRaw = localStorage.getItem("${FORENING_REGISTRY_KEY}");
@@ -107,13 +124,26 @@ ${INLINE_AKTIVERA_BODY}
 `.trim();
 }
 
+/**
+ * JSON som ska ligga i en script-tagg. `<` måste bli \\u003c, annars kan
+ * ett namn som innehåller `</script>` avsluta taggen och köra egen kod.
+ */
+function inbaddadJsStrang(value: string): string {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
 /** Inline-skript på /forening när ny=1 — sparar profil innan React hydrerar. */
 export function genereraForeningBootstrapInlineScript(
   foreningId: string,
   namn: string,
 ): string {
-  const id = JSON.stringify(foreningId);
-  const namnJson = JSON.stringify(namn);
+  const id = inbaddadJsStrang(foreningId);
+  const namnJson = inbaddadJsStrang(namn);
   return `
 (function () {
   try {

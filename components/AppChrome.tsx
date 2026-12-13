@@ -9,7 +9,9 @@ import { ForeningInloggningsGrind } from "@/components/forening/ForeningInloggni
 import { ForeningPlattformSync } from "@/components/forening/ForeningPlattformSync";
 import { ForeningUppgifterGate } from "@/components/forening/ForeningUppgifterGate";
 import { ForeningVillkorGate } from "@/components/forening/ForeningVillkorGate";
+import { TecknaAvtalBaner } from "@/components/forening/TecknaAvtalBaner";
 import { Header } from "@/components/Header";
+import { MedlemHeader } from "@/components/MedlemHeader";
 import { usePathname } from "next/navigation";
 
 export function AppChrome({ children }: { children: React.ReactNode }) {
@@ -17,6 +19,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   const isSigneringOnly = pathname.startsWith("/signering");
   const isForeningAktivera = pathname === "/forening/aktivera";
   const isForening = pathname.startsWith("/forening");
+  const isMedlem = pathname === "/medlem" || pathname.startsWith("/medlem/");
 
   if (isSigneringOnly) {
     return <>{children}</>;
@@ -41,9 +44,20 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
           <ForeningSidTitel />
           <ForeningPlattformSync />
           <ForeningHeader />
+          <TecknaAvtalBaner />
           <ForeningDataScope>{children}</ForeningDataScope>
           <Footer />
         </ForeningInloggningsGrind>
+      </>
+    );
+  }
+
+  if (isMedlem) {
+    return (
+      <>
+        <MedlemHeader />
+        {children}
+        <Footer />
       </>
     );
   }

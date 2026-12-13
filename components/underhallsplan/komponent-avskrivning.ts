@@ -4,6 +4,8 @@
  * Separata från underhållsintervall — kortcykliskt underhåll är inte K3-komponenter.
  */
 
+import { komponentTypNamn } from "@/components/underhallsplan/tak-enheter";
+
 export type AvskrivningRekommendation = {
   rekommenderadAvskrivningAr: number;
   /** Betydande byggnadskomponent med egen nyttjandeperiod enligt FAR/K3. */
@@ -19,7 +21,8 @@ const rekommendationer: Record<
     stomme: {
       rekommenderadAvskrivningAr: 120,
       arK3Komponent: true,
-      hint: "FAR: betongstomme 120 år; trästomme på betonggrund 75 år.",
+      hint:
+        "FAR: betongstomme 120 år; trästomme på betonggrund 75 år. Nyttjandeperiod för redovisning — inte ett förslag om byte av hela stommen.",
     },
   },
   Fasad: {
@@ -33,11 +36,6 @@ const rekommendationer: Record<
       arK3Komponent: true,
       hint: "FAR: trä/plast 40 år; trä beklädd/aluminium 60 år.",
     },
-    dorrar: {
-      rekommenderadAvskrivningAr: 0,
-      arK3Komponent: false,
-      hint: "Ytterdörrar — normalt underhåll; FAR lyfter inte dörrar som egen väsentlig komponent.",
-    },
     balkonger: {
       rekommenderadAvskrivningAr: 50,
       arK3Komponent: true,
@@ -49,11 +47,23 @@ const rekommendationer: Record<
       hint: "Sockel — normalt del av fasad/stomme, inte egen FAR-komponent.",
     },
   },
+  Dörrar: {
+    dorrar: {
+      rekommenderadAvskrivningAr: 0,
+      arK3Komponent: false,
+      hint: "Ytterdörrar — normalt underhåll; FAR lyfter inte dörrar som egen väsentlig komponent.",
+    },
+  },
   Fönster: {
     fonster: {
       rekommenderadAvskrivningAr: 40,
       arK3Komponent: true,
       hint: "FAR: trä/plast 40 år; trä beklädd/aluminium 60 år.",
+    },
+    balkongdorrar: {
+      rekommenderadAvskrivningAr: 40,
+      arK3Komponent: true,
+      hint: "Som fönster — FAR: trä/plast 40 år; trä beklädd/aluminium 60 år.",
     },
   },
   Tak: {
@@ -141,6 +151,27 @@ const rekommendationer: Record<
       arK3Komponent: false,
       hint: "Filmning — kontrollåtgärd, inte komponentavskrivning.",
     },
+    undercentral: {
+      rekommenderadAvskrivningAr: 0,
+      arK3Komponent: false,
+      hint: "Undercentral — underhåll; FAR Tabell 1 lyfter stamledning värme.",
+    },
+    radiatorer: {
+      rekommenderadAvskrivningAr: 0,
+      arK3Komponent: false,
+      hint: "Radiatorer — underhåll; FAR Tabell 1 lyfter stamledning värme.",
+    },
+    varmestammar: {
+      rekommenderadAvskrivningAr: 80,
+      arK3Komponent: true,
+      hint:
+        "FAR Tabell 1: stamledning värme 80 år (K3-avskrivning). Tekniskt byte styrs av status, inte enbart ålder.",
+    },
+    stamventiler: {
+      rekommenderadAvskrivningAr: 0,
+      arK3Komponent: false,
+      hint: "Stamventiler — underhåll/del av värmesystem.",
+    },
   },
   Värmecentral: {
     undercentral: {
@@ -156,7 +187,8 @@ const rekommendationer: Record<
     varmestammar: {
       rekommenderadAvskrivningAr: 80,
       arK3Komponent: true,
-      hint: "FAR: stamledning värme 80 år.",
+      hint:
+        "FAR Tabell 1: stamledning värme 80 år (K3-avskrivning). Tekniskt byte styrs av status, inte enbart ålder.",
     },
     stamventiler: {
       rekommenderadAvskrivningAr: 0,
@@ -291,7 +323,7 @@ export const K3_FORKLARING = {
   rubrik: "Komponentvärden (K3)",
   kort: "Från 2026 ska BRF:er tillämpa K3. Här visas uppskattade installationsvärden per komponent — utan detaljerade andelsberäkningar.",
   underlag:
-    "Värdena är uppskattningar för underhållsplanen och vägledning till anläggningsregistret. Slutlig indelning beslutas med ekonomisk förvaltare. Justera eller ta bort komponenter i steg 3.",
+    "Värdena är uppskattningar för underhållsplanen och vägledning till anläggningsregistret. Slutlig indelning beslutas med ekonomisk förvaltare. Justera eller ta bort komponenter i steg 2.",
   skillnad:
     "Installationsvärde (byggår) är skilt från planerat underhåll (när ni åtgärdar).",
 } as const;
@@ -300,7 +332,7 @@ export function hamtaAvskrivningRekommendation(
   komponentNamn: string,
   underkomponentId: string,
 ): AvskrivningRekommendation | undefined {
-  return rekommendationer[komponentNamn]?.[underkomponentId];
+  return rekommendationer[komponentTypNamn(komponentNamn)]?.[underkomponentId];
 }
 
 /** Tom sträng om delen inte är K3-komponent eller saknar rekommendation. */
@@ -335,6 +367,7 @@ const DIREKTKOSTNAD_ATGARD_ID = new Set([
   "plat-underhall",
   "tak-kontroll",
   "fonster-malning",
+  "fonster-tatning",
   "fonster-kontroll",
 ]);
 

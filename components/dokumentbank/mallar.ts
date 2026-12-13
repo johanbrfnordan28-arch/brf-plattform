@@ -1,9 +1,28 @@
+import { ABT_06_ENTREPRENAD_MALL } from "@/components/dokumentbank/mallar/innehall/abt-06-entreprenad";
+import { AB_04_ENTREPRENAD_MALL } from "@/components/dokumentbank/mallar/innehall/ab-04-entreprenad";
+import { ABK_09_KONSULT_MALL } from "@/components/dokumentbank/mallar/innehall/abk-09-konsult";
+import { TIDPLAN_ENTREPRENAD_BILAGA } from "@/components/dokumentbank/mallar/innehall/tidsplan-entreprenad-bilaga";
+import { LYFTPLAN_ENTREPRENAD_BILAGA } from "@/components/dokumentbank/mallar/innehall/lyftplan-entreprenad-bilaga";
+import { ENTREPRENAD_AVTAL_MALL_ID } from "@/components/dokumentbank/mallar/entreprenadavtal-mallar";
+import {
+  EGENKONTROLL_MALL_DEFS,
+} from "@/components/dokumentbank/mallar/egenkontroll-mallar";
+import { introForBransch } from "@/components/dokumentbank/mallar/egenkontroll-mallar";
+import { ANBUDSFORMULAR_STANDARD_MALL } from "@/components/dokumentbank/mallar/innehall/anbuds-formular-standard";
+import { ANBUDS_UTVARDERING_MALL } from "@/components/dokumentbank/mallar/innehall/anbuds-utvardering";
+import { PROJEKT_UPPFOLJNING_MALL } from "@/components/dokumentbank/mallar/innehall/projekt-uppföljning";
+import {
+  ENTREPRENAD_HANDLINGAR_FORKLARING,
+  entreprenadHandlingarForetradeText,
+} from "@/components/dokumentbank/mallar/innehall/entreprenad-handlingar-foretrade";
+
 /** Mallar i dokumentbanken — kan utökas och kopplas till lagring/API senare. */
 export type DokumentMallOmrade =
   | "upphandling"
   | "juridik"
   | "avtal"
   | "styrelse"
+  | "egenkontroll"
   | "ovrig";
 
 export type DokumentbankMall = {
@@ -14,6 +33,8 @@ export type DokumentbankMall = {
   omrade: DokumentMallOmrade;
   /** Textinnehåll som kan laddas ned som .txt/.md — valfritt. */
   textInnehall?: string;
+  /** Ingen textmall — användaren laddar upp sitt eget dokument (t.ex. AF). */
+  endastUppladdning?: boolean;
 };
 
 export const OMRADE_ETIKETTER: Record<DokumentMallOmrade, string> = {
@@ -21,6 +42,7 @@ export const OMRADE_ETIKETTER: Record<DokumentMallOmrade, string> = {
   juridik: "Juridik",
   avtal: "Avtal",
   styrelse: "Styrelse & protokoll",
+  egenkontroll: "Egenkontroller",
   ovrig: "Övrigt",
 };
 
@@ -68,42 +90,28 @@ Beskriv vad som ska utföras. Inkludera:
     id: "anbudsformular-standard",
     titel: "Anbudsformulär — standard",
     filnamn: "Anbudsformular_BRF_standard.txt",
-    beskrivning: "Standardformulär för pris, omfattning och referenser.",
+    beskrivning:
+      "Pris, optioner (tillval/osäkerheter), ÄTA med fast pris eller timpriser per yrkesgrupp, referenser.",
     omrade: "upphandling",
-    textInnehall: `ANBUDSFORMULÄR — BRF STANDARD
-==============================
-
-Upphandlande förening: [Föreningens namn]
-Projekt: [Projektets namn]
-Sista anbudsdag: [ÅÅÅÅ-MM-DD]
-
-ANBUDSGIVARE
-Företagsnamn: ___________________________________
-Organisationsnummer: ____________________________
-Kontaktperson: __________________________________
-Telefon: ________________________________________
-E-post: _________________________________________
-
-PRIS (exkl. moms)
-Fast pris för hela uppdraget: _____________ kr
-Alternativt: Á-prislista bifogas [ ]
-
-REFERENSER (minst 2 liknande uppdrag de senaste 5 åren)
-1. Uppdragsgivare: _____________ År: _____ Belopp: _____ kr
-2. Uppdragsgivare: _____________ År: _____ Belopp: _____ kr
-
-FÖRSÄKRINGAR
-Ansvarsförsäkring (minst 10 Mkr): Ja [ ] Nej [ ]  Intyg bifogas [ ]
-
-PERSONAL OCH UNDERENTREPRENÖRER
-Projektledare: __________________________________
-ID06-registrerat: Ja [ ] Nej [ ]
-Underentreprenörer används: Ja [ ] Nej [ ]  (lista bifogas vid Ja)
-
-UNDERSKRIFT
-Ort och datum: __________________________________
-Behörig firmatecknare: __________________________
-`,
+    textInnehall: ANBUDSFORMULAR_STANDARD_MALL,
+  },
+  {
+    id: "anbuds-utvardering-standard",
+    titel: "Anbudsutvärdering — mall",
+    filnamn: "Anbudsutvardering_mall.txt",
+    beskrivning:
+      "Jämför upp till 10 anbud mot formuläret — Ja/Nej, pris, ÄTA-summering och placering. Excel.",
+    omrade: "upphandling",
+    textInnehall: ANBUDS_UTVARDERING_MALL,
+  },
+  {
+    id: "projekt-uppföljning-payback",
+    titel: "Projektuppföljning — payback och nytta",
+    filnamn: "Projektuppföljning_payback.txt",
+    beskrivning:
+      "Före minst 5 år, efter upp till 10+ år — vatten, el, värme, försäkring, skador. Excel för payback.",
+    omrade: "ovrig",
+    textInnehall: PROJEKT_UPPFOLJNING_MALL,
   },
   {
     id: "kontrakt-entreprenad",
@@ -140,57 +148,32 @@ GARANTIER
 Garantitid: 2 år från godkänd slutbesiktning
 Ansvarstid: 10 år
 
-BILAGOR
-[ ] Projektbeskrivning
-[ ] Anbudsformulär (godkänt)
-[ ] Försäkringsintyg
-[ ] AB 04 gäller som allmänna bestämmelser
+HANDLINGAR — FÖRETRÄDE VID MOTSÄGELSER
+${ENTREPRENAD_HANDLINGAR_FORKLARING}
 
-UNDERSKRIFTER
-Beställare: _________________________ Datum: _______
-Entreprenör: _______________________ Datum: _______
+${entreprenadHandlingarForetradeText()}
+
+UNDERTECKNANDE
+Signering med BankID — två personer hos vardera part (se PDF).
 `,
   },
   {
-    id: "af-ab04",
-    titel: "AF — administrativa föreskrifter (AB04)",
-    filnamn: "AF_AB04_mall.txt",
-    beskrivning: "För större entreprenader med fullständigt underlag.",
+    id: "af-uppladdning-ab04",
+    titel: "Administrativa föreskrifter (AF) — AB 04",
+    filnamn: "AF_AB04.pdf",
+    beskrivning:
+      "Ladda upp ert AF-dokument för utförandeentreprenad (AB 04). Ingen färdig textmall i plattformen.",
     omrade: "upphandling",
-    textInnehall: `ADMINISTRATIVA FÖRESKRIFTER (AF)
-================================
-Baserade på AB 04 — Allmänna bestämmelser för byggnads-, anläggnings- och
-installationsentreprenader
-
-Projekt: [Projektets namn]
-Förening: [Föreningens namn]
-
-AFB UPPHANDLINGSFÖRESKRIFTER
-Entreprenadform: Utförandeentreprenad
-Ersättningsform: Fast pris (klumpsumma)
-Upphandlingsform: Selektiv upphandling
-
-AFD ENTREPRENADFÖRESKRIFTER VID UTFÖRANDEENTREPRENAD
-AFD.1 Ersättning
-Ersättning utgår som fast pris enligt anbud.
-ÄTA-arbeten regleras enligt prislista i anbud eller löpande räkning om ej annat avtalats.
-
-AFD.2 Arbetstid
-Normal arbetstid: mån–fre kl. 07.00–17.00
-Arbete utanför normal tid kräver beställarens godkännande.
-
-AFD.3 Besiktning
-Slutbesiktning genomförs av beställaren och entreprenören gemensamt.
-Garantibesiktning genomförs 12 månader efter godkänd slutbesiktning.
-
-AFD.4 Säkerhet
-Ställningsgaranti: 10 % av kontraktssumman (gäller till och med garantitidens utgång).
-
-AFD.5 Vite
-Vid försening: 1 % av kontraktssumman per påbörjad vecka, max 15 %.
-
-[Komplettera med projektspecifika föreskrifter]
-`,
+    endastUppladdning: true,
+  },
+  {
+    id: "af-uppladdning-abt06",
+    titel: "Administrativa föreskrifter (AF) — ABT 06",
+    filnamn: "AF_ABT06.pdf",
+    beskrivning:
+      "Ladda upp ert AF-dokument för totalentreprenad (ABT 06). Ingen färdig textmall i plattformen.",
+    omrade: "upphandling",
+    endastUppladdning: true,
   },
   {
     id: "sekretess-anbud",
@@ -585,6 +568,61 @@ Kontaktperson: [Namn, telefon, e-post]
 Med vänliga hälsningar
 Styrelsen i [Föreningens namn]
 `,
+  },
+  // ── Egenkontroller ─────────────────────────────────────────────────────────
+  ...EGENKONTROLL_MALL_DEFS.map((def) => ({
+    id: def.id,
+    titel: def.titel,
+    filnamn: def.filnamn,
+    beskrivning: def.beskrivning,
+    omrade: "egenkontroll" as const,
+    textInnehall: introForBransch(def.bransch),
+  })),
+  // ── Entreprenad / konsult (ABT 06, AB 04, ABK 09) ─────────────────────────
+  {
+    id: ENTREPRENAD_AVTAL_MALL_ID["ABT-06"],
+    titel: "Entreprenadkontrakt ABT 06",
+    filnamn: "Entreprenadkontrakt_ABT06.txt",
+    beskrivning:
+      "Totalentreprenad ABT 06 — inte samma som AB 04. Kräver bilaga tidsplan + lyftplan vid signering.",
+    omrade: "avtal",
+    textInnehall: ABT_06_ENTREPRENAD_MALL,
+  },
+  {
+    id: ENTREPRENAD_AVTAL_MALL_ID.AB04,
+    titel: "Entreprenadkontrakt AB 04",
+    filnamn: "Entreprenadkontrakt_AB04.txt",
+    beskrivning:
+      "Utförandeentreprenad AB 04 — separat från ABT 06. Tidsplan och lyftplan som bilagor.",
+    omrade: "avtal",
+    textInnehall: AB_04_ENTREPRENAD_MALL,
+  },
+  {
+    id: ENTREPRENAD_AVTAL_MALL_ID["ABK-09"],
+    titel: "Konsultkontrakt ABK 09",
+    filnamn: "Konsultkontrakt_ABK09.txt",
+    beskrivning:
+      "Konsult enligt ABK 09. Förening ifylld; konsult/entreprenör per projekt. BankID 2+2.",
+    omrade: "avtal",
+    textInnehall: ABK_09_KONSULT_MALL,
+  },
+  {
+    id: "bilaga-tidsplan-entreprenad",
+    titel: "Bilaga tidsplan entreprenad",
+    filnamn: "Bilaga_tidsplan_entreprenad.txt",
+    beskrivning:
+      "Milstolpar kopplade till ABT 06 eller AB 04 — levereras vid eller direkt efter kontrakt.",
+    omrade: "avtal",
+    textInnehall: TIDPLAN_ENTREPRENAD_BILAGA,
+  },
+  {
+    id: "bilaga-lyftplan-entreprenad",
+    titel: "Bilaga lyftplan entreprenad",
+    filnamn: "Bilaga_lyftplan_entreprenad.txt",
+    beskrivning:
+      "Lyft/betalplan — belopp ska spegla utfört arbete enligt tidsplanen.",
+    omrade: "avtal",
+    textInnehall: LYFTPLAN_ENTREPRENAD_BILAGA,
   },
   // ── Avtal ─────────────────────────────────────────────────────────────────
   {

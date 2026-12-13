@@ -1,4 +1,5 @@
 import {
+  hamtaNastaLagenhetsnummer,
   lagenhetsBasSidor,
   skapaLagenhetsDokumentId,
   skapaRenoveringsMapp,
@@ -17,8 +18,8 @@ const LEGACY_LAGENHETSARKIV_BASES = [
 
 export const LAGENHETSARKIV_EVENT = "lagenhetsarkiv-uppdaterad";
 
-export function lagenhetsarkivStorageKey(): string {
-  return foreningStorageKey(LAGENHETSARKIV_BASE);
+export function lagenhetsarkivStorageKey(foreningId?: string): string {
+  return foreningStorageKey(LAGENHETSARKIV_BASE, foreningId);
 }
 
 export type LagenhetsarkivState = {
@@ -123,24 +124,51 @@ export function skapaGrundmallDemoArkiv(): LagenhetsarkivState {
   };
 }
 
-export function skapaTomtLagenhetsarkiv(): LagenhetsarkivState {
+export function skapaTomLagenhet(
+  id: number,
+  lagenhetsnummer: string,
+  adress?: string,
+): ApartmentFolder {
   return {
-    apartments: [
-      {
-        id: 1,
-        lagenhetsnummer: "1001",
-        basePages: [...lagenhetsBasSidor],
-        folders: [],
-      },
-    ],
-    nextApartmentNumber: 1002,
+    id,
+    lagenhetsnummer,
+    basePages: [...lagenhetsBasSidor],
+    folders: [],
+    ...(adress?.trim() ? { adress: adress.trim() } : {}),
   };
+}
+
+export const MAX_LAGENHETER_I_REGISTER = 400;
+
+export function skapaLagenhetsarkivMedAntal(
+  antal: number,
+  opts?: { adress?: string },
+): LagenhetsarkivState {
+  const n = Math.min(
+    MAX_LAGENHETER_I_REGISTER,
+    Math.max(0, Math.floor(antal)),
+  );
+  const apartments: ApartmentFolder[] = Array.from({ length: n }, (_, i) =>
+    skapaTomLagenhet(i + 1, String(1001 + i), opts?.adress),
+  );
+  const sista = Number.parseInt(
+    apartments[apartments.length - 1]?.lagenhetsnummer ?? "1000",
+    10,
+  );
+  return {
+    apartments,
+    nextApartmentNumber: (Number.isFinite(sista) ? sista : 1001) + 1,
+  };
+}
+
+export function skapaTomtLagenhetsarkiv(): LagenhetsarkivState {
+  return skapaLagenhetsarkivMedAntal(1);
 }
 
 function normaliseraState(raw: unknown): LagenhetsarkivState | null {
   if (!raw || typeof raw !== "object") return null;
   const data = raw as Partial<LagenhetsarkivState>;
-  if (!Array.isArray(data.apartments) || data.apartments.length === 0) return null;
+  if (!Array.isArray(data.apartments)) return null;
   const nextApartmentNumber =
     typeof data.nextApartmentNumber === "number" && data.nextApartmentNumber > 0
       ? data.nextApartmentNumber
@@ -151,10 +179,12 @@ function normaliseraState(raw: unknown): LagenhetsarkivState | null {
   };
 }
 
-export function lasLagenhetsarkiv(): LagenhetsarkivState | null {
+export function lasLagenhetsarkiv(
+  foreningId?: string,
+): LagenhetsarkivState | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(lagenhetsarkivStorageKey());
+    const raw = localStorage.getItem(lagenhetsarkivStorageKey(foreningId));
     if (!raw) return null;
     return normaliseraState(JSON.parse(raw));
   } catch {
@@ -187,16 +217,113 @@ export function forsokMigreraLegacyLagenhetsarkiv(): LagenhetsarkivState | null 
 
 export function sparaLagenhetsarkiv(
   state: LagenhetsarkivState,
+  foreningId?: string,
 ): { ok: true } | { ok: false; error: import("@/lib/localStorage").LocalStorageSetError } {
   if (typeof window === "undefined") {
     return { ok: false, error: "unavailable" };
   }
   const result = safeSetLocalStorage(
-    lagenhetsarkivStorageKey(),
+    lagenhetsarkivStorageKey(foreningId),
     JSON.stringify(state),
   );
   if (result.ok) {
     window.dispatchEvent(new Event(LAGENHETSARKIV_EVENT));
   }
   return result;
+}
+
+/** Lägenhet som bara är en tom plats — kan tas bort när antalet minskas. */
+export function lagenhetSaknarInnehall(apartment: ApartmentFolder): boolean {
+  if (apartment.folders.length > 0) return false;
+  if (apartment.ombyggnadsavtal) return false;
+  if ((apartment.ombyggnadsavtalHistorik?.length ?? 0) > 0) return false;
+  if ((apartment.eldstader?.length ?? 0) > 0) return false;
+  if (apartment.lagenhetsRum) return false;
+  if (apartment.flakt) return false;
+  if (apartment.matbevis) return false;
+  const text = [
+    apartment.vaning,
+    apartment.antalRum,
+    apartment.antalKok,
+    apartment.antalBadrum,
+    apartment.antalWC,
+    apartment.boyta,
+    apartment.biyta,
+    apartment.uppmattYta,
+    apartment.golvyta,
+    apartment.andelstal,
+    apartment.ritning,
+    apartment.balkong,
+    apartment.kallareForrad,
+    apartment.pPlats,
+    apartment.lagenhetNotering,
+  ];
+  if (text.some((falt) => falt?.trim())) return false;
+  if ((apartment.installationer?.length ?? 0) > 0) return false;
+  return true;
+}
+
+/**
+ * Gör lägenhetsregistret lika långt som angivet antal.
+ * Tomma lägenheter läggs till eller tas bort. Lägenheter med uppgifter
+ * eller renoveringar lämnas kvar.
+ */
+export function synkaLagenhetsarkivTillAntal(
+  antal: number,
+  opts?: { foreningId?: string; adress?: string },
+): LagenhetsarkivState {
+  const n = Math.min(
+    MAX_LAGENHETER_I_REGISTER,
+    Math.max(0, Math.floor(antal)),
+  );
+  const befintlig = lasLagenhetsarkiv(opts?.foreningId);
+  if (!befintlig) {
+    const skapad = skapaLagenhetsarkivMedAntal(n, { adress: opts?.adress });
+    sparaLagenhetsarkiv(skapad, opts?.foreningId);
+    return skapad;
+  }
+  if (befintlig.apartments.length === n) return befintlig;
+
+  if (befintlig.apartments.length < n) {
+    const maxId = Math.max(...befintlig.apartments.map((a) => a.id), 0);
+    const maxNr = Math.max(
+      ...befintlig.apartments.map(
+        (a) => Number.parseInt(a.lagenhetsnummer, 10) || 0,
+      ),
+      1000,
+    );
+    const saknas = n - befintlig.apartments.length;
+    const tillagda = Array.from({ length: saknas }, (_, i) =>
+      skapaTomLagenhet(maxId + i + 1, String(maxNr + i + 1), opts?.adress),
+    );
+    const uppdaterad: LagenhetsarkivState = {
+      apartments: [...befintlig.apartments, ...tillagda],
+      nextApartmentNumber: Math.max(
+        befintlig.nextApartmentNumber,
+        hamtaNastaLagenhetsnummer([...befintlig.apartments, ...tillagda]),
+      ),
+    };
+    sparaLagenhetsarkiv(uppdaterad, opts?.foreningId);
+    return uppdaterad;
+  }
+
+  const apartments = [...befintlig.apartments];
+  while (apartments.length > n) {
+    let index = -1;
+    for (let i = apartments.length - 1; i >= 0; i -= 1) {
+      if (lagenhetSaknarInnehall(apartments[i])) {
+        index = i;
+        break;
+      }
+    }
+    if (index < 0) break;
+    apartments.splice(index, 1);
+  }
+  if (apartments.length === befintlig.apartments.length) return befintlig;
+  const uppdaterad: LagenhetsarkivState = {
+    apartments,
+    nextApartmentNumber: hamtaNastaLagenhetsnummer(apartments),
+  };
+  sparaLagenhetsarkiv(uppdaterad, opts?.foreningId);
+  return uppdaterad;
 }

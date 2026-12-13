@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { OppnaStangIkon } from "@/components/OppnaStangKnapp";
+import { ovkIntervallInformationsText } from "@/components/foreningsinformation/besiktning-upphandling";
+import { BesiktningAnbudMejlPanel } from "@/components/upphandling/BesiktningAnbudMejlPanel";
 import {
   ARENDE_STATUS_ETIKETTER,
   ARENDE_STATUS_FARGER,
   ENERGIKLASSER,
   FORENKLAD_EVENT,
   lasForenkladUpphandling,
-  ovkIntervallAr,
   radonKraverAtgard,
   skapaEgetArendeId,
   sparaForenkladUpphandling,
@@ -22,8 +23,8 @@ import {
   type OvkData,
   type RadonMatningData,
 } from "@/components/upphandling/forenklad-upphandling-lager";
-import { lasUnderhallsplanState } from "@/components/underhallsplan/underhallsplan-lager";
 import type { Grunduppgifter } from "@/components/underhallsplan/types";
+import { hamtaSynkadPlanGrund } from "@/lib/forening-grund-synk";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -218,12 +219,11 @@ interface OvkKortProps {
 }
 
 function OvkKort({ data, ventilationssystem, onChange }: OvkKortProps) {
-  const intervall = ovkIntervallAr(ventilationssystem);
   const v = ventilationssystem.trim();
   const sammanfattning = [
     v ? `Ventilation: ${v}` : null,
-    `OVK-intervall: ${intervall} år (Boverkets föreskrifter)`,
     data.nastaDatum ? `Nästa OVK: ${data.nastaDatum}` : null,
+    data.senastGodkantDatum ? `Senast godkänd: ${data.senastGodkantDatum}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -240,6 +240,9 @@ function OvkKort({ data, ventilationssystem, onChange }: OvkKortProps) {
       status={data.status}
       sammanfattning={sammanfattning}
     >
+      <div className="sm:col-span-2 rounded-lg border border-primary/25 bg-[#eef6f0]/80 px-3 py-2.5 text-xs leading-relaxed text-primary-dark whitespace-pre-line">
+        {ovkIntervallInformationsText(ventilationssystem)}
+      </div>
       <div>
         <label className={labelKlass}>Nästa OVK-datum</label>
         <input
@@ -277,11 +280,6 @@ function OvkKort({ data, ventilationssystem, onChange }: OvkKortProps) {
         notering={data.notering}
         onChange={set}
       />
-      <div className="sm:col-span-2 rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-xs text-muted">
-        OVK-intervall varierar beroende på ventilationssystem:{" "}
-        <strong>FT / FTX = 3 år</strong>, <strong>F / S / självdrag = 6 år</strong>{" "}
-        (Boverkets föreskrifter BFS 2011:16, OVK).
-      </div>
     </ArendeKort>
   );
 }
@@ -547,14 +545,15 @@ function GrunduppgifterRad({ grund }: { grund: Grunduppgifter }) {
         ))}
       </dl>
       <p className="mt-2 text-xs text-muted">
-        Fyll i grunduppgifter i{" "}
+        Uppgifterna synkas från föreningens registrering. Saknas något, komplettera
+        under{" "}
         <a
-          href="/forening/underhallsplan#grund"
+          href="/forening/uppgifter#grunduppgifter"
           className="text-primary-dark underline hover:no-underline"
         >
-          underhållsplanens steg 1
-        </a>{" "}
-        för att se fler uppgifter här.
+          grunduppgifter
+        </a>
+        .
       </p>
     </div>
   );
@@ -579,9 +578,9 @@ export function ForenadUpphandlingModul() {
     const laddad = lasForenkladUpphandling();
     setState(laddad);
 
-    const underhallsState = lasUnderhallsplanState();
-    if (underhallsState?.grund) {
-      setGrund(underhallsState.grund);
+    const synkadGrund = hamtaSynkadPlanGrund();
+    if (synkadGrund) {
+      setGrund(synkadGrund);
     }
     setHydrated(true);
 
@@ -649,6 +648,16 @@ export function ForenadUpphandlingModul() {
 
   return (
     <div className="space-y-6">
+      <p className="text-sm leading-relaxed text-muted">
+        Under varje kontroll kan ni skapa anbudsunderlag (FFU och anbudsformulär som
+        PDF) och mejla förfrågan till entreprenörer. Beställning till vinnande anbud
+        hanteras i Styrning och Dokument. Samma underlag finns även under{" "}
+        <a href="#kategori-ovk" className="font-medium text-primary-dark underline">
+          Fullständig upphandling → OVK
+        </a>
+        .
+      </p>
+
       {/* Fastighetsinformation */}
       {grund && <GrunduppgifterRad grund={grund} />}
 
@@ -663,11 +672,14 @@ export function ForenadUpphandlingModul() {
             ventilationssystem={grund?.ventilationssystem ?? ""}
             onChange={uppdateraOvk}
           />
+          <BesiktningAnbudMejlPanel kategoriNamn="OVK" />
           <EnergiKort
             data={state.energideklaration}
             onChange={uppdateraEnergi}
           />
+          <BesiktningAnbudMejlPanel kategoriNamn="Energideklaration" />
           <RadonKort data={state.radon} onChange={uppdateraRadon} />
+          <BesiktningAnbudMejlPanel kategoriNamn="Radonmätning" />
         </div>
       </div>
 

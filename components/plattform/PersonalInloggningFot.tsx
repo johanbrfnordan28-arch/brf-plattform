@@ -18,8 +18,8 @@ export function PersonalInloggningFot() {
             Personal · Styrelse-Navet
           </p>
           <p className="mt-1 max-w-xl text-sm text-muted">
-            Inloggning för oss som arbetar med sidan. Översikten över föreningar
-            är inte publik — endast behöriga personer kan logga in.
+            Inloggning för oss som arbetar med sidan. Efter inloggning kan ni
+            radera föreningar permanent från databasen här på förstasidan.
           </p>
         </div>
         <Link

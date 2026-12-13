@@ -1,5 +1,6 @@
 "use client";
 
+import { rensaLokalSession } from "@/lib/auth/lokal-session";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -115,7 +116,7 @@ export function PlattformDashboard() {
       fetch("/api/plattform/statistik"),
       fetch("/api/plattform/mejl-outbox"),
       fetch("/api/auth/mitt-losenord"),
-      fetch("/api/plattform/foreningar"),
+      fetch("/api/plattform/foreningar", { cache: "no-store" }),
       fetch("/api/plattform/mejl-status"),
     ]);
 
@@ -193,6 +194,7 @@ export function PlattformDashboard() {
   }, [ladda]);
 
   async function loggaUt() {
+    rensaLokalSession();
     await fetch("/api/auth/logout", { method: "POST" });
     window.location.href = PLATTFORM_LOGIN_PATH;
   }
@@ -320,6 +322,8 @@ export function PlattformDashboard() {
         onReload={ladda}
       />
 
+      <PlattformOffertPanel />
+
       <PlattformAnvandarePanel />
 
       <PlattformGdprPanel />
@@ -337,8 +341,6 @@ export function PlattformDashboard() {
           <InternNavetUpphandlingPanel kravBankId={false} />
         </div>
       </section>
-
-      <PlattformOffertPanel />
 
       <PlattformBjudInForeningPanel />
 
