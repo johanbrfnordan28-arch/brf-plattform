@@ -9,6 +9,13 @@ import {
   type ProjektTidsplan,
 } from "@/components/projekt/tidsplan";
 import { foreningStorageKey } from "@/lib/foreningStorage";
+import { arDeladFil, type DeladFil } from "@/lib/forening-fil-lagring";
+import {
+  normaliseraProjektEtapper,
+  type ProjektEtapp,
+} from "@/components/projekt/projekt-etapper";
+
+export type { ProjektEtapp };
 
 export type { ProjektTidsplan };
 
@@ -98,7 +105,8 @@ export const standardUndermappar: UndermappDefinition[] = [
   {
     id: "utvardering",
     titel: "Utvärdering",
-    beskrivning: "Utvärdering av entreprenör och projektutfall.",
+    beskrivning:
+      "Payback och nytta — spara uppföljning (före/efter), Excel och entreprenörsutvärdering.",
     ärStandard: true,
   },
   {
@@ -146,11 +154,36 @@ export const standardUndermappar: UndermappDefinition[] = [
   },
 ];
 
+export type ProjektDokumentKalla = "upload" | "bank" | "foreningsdokument";
+
 export type ProjektDokument = {
   id: string;
   filnamn: string;
   uppladdad: string;
+  kalla?: ProjektDokumentKalla;
+  bankId?: string;
+  foreningsDokumentId?: string;
+  /** Uppladdad fil i föreningens fillagring — kan visas på flera ställen. */
+  fil?: DeladFil;
 };
+
+function normaliseraProjektDokument(d: ProjektDokument): ProjektDokument {
+  const kalla =
+    d.kalla === "bank" ||
+    d.kalla === "foreningsdokument" ||
+    d.kalla === "upload"
+      ? d.kalla
+      : undefined;
+  return {
+    id: d.id,
+    filnamn: d.filnamn,
+    uppladdad: d.uppladdad,
+    ...(kalla ? { kalla } : {}),
+    ...(d.bankId ? { bankId: d.bankId } : {}),
+    ...(d.foreningsDokumentId ? { foreningsDokumentId: d.foreningsDokumentId } : {}),
+    ...(arDeladFil(d.fil) ? { fil: d.fil } : {}),
+  };
+}
 
 export type UndermappState = {
   öppen: boolean;
@@ -176,6 +209,13 @@ export type Projekt = {
   /** Standard + egna undermappar */
   mappDefinitioner: UndermappDefinition[];
   mappar: Record<string, UndermappState>;
+  /** Vald entreprenör för projektet — fylls in i avtal från dokumentbanken. */
+  entreprenorNamn?: string;
+  entreprenorOrgNr?: string;
+  entreprenorKontakt?: string;
+  entreprenorEpost?: string;
+  /** Etappindelning — bestäms vid projektstart (en egenkontroll kan avse en etapp). */
+  etapper?: ProjektEtapp[];
 };
 
 export type { ProjektStorlek };
@@ -216,7 +256,7 @@ function normaliseraMappar(raw: Projekt): {
     if (befintlig) {
       mappar[def.id] = {
         öppen: befintlig.öppen ?? false,
-        dokument: befintlig.dokument ?? [],
+        dokument: (befintlig.dokument ?? []).map(normaliseraProjektDokument),
       };
     }
   }
@@ -236,6 +276,7 @@ export function normaliseraProjekt(raw: Projekt): Projekt {
     ),
     garantibesiktning: normaliseraGarantibesiktning(raw.garantibesiktning),
     tidsplan: normaliseraProjektTidsplan(raw.tidsplan),
+    etapper: normaliseraProjektEtapper(raw.etapper),
     mappDefinitioner,
     mappar,
   };
@@ -247,6 +288,7 @@ export function skapaTomtProjekt(input: {
   beskrivning: string;
   storlek?: ProjektStorlek;
   klaraChecklistaPunkter?: string[];
+  etapper?: ProjektEtapp[];
 }): Projekt {
   const mappDefinitioner = [...standardUndermappar];
   const storlek = input.storlek ?? "litet";
@@ -262,6 +304,7 @@ export function skapaTomtProjekt(input: {
     klaraChecklistaPunkter: input.klaraChecklistaPunkter ?? [],
     garantibesiktning: normaliseraGarantibesiktning(),
     tidsplan: normaliseraProjektTidsplan(),
+    etapper: input.etapper ?? [],
     mappDefinitioner,
     mappar: skapaTomUndermappar(mappDefinitioner),
   });

@@ -1,7 +1,9 @@
 import { standardUnderhallIntervallAr } from "@/components/underhallsplan/underhall-intervall";
 import { standardAvskrivningAr } from "@/components/underhallsplan/komponent-avskrivning";
+import { komponentTypNamn } from "@/components/underhallsplan/tak-enheter";
 import {
   formateraFonsterDorrPoster,
+  normaliseraDorrPost,
   normaliseraFonsterDorrPost,
   type FonsterDorrPost,
 } from "@/components/underhallsplan/fonster-dorrar";
@@ -11,6 +13,25 @@ import {
   skapaTomFasadAtgardData,
   type FasadAtgardData,
 } from "@/components/underhallsplan/fasad-atgard";
+import {
+  normaliseraFasadSidaMaterialPoster,
+  type FasadSidaMaterialPost,
+  type FasadSidaMaterialRegister,
+} from "@/components/underhallsplan/fasad-sidor-material";
+import {
+  beraknaFasadSockelTotalKvm,
+  normaliseraFasadSockelPoster,
+  type FasadSockelRegister,
+  type FasadSockelSegment,
+} from "@/components/underhallsplan/fasad-sockel";
+import {
+  formateraTakBelaggning,
+  migreraTakBelaggningFranDeltyper,
+  normaliseraTakBelaggningData,
+  skapaTomTakBelaggningRegister,
+  valdaDeltyperFranTakBelaggning,
+  type TakBelaggningData,
+} from "@/components/underhallsplan/tak-belaggning";
 import {
   formateraLokalInventar,
   skapaTomLokalInventar,
@@ -34,15 +55,44 @@ import {
   type VvsRadiatorData,
 } from "@/components/underhallsplan/vvs-radiatorer";
 import {
-  formateraVarmestamPoster,
+  formateraVarmestammarData,
+  normaliseraVarmestammarData,
+  normaliseraVarmestamPost,
+  skapaTomVarmestammarData,
+  skapaTomVarmestamPost,
+  varmestamFranVvsVarmeStam,
   VARMESTAMMAR_UNDERKOMPONENT_ID,
+  type VarmestammarData,
   type VarmestamPost,
 } from "@/components/underhallsplan/varmestammar";
 import {
   formateraStamventilPoster,
+  normaliseraStamventilPoster,
   STAMVENTILER_UNDERKOMPONENT_ID,
   type StamventilPost,
 } from "@/components/underhallsplan/stamventiler";
+import {
+  formateraKallareRumPoster,
+  KALLARE_RUM_UNDERKOMPONENT_ID,
+  normaliseraKallareRumPoster,
+  skapaTomKallareInnehallPost,
+  skapaTomKallareRumPost,
+  type KallareRumPost,
+} from "@/components/underhallsplan/kallare-rum";
+import {
+  formateraUndercentral,
+  normaliseraUndercentralData,
+  skapaTomUndercentralData,
+  undercentralValdaSystemId,
+  UNDERCENTRAL_UNDERKOMPONENT_ID,
+  type UndercentralData,
+} from "@/components/underhallsplan/undercentral";
+import {
+  formateraVvsVarmeStammar,
+  normaliseraVvsVarmeStammar,
+  VVS_VARME_UNDERKOMPONENT_ID,
+  type VvsVarmeStam,
+} from "@/components/underhallsplan/vvs-varme";
 import {
   formateraVvsStambyte,
   normaliseraVvsStambyteData,
@@ -52,10 +102,7 @@ import {
   type VvsStambyteData,
 } from "@/components/underhallsplan/vvs-stambyte";
 import {
-  formateraMedlemstakterrass,
   MEDLEMS_TAKTERRASS_UNDERKOMPONENT_ID,
-  normaliseraMedlemstakterrassData,
-  skapaTomMedlemstakterrassData,
   type MedlemstakterrassData,
 } from "@/components/underhallsplan/medlemstakterrass";
 import {
@@ -67,12 +114,21 @@ import {
   type TakfonsterRegister,
 } from "@/components/underhallsplan/takfonster";
 import {
-  formateraTakterrass,
-  normaliseraTakterrassData,
-  skapaTomTakterrassData,
+  formateraTakterrassLista,
+  normaliseraTakterrassPoster,
+  skapaTomTakterrassPost,
   TAKTERRASS_UNDERKOMPONENT_ID,
   type TakterrassData,
+  type TakterrassPost,
+  type TakterrassRegister,
 } from "@/components/underhallsplan/takterrass";
+import {
+  formateraMedlemstakterrassLista,
+  normaliseraMedlemstakterrassPoster,
+  skapaTomMedlemstakterrassPost,
+  type MedlemstakterrassPost,
+  type MedlemstakterrassRegister,
+} from "@/components/underhallsplan/medlemstakterrass";
 import {
   formateraTvattstugaPoster,
   skapaTomTvattstugaPost,
@@ -85,8 +141,10 @@ import {
   BALKONGER_UNDERKOMPONENT_ID,
   LEGACY_BALKONGANSLUTNING_ID,
   normaliseraBalkongPost,
+  normaliseraEgnaBalkongTyper,
   skapaTomBalkongPost,
   type BalkongPost,
+  type EgnaBalkongTypDef,
 } from "@/components/underhallsplan/balkonger";
 import {
   formateraHissPoster,
@@ -106,6 +164,11 @@ import {
   synkaLegacyVentilationDeltyper,
 } from "@/components/underhallsplan/grunduppgifter-val";
 import {
+  normaliseraMattPartier,
+  vardeFranMattPartier,
+  type UnderkomponentMattParti,
+} from "@/components/underhallsplan/underkomponent-matt-partier";
+import {
   formateraBrandskyddBranddorrar,
   formateraBrandskyddSba,
   normaliseraBrandskyddBranddorrarData,
@@ -119,6 +182,16 @@ import {
   type BrandskyddBranddorrarData,
   type BrandskyddSbaData,
 } from "@/components/underhallsplan/brandskydd";
+import {
+  beraknaStommeKomponentvarde,
+  formateraStommeSammanstallning,
+  normaliseraStommeData,
+  stommeHarInnehall,
+  tomStommeData,
+  STOMME_UNDERKOMPONENT_ID,
+  type StommeData,
+  type StommeRegister,
+} from "@/components/underhallsplan/stomme";
 
 export {
   TVATTSTUGA_UNDERKOMPONENT_ID,
@@ -132,6 +205,7 @@ export {
   BRANDDORRAR_UNDERKOMPONENT_ID,
   UTRYMNING_UNDERKOMPONENT_ID,
   ROKGAS_UNDERKOMPONENT_ID,
+  STOMME_UNDERKOMPONENT_ID,
 };
 
 /** Mått för underkomponenter — antal, yta eller längd. */
@@ -148,7 +222,11 @@ export type UnderkomponentDetaljPanel =
   | "vvs-radiatorer"
   | "varmestammar-lista"
   | "stamventiler-lista"
+  | "injusteringsunderlag"
+  | "kallare-rum"
   | "vvs-stambyte"
+  | "vvs-varme"
+  | "undercentral"
   | "tvattstuga-lista"
   | "balkong-lista"
   | "hiss-lista"
@@ -158,8 +236,11 @@ export type UnderkomponentDetaljPanel =
   | "takfonster-lista"
   | "p-platser-val"
   | "fasadmaterial-val"
+  | "fasad-sockel-val"
+  | "takbelaggning-val"
   | "brandskydd-sba"
-  | "brandskydd-branddorrar";
+  | "brandskydd-branddorrar"
+  | "stomme-val";
 
 export type {
   LokalTypId,
@@ -334,8 +415,10 @@ export type UnderkomponentDefinition = {
   ytskiktGrupp?: YtskiktGruppId;
   /** Gäller lokal-inventar (cykelförråd, soprum) */
   lokalTyp?: LokalTypId;
-  /** Döljs i steg 2 (utförda arbeten) men finns kvar i komponentregistret / planering. */
+  /** Döljs i utförda arbeten men finns kvar i komponentregistret / planering. */
   doldIRenoveringshistorik?: boolean;
+  /** Visuell grupp, t.ex. Taksäkerhet under Tak. */
+  grupp?: string;
 };
 
 /** Besiktning efter utfört arbete på underkomponenten. */
@@ -375,6 +458,11 @@ export type UnderkomponentRad = {
   /** Ansvarstid i år (branschvanligt ca 10). */
   underhallAnsvarAr?: string;
   underhallBesiktning?: UnderhallBesiktningStatus | "";
+  /**
+   * false = borttagen i fastighetens delar. Saknas = med i planen.
+   * Borttagna underdelar visas inte i senare steg.
+   */
+  medIPlan?: boolean;
   /** Planerat underhåll — kan fyllas i senare */
   underhallNastaAr?: string;
   underhallIntervallAr?: string;
@@ -428,7 +516,7 @@ import type {
 
 export type { FasadAtgardPrisRegister, FasadAtgardPrisRegisterMap };
 
-export type VarmestammarRegister = Record<string, VarmestamPost[]>;
+export type VarmestammarRegister = Record<string, VarmestammarData>;
 
 export type StamventilerRegister = Record<string, StamventilPost[]>;
 
@@ -446,9 +534,7 @@ export type HissRegister = Record<string, HissPost[]>;
 
 export type VentilationExtraRegister = Record<string, VentilationExtraPost[]>;
 
-export type TakterrassRegister = Record<string, TakterrassData>;
-
-export type MedlemstakterrassRegister = Record<string, MedlemstakterrassData>;
+export type { TakterrassRegister, MedlemstakterrassRegister };
 
 export type BrandskyddSbaRegister = Record<string, BrandskyddSbaData>;
 export type BrandskyddBranddorrRegister = Record<string, BrandskyddBranddorrarData>;
@@ -461,6 +547,10 @@ export type KomponentDetaljData = {
   fonsterDorrRegister?: FonsterDorrRegister;
   /** Planerade fasadåtgärder per underkomponent-id (fasadmaterial) */
   fasadAtgardRegister?: FasadAtgardRegister;
+  /** Material per väderstreck och hus (fasadmaterial) */
+  fasadSidaMaterialRegister?: FasadSidaMaterialRegister;
+  /** Sockelpartier med höjd och löpmeter (sockel) */
+  fasadSockelRegister?: FasadSockelRegister;
   /** Prissättning per fasadåtgärd (kvm/st/total). */
   fasadAtgardPrisRegister?: FasadAtgardPrisRegisterMap;
   /** Underhållstillfällen (tak, fönster m.fl.) per underkomponent-id. */
@@ -477,14 +567,27 @@ export type KomponentDetaljData = {
   varmestammarRegister?: VarmestammarRegister;
   /** Stamventiler per underkomponent-id */
   stamventilerRegister?: StamventilerRegister;
+  /** Sparat injusteringsunderlag (textsnapshot) per underkomponent-id */
+  injusteringsunderlagRegister?: Record<
+    string,
+    import("@/components/underhallsplan/injusteringsunderlag").InjusteringsunderlagSnapshot
+  >;
+  /** Rum och utrymmen i källaren per underkomponent-id */
+  kallareRumRegister?: Record<string, KallareRumPost[]>;
   /** Stambyte badrum per underkomponent-id */
   vvsStambyteRegister?: VvsStambyteRegister;
+  /** Värmestammar (grundmall) per underkomponent-id under VVS */
+  vvsVarmeRegister?: Record<string, VvsVarmeStam[]>;
+  /** Undercentral (huvudsystem m.m.) per underkomponent-id */
+  undercentralRegister?: Record<string, UndercentralData>;
   /** P-platser per underkomponent-id */
   pPlatserRegister?: PPlatserRegister;
   /** Tvättstugor per underkomponent-id */
   tvattstugaRegister?: TvattstugaRegister;
   /** Balkonger per underkomponent-id */
   balkongRegister?: BalkongRegister;
+  /** Föreningsspecifika balkongtyper (mall styr delar och golv) */
+  egnaBalkongTyper?: EgnaBalkongTypDef[];
   /** Hissar per underkomponent-id (Trapphus) */
   hissRegister?: HissRegister;
   /** Egna hissmärken (Trapphus) */
@@ -497,16 +600,32 @@ export type KomponentDetaljData = {
   medlemstakterrassRegister?: MedlemstakterrassRegister;
   /** Takfönster per underkomponent-id */
   takfonsterRegister?: TakfonsterRegister;
+  /** Flera mätvärden per enkel underkomponent (nock, ränndal m.m.) i steg 2 */
+  mattPartierRegister?: Record<string, UnderkomponentMattParti[]>;
+  /** Takbeläggning per underkomponent-id (takyta) */
+  takBelaggningRegister?: import("@/components/underhallsplan/tak-belaggning").TakBelaggningRegister;
   /** SBA per underkomponent-id (Brandskydd) */
   brandskyddSbaRegister?: BrandskyddSbaRegister;
   /** Branddörrar per underkomponent-id (Brandskydd) */
   brandskyddBranddorrRegister?: BrandskyddBranddorrRegister;
+  /** Stomme och grund — konstruktionsdelar, anskaffning, FAR och skick */
+  stommeRegister?: StommeRegister;
   /** Enkel vy: klumpsumma yta/kostnad utan underkomponentlista. */
   enkelKlumpsummaLage?: boolean;
   /** Visa full underkomponentlista (motverkar enkel vy). */
   visaUnderkomponenterLista?: boolean;
   /** Planerad kostnad klumpsumma när komponent saknar huvudyta-rad. */
   klumpsummaPlaneradKostnadKr?: string;
+  /** Tak — vilka hus (grunduppgifter) som ingår i taket. */
+  takHusIds?: string[];
+  takAdress?: string;
+  /** Valfri benämning, t.ex. huvudtak. */
+  takBenamning?: string;
+  /** Material, dimension och kulör per takkomponent-id. */
+  takKomponentDetaljer?: Record<
+    string,
+    { material?: string; dimension?: string; kulor?: string }
+  >;
 };
 
 export type KomponentMall = {
@@ -516,6 +635,8 @@ export type KomponentMall = {
   underkomponenter: UnderkomponentDefinition[];
   /** Standard true — sätt false om endast fördefinierade deltyper ska gälla */
   tillatEgenDeltyp?: boolean;
+  /** Visas vid materialvalet, t.ex. att flera takmaterial kan väljas. */
+  deltypHjalp?: string;
 };
 
 export const måttenhetEtiketter: Record<Måttenhet, { etikett: string; enhet: string }> = {
@@ -524,14 +645,48 @@ export const måttenhetEtiketter: Record<Måttenhet, { etikett: string; enhet: s
   löpmeter: { etikett: "Löpmeter", enhet: "m" },
 };
 
+/** Utvändiga och invändiga huvuddelar — steg 2. Övriga steg läser samma lista. */
+/** Visningsnamn. Lagringsnyckeln behålls så sparade planer fortsätter att gälla. */
+const FASTIGHETSDEL_VISNINGSNAMN: Record<string, string> = {
+  /** Äldre separat huvuddel — flyttad in under VVS. */
+  Värmecentral: "Uppvärmning (flyttad till VVS)",
+};
+
+export function fastighetsdelVisningsnamn(namn: string): string {
+  return FASTIGHETSDEL_VISNINGSNAMN[namn] ?? namn;
+}
+
+export const fastighetsdelGrupper = [
+  {
+    id: "utvandigt",
+    titel: "Utvändigt",
+    komponenter: ["Tak", "Fönster", "Dörrar", "Fasad", "Balkonger", "Mark och gård"],
+  },
+  {
+    id: "invandigt",
+    titel: "Invändigt",
+    komponenter: [
+      "Stomme",
+      "Trapphus",
+      "Källare",
+      "VVS",
+      "Ventilation",
+      "Elcentral",
+      "Brandskydd",
+      "Styr och övervakning",
+      "Komplement byggnad och P-platser",
+    ],
+  },
+] as const;
+
 export const foreslagnaKomponenter = [
   "Stomme",
   "Fasad",
   "Fönster",
+  "Dörrar",
   "Tak",
   "Trapphus",
   "VVS",
-  "Värmecentral",
   "Ventilation",
   "Elcentral",
   "Balkonger",
@@ -541,6 +696,23 @@ export const foreslagnaKomponenter = [
   "Mark och gård",
   "Komplement byggnad och P-platser",
 ] as const;
+
+/**
+ * Standarddelar som inte är borttagna följer med i hela planen.
+ * Egna tillagda delar behålls. Borttagna kommer inte tillbaka förrän de läggs till.
+ */
+export function kompletteraAktivaFastighetsdelar(
+  aktiva: string[],
+  borttagna: string[],
+): string[] {
+  const dolda = new Set(borttagna);
+  const standard = new Set<string>(foreslagnaKomponenter);
+  const med = [
+    ...foreslagnaKomponenter.filter((namn) => !dolda.has(namn)),
+    ...aktiva.filter((namn) => !dolda.has(namn) && !standard.has(namn)),
+  ];
+  return [...new Set(med)];
+}
 
 export const GAMLA_GARAGE_CARPORT_NAMN = "Garage / carport";
 export const KOMPLEMENT_BYGGNAD_NAMN = "Komplement byggnad och P-platser";
@@ -560,7 +732,8 @@ const komponentMallar: Record<string, KomponentMall> = {
         etikett: "Stomme och grund",
         defaultMåttenhet: "kvm",
         måttHint:
-          "FAR: stomme och grund är den största komponenten (ca 60–70 % av anskaffningsvärdet). Ange boarea eller bruttoarea som underlag.",
+          "Samlad komponent för bärande stomme och grund. FAR ca 60–70 % av byggnadens anskaffningsvärde (förslag 65 %). Fasadbeklädnad och icke bärande väggar registreras separat.",
+        detaljPanel: "stomme-val",
       },
     ],
   },
@@ -588,6 +761,8 @@ const komponentMallar: Record<string, KomponentMall> = {
     deltyper: [
       { id: "tunnputs", etikett: "Tunnputs" },
       { id: "puts", etikett: "Puts" },
+      { id: "kalkputs", etikett: "Kalkputs / kalkcement" },
+      { id: "silikatputs", etikett: "Silikatputs" },
       { id: "tegel", etikett: "Tegel" },
       { id: "tegel-putsband", etikett: "Tegel med putsband" },
       { id: "tra", etikett: "Trä" },
@@ -598,17 +773,40 @@ const komponentMallar: Record<string, KomponentMall> = {
       {
         id: "fasadmaterial",
         etikett: "Fasadmaterial",
+        grupp: "Fasadytor",
         defaultMåttenhet: "kvm",
         måttHint:
           "Material, planerad åtgärd (putsreparation, ommålning m.m.) och total fasadarea.",
         detaljPanel: "fasadmaterial-val",
       },
-      { id: "sockel", etikett: "Sockel", defaultMåttenhet: "löpmeter", måttHint: "Sockelns omfattning.", doldIRenoveringshistorik: true },
+      {
+        id: "sockel",
+        etikett: "Sockel",
+        grupp: "Fasadytor",
+        defaultMåttenhet: "kvm",
+        måttHint:
+          "Flera partier med sockelhöjd (mm) och löpmeter — yta i m² beräknas automatiskt.",
+        detaljPanel: "fasad-sockel-val",
+        doldIRenoveringshistorik: true,
+      },
+    ],
+  },
+  Dörrar: {
+    namn: "Dörrar",
+    deltypSektionTitel: "Dörrar — material / typ",
+    deltyper: [
+      { id: "ek", etikett: "Ekdörr" },
+      { id: "malad-tra", etikett: "Målad trädörr" },
+      { id: "aluminium", etikett: "Aluminiumdörr" },
+      { id: "plat", etikett: "Plåtdörr" },
+    ],
+    underkomponenter: [
       {
         id: "dorrar",
         etikett: "Dörrar",
         defaultMåttenhet: "antal",
-        måttHint: "Modulmått, material och antal — öppna för att registrera.",
+        måttHint:
+          "Modulmått (dm), material och antal per rad — lägg till flera rader vid olika storlekar.",
         detaljPanel: "dorr-lista",
       },
     ],
@@ -628,7 +826,15 @@ const komponentMallar: Record<string, KomponentMall> = {
         etikett: "Fönster",
         defaultMåttenhet: "antal",
         måttHint:
-          "Modulmått, material, antal — samt adress och läge (norr, söder, gård m.m.).",
+          "Modulmått bredd×höjd (dm), material, antal — samt adress och läge.",
+        detaljPanel: "fonster-lista",
+      },
+      {
+        id: "balkongdorrar",
+        etikett: "Balkongdörrar",
+        defaultMåttenhet: "antal",
+        måttHint:
+          "Modulmått bredd×höjd (dm), material och antal — flera rader vid olika storlekar.",
         detaljPanel: "fonster-lista",
       },
     ],
@@ -636,34 +842,118 @@ const komponentMallar: Record<string, KomponentMall> = {
   Tak: {
     namn: "Tak",
     deltypSektionTitel: "Takbeläggning / typ",
-    deltyper: [
-      { id: "bandlaggd-plat", etikett: "Bandlagd plåttak" },
-      { id: "korrugerad-plat", etikett: "Korrugerad plåt" },
-      { id: "tegel", etikett: "Tegel" },
-      { id: "papp", etikett: "Papp" },
-    ],
+    tillatEgenDeltyp: false,
+    deltyper: [],
     underkomponenter: [
       {
         id: "takyta",
         etikett: "Takytor (beläggning)",
+        grupp: "Takbeläggning",
         defaultMåttenhet: "kvm",
+        detaljPanel: "takbelaggning-val",
         måttHint:
-          "Total takyta i m² — kan mätas med Google Earth eller kartstöd i bildstöd (steg 5).",
+          "Ett takparti per ytskikt — takform, material (tegel, plåt, koppar m.m.), yta och kulör. Total takyta i m² summeras automatiskt.",
       },
-      { id: "skorsten", etikett: "Skorstenar", defaultMåttenhet: "antal", måttHint: "Antal skorstenar." },
-      { id: "ventilationshuv", etikett: "Ventilationshuvor", defaultMåttenhet: "antal", måttHint: "Antal ventilationshuvor." },
-      { id: "takkupa", etikett: "Takkupor", defaultMåttenhet: "antal", måttHint: "Antal takkupor — eller kvm." },
+      {
+        id: "nock",
+        etikett: "Nock",
+        grupp: "Takbeläggning",
+        defaultMåttenhet: "löpmeter",
+        måttHint: "Löpmeter nock — främst vid tegeltak.",
+      },
+      {
+        id: "hangrannor",
+        etikett: "Hängrännor",
+        grupp: "Avvattning",
+        defaultMåttenhet: "löpmeter",
+        måttHint: "Löpmeter hängränna — ange material och dimension vid behov.",
+      },
+      {
+        id: "stupror",
+        etikett: "Stuprör",
+        grupp: "Avvattning",
+        defaultMåttenhet: "löpmeter",
+        måttHint: "Löpmeter eller antal stuprör.",
+      },
+      {
+        id: "takbrunnar",
+        etikett: "Takbrunnar",
+        grupp: "Avvattning",
+        defaultMåttenhet: "antal",
+        måttHint: "Antal takbrunnar.",
+      },
+      {
+        id: "ranndal",
+        etikett: "Ränndalar",
+        grupp: "Avvattning",
+        defaultMåttenhet: "löpmeter",
+        måttHint: "Löpmeter ränndal — främst vid tegeltak.",
+      },
+      {
+        id: "platbeslag",
+        etikett: "Plåtbeslag",
+        grupp: "Beslag",
+        defaultMåttenhet: "löpmeter",
+        måttHint: "Löpmeter plåtbeslag (fotplåt, vindskiva m.m.).",
+      },
+      {
+        id: "takstegar",
+        etikett: "Takstegar",
+        grupp: "Taksäkerhet",
+        defaultMåttenhet: "antal",
+        måttHint: "Antal takstegar.",
+      },
+      {
+        id: "takbryggor",
+        etikett: "Takbryggor",
+        grupp: "Taksäkerhet",
+        defaultMåttenhet: "löpmeter",
+        måttHint: "Löpmeter takbrygga.",
+      },
+      {
+        id: "snoras-skydd",
+        etikett: "Snörasskydd",
+        grupp: "Taksäkerhet",
+        defaultMåttenhet: "löpmeter",
+        måttHint: "Löpmeter snörasskydd.",
+      },
+      {
+        id: "takluckor",
+        etikett: "Takluckor",
+        grupp: "Taköppningar",
+        defaultMåttenhet: "antal",
+        måttHint: "Antal takluckor.",
+      },
+      { id: "skorsten", etikett: "Skorstenar", grupp: "Takinstallationer", defaultMåttenhet: "antal", måttHint: "Antal skorstenar." },
+      { id: "ventilationshuv", etikett: "Ventilationshuvar", grupp: "Takinstallationer", defaultMåttenhet: "antal", måttHint: "Antal ventilationshuvar." },
+      {
+        id: "genomforingar",
+        etikett: "Genomföringar",
+        grupp: "Takinstallationer",
+        defaultMåttenhet: "antal",
+        måttHint: "Antal övriga genomföringar i taket.",
+      },
+      {
+        id: "avluftning-avlopp",
+        etikett: "Avluftning avlopp",
+        grupp: "Takinstallationer",
+        defaultMåttenhet: "antal",
+        måttHint: "Antal avluftningar för avlopp genom taket.",
+      },
+      { id: "takkupa", etikett: "Takkupor", grupp: "Taköppningar", defaultMåttenhet: "antal", måttHint: "Antal takkupor — eller kvm." },
       {
         id: TAKFONSTER_UNDERKOMPONENT_ID,
         etikett: "Takfönster",
+        grupp: "Taköppningar",
         defaultMåttenhet: "antal",
         måttHint:
-          "Del 1 singelfönster och del 2 kombinationer (flera i rad). Prissätt per styck respektive per kombination.",
+          "Välj Velux-storlek och antal. Del 1 är singelfönster, del 2 är kombinationer med flera fönster i rad.",
         detaljPanel: "takfonster-lista",
       },
       {
         id: TAKTERRASS_UNDERKOMPONENT_ID,
         etikett: "Gemensam takterrass",
+        grupp: "Takterrasser",
         defaultMåttenhet: "kvm",
         måttHint:
           "Väggar, klinkergolv och sockel, tätskikt utomhus, golvbrunn och breddavlopp.",
@@ -672,6 +962,7 @@ const komponentMallar: Record<string, KomponentMall> = {
       {
         id: MEDLEMS_TAKTERRASS_UNDERKOMPONENT_ID,
         etikett: "Medlemstakterrass",
+        grupp: "Takterrasser",
         defaultMåttenhet: "kvm",
         måttHint:
           "Terrass som tillhör lägenhet — väggar, golv, tätskikt och avvattning. Ingen el.",
@@ -787,18 +1078,20 @@ const komponentMallar: Record<string, KomponentMall> = {
         ytskiktGrupp: "kallare-ytskikt",
       },
       {
+        id: KALLARE_RUM_UNDERKOMPONENT_ID,
+        etikett: "Rum och utrymmen",
+        defaultMåttenhet: "antal",
+        måttHint:
+          "Placering per rum (skyddsrum, barnvagnsförråd m.m.) med innehåll — armaturer, träförråd, gallerförråd. Filtrerbar sammanställning.",
+        detaljPanel: "kallare-rum",
+      },
+      {
         id: "forrad",
         etikett: "Förråd",
         defaultMåttenhet: "antal",
         måttHint:
-          "Väggar, golv och tak — samt galler eller träväggar mellan förråd (samma upplägg som soprum).",
+          "Väggar, golv och tak — samt galler eller träväggar. Kan också registreras per rum under Rum och utrymmen.",
         detaljPanel: "lokal-komplement-val",
-      },
-      {
-        id: "belysning",
-        etikett: "Belysning",
-        defaultMåttenhet: "antal",
-        måttHint: "Antal armaturer i källaren.",
       },
       {
         id: TVATTSTUGA_UNDERKOMPONENT_ID,
@@ -837,16 +1130,70 @@ const komponentMallar: Record<string, KomponentMall> = {
   },
   VVS: {
     namn: "VVS",
-    deltypSektionTitel: "Värmedistribution",
-    deltyper: [
-      { id: "fjarrvarme", etikett: "Fjärrvärme" },
-      { id: "egen-central", etikett: "Egen värmecentral i huset" },
-      { id: "blandat", etikett: "Blandat / delar av hus" },
-    ],
+    deltypSektionTitel: "Värmesystem",
+    deltypHjalp:
+      "Huvudsystem och komplement väljs under Undercentral — inte här.",
+    tillatEgenDeltyp: false,
+    deltyper: [],
     underkomponenter: [
+      {
+        id: UNDERCENTRAL_UNDERKOMPONENT_ID,
+        etikett: "Undercentral",
+        grupp: "Uppvärmning",
+        defaultMåttenhet: "antal",
+        måttHint:
+          "Oftast en undercentral per hus. Välj huvudsystem i listan och kompletterande återvinning (t.ex. bergvärme, sol, frånluftsåtervinning). Horisontell stamledning och stamventiler läggs under Värmestammar.",
+        detaljPanel: "undercentral",
+      },
+      {
+        id: VARMESTAMMAR_UNDERKOMPONENT_ID,
+        etikett: "Värmestammar",
+        grupp: "Uppvärmning",
+        defaultMåttenhet: "löpmeter",
+        måttHint:
+          "Välj tvårörs- eller enrörssystem. Registrera horisontella fördelningsledningar och stampar (VS-01-T/R). Rördimension, material och status — inte automatiskt byte efter ålder.",
+        detaljPanel: "varmestammar-lista",
+      },
+      {
+        id: "radiatorer",
+        etikett: "Radiatorer — ventiler och rör",
+        grupp: "Uppvärmning",
+        defaultMåttenhet: "antal",
+        måttHint:
+          "Systemnivå: termostat, radiatorventil, koppel och packbox. Rörsystem (en-/tvårör) anges under Värmestammar. Radiatorstorlek och antal per stam anges där.",
+        detaljPanel: "vvs-radiatorer",
+      },
+      {
+        id: STAMVENTILER_UNDERKOMPONENT_ID,
+        etikett: "Stamventiler (extra inventering)",
+        grupp: "Uppvärmning",
+        defaultMåttenhet: "antal",
+        måttHint:
+          "Valfri extralista. Tillopps- och returventil med bild anges per stam under Värmestammar — använd den i första hand.",
+        detaljPanel: "stamventiler-lista",
+      },
+      {
+        id: "injusteringsunderlag",
+        etikett: "Injusteringsunderlag",
+        grupp: "Uppvärmning",
+        defaultMåttenhet: "antal",
+        måttHint:
+          "Sammanställning för injustering: undercentral, horisontell stamledning, stamhöjd per våning, radiatorstorlek, golvyta och rumvolym. Kan sparas och lämnas till konsult.",
+        detaljPanel: "injusteringsunderlag",
+      },
+      {
+        id: "stambyte",
+        etikett: "Stambyte",
+        grupp: "Avlopp och stammar",
+        defaultMåttenhet: "antal",
+        måttHint:
+          "Badrum i grupper med storlek och innehåll (dusch, badkar, bidé, handfat, bastu). WC med toalett och handfat. Kök med antal och bild i diskbänkskåpet.",
+        detaljPanel: "vvs-stambyte",
+      },
       {
         id: "spolning-avlopp",
         etikett: "Spolning avlopp",
+        grupp: "Avlopp och stammar",
         defaultMåttenhet: "antal",
         måttHint:
           "Stamspolning/avloppsspolning. Ange antal stammar eller välj 1 och planera som klumpsumma.",
@@ -854,58 +1201,48 @@ const komponentMallar: Record<string, KomponentMall> = {
       {
         id: "filmning-avlopp",
         etikett: "Filmning avlopp",
+        grupp: "Avlopp och stammar",
         defaultMåttenhet: "antal",
         måttHint:
           "Kamerainspektion av avloppsstammar. Bra som beslutsunderlag inför spolning eller stambyte.",
       },
-      {
-        id: "stambyte",
-        etikett: "Stambyte",
-        defaultMåttenhet: "antal",
-        måttHint:
-          "Badrum: golv/vägg/tak/stomme i m², sanitetsdelar, tappvatten och avloppsledningar inkl. stamventiler.",
-        detaljPanel: "vvs-stambyte",
-      },
     ],
   },
+  /**
+   * Äldre separat huvuddel — behålls för migrering till VVS.
+   * Nya planer ska inte aktivera den.
+   */
   Värmecentral: {
     namn: "Värmecentral",
-    deltypSektionTitel: "Värmesystem",
-    deltyper: [
-      { id: "fjarrvarme", etikett: "Fjärrvärme" },
-      { id: "bergvarme", etikett: "Bergvärme / värmepump" },
-      { id: "olja", etikett: "Olja / elpanna" },
-    ],
+    deltypSektionTitel: "Värmesystem (äldre)",
+    deltyper: [],
     underkomponenter: [
       {
-        id: "undercentral",
+        id: UNDERCENTRAL_UNDERKOMPONENT_ID,
         etikett: "Undercentral",
         defaultMåttenhet: "antal",
-        måttHint:
-          "Antal undercentraler (värmefördelning till lägenheter/stammar).",
+        måttHint: "Äldre läge — flyttas till VVS vid synk.",
+        detaljPanel: "undercentral",
       },
       {
         id: "radiatorer",
         etikett: "Radiatorer",
         defaultMåttenhet: "antal",
-        måttHint:
-          "Termostat, radiatorventil, koppel och packbox — ett/två-rör. Värmerör i meter.",
+        måttHint: "Äldre läge — flyttas till VVS vid synk.",
         detaljPanel: "vvs-radiatorer",
       },
       {
         id: VARMESTAMMAR_UNDERKOMPONENT_ID,
         etikett: "Värmestammar",
         defaultMåttenhet: "löpmeter",
-        måttHint:
-          "Vertikal och horisontell stamledning — ange löpmeter per stam eller avsnitt.",
+        måttHint: "Äldre läge — flyttas till VVS vid synk.",
         detaljPanel: "varmestammar-lista",
       },
       {
         id: STAMVENTILER_UNDERKOMPONENT_ID,
         etikett: "Stamventiler",
         defaultMåttenhet: "antal",
-        måttHint:
-          "Injusteringsventil (flöde) eller styrventil (temperatur) — modell, storlek och antal.",
+        måttHint: "Äldre läge — flyttas till VVS vid synk.",
         detaljPanel: "stamventiler-lista",
       },
     ],
@@ -951,9 +1288,12 @@ const komponentMallar: Record<string, KomponentMall> = {
       { id: "gras", etikett: "Gräs / plantering" },
     ],
     underkomponenter: [
-      { id: "gard", etikett: "Gårdyta", defaultMåttenhet: "kvm", måttHint: "Total gårdyta." },
-      { id: "plantering", etikett: "Planteringar", defaultMåttenhet: "kvm", måttHint: "Yta plantering." },
-      { id: "ledning", etikett: "Ledningar i mark", defaultMåttenhet: "löpmeter", måttHint: "Längd ledningar." },
+      { id: "gard", etikett: "Gårdyta", grupp: "Ytor", defaultMåttenhet: "kvm", måttHint: "Total gårdyta." },
+      { id: "plantering", etikett: "Planteringar", grupp: "Ytor", defaultMåttenhet: "kvm", måttHint: "Yta plantering." },
+      { id: "lekplats", etikett: "Lekplats", grupp: "Gårdens delar", defaultMåttenhet: "antal", måttHint: "Antal lekplatser." },
+      { id: "staket", etikett: "Staket och grindar", grupp: "Gårdens delar", defaultMåttenhet: "löpmeter", måttHint: "Löpmeter staket och antal grindar i notering." },
+      { id: "gard-belysning", etikett: "Gårdsbelysning", grupp: "Gårdens delar", defaultMåttenhet: "antal", måttHint: "Antal armaturer på gården." },
+      { id: "ledning", etikett: "Ledningar i mark", grupp: "Mark", defaultMåttenhet: "löpmeter", måttHint: "Längd ledningar." },
     ],
   },
   "Komplement byggnad och P-platser": {
@@ -1005,7 +1345,7 @@ const komponentMallar: Record<string, KomponentMall> = {
 
 export function hamtaKomponentMall(namn: string): KomponentMall {
   return (
-    komponentMallar[namn] ?? {
+    komponentMallar[komponentTypNamn(namn)] ?? {
       namn,
       deltypSektionTitel: "Typ / utförande",
       deltyper: [],
@@ -1075,6 +1415,28 @@ function skapaTomFasadAtgardRegister(mall: KomponentMall): FasadAtgardRegister {
   return reg;
 }
 
+function skapaTomFasadSidaMaterialRegister(
+  mall: KomponentMall,
+): FasadSidaMaterialRegister {
+  const reg: FasadSidaMaterialRegister = {};
+  for (const def of mall.underkomponenter) {
+    if (def.detaljPanel === "fasadmaterial-val") {
+      reg[def.id] = [];
+    }
+  }
+  return reg;
+}
+
+function skapaTomFasadSockelRegister(mall: KomponentMall): FasadSockelRegister {
+  const reg: FasadSockelRegister = {};
+  for (const def of mall.underkomponenter) {
+    if (def.detaljPanel === "fasad-sockel-val") {
+      reg[def.id] = [];
+    }
+  }
+  return reg;
+}
+
 function skapaTomVvsRadiatorRegister(mall: KomponentMall): VvsRadiatorRegister {
   const reg: VvsRadiatorRegister = {};
   for (const def of mall.underkomponenter) {
@@ -1089,7 +1451,7 @@ function skapaTomVarmestammarRegister(mall: KomponentMall): VarmestammarRegister
   const reg: VarmestammarRegister = {};
   for (const def of mall.underkomponenter) {
     if (def.detaljPanel === "varmestammar-lista") {
-      reg[def.id] = [];
+      reg[def.id] = skapaTomVarmestammarData();
     }
   }
   return reg;
@@ -1101,6 +1463,40 @@ function skapaTomStamventilerRegister(mall: KomponentMall): StamventilerRegister
     if (def.detaljPanel === "stamventiler-lista") {
       reg[def.id] = [];
     }
+  }
+  return reg;
+}
+
+function skapaTomKallareRumRegister(
+  mall: KomponentMall,
+): Record<string, KallareRumPost[]> {
+  const reg: Record<string, KallareRumPost[]> = {};
+  for (const def of mall.underkomponenter) {
+    if (def.detaljPanel === "kallare-rum") {
+      reg[def.id] = [];
+    }
+  }
+  return reg;
+}
+
+function skapaTomUndercentralRegister(
+  mall: KomponentMall,
+): Record<string, UndercentralData> {
+  const reg: Record<string, UndercentralData> = {};
+  for (const def of mall.underkomponenter) {
+    if (def.detaljPanel === "undercentral") {
+      reg[def.id] = skapaTomUndercentralData();
+    }
+  }
+  return reg;
+}
+
+function skapaTomVvsVarmeRegister(
+  mall: KomponentMall,
+): Record<string, VvsVarmeStam[]> {
+  const reg: Record<string, VvsVarmeStam[]> = {};
+  for (const def of mall.underkomponenter) {
+    if (def.detaljPanel === "vvs-varme") reg[def.id] = [];
   }
   return reg;
 }
@@ -1129,7 +1525,7 @@ function skapaTomTakterrassRegister(mall: KomponentMall): TakterrassRegister {
   const reg: TakterrassRegister = {};
   for (const def of mall.underkomponenter) {
     if (def.detaljPanel === "takterrass-val") {
-      reg[def.id] = skapaTomTakterrassData();
+      reg[def.id] = [];
     }
   }
   return reg;
@@ -1141,7 +1537,7 @@ function skapaTomMedlemstakterrassRegister(
   const reg: MedlemstakterrassRegister = {};
   for (const def of mall.underkomponenter) {
     if (def.detaljPanel === "medlemstakterrass-val") {
-      reg[def.id] = skapaTomMedlemstakterrassData();
+      reg[def.id] = [];
     }
   }
   return reg;
@@ -1178,9 +1574,10 @@ function skapaTomTakfonsterRegister(mall: KomponentMall): TakfonsterRegister {
 }
 
 function extraheraBalkongPoster(data: KomponentDetaljData): BalkongPost[] {
+  const egna = normaliseraEgnaBalkongTyper(data.egnaBalkongTyper);
   const reg = data.balkongRegister?.[BALKONGER_UNDERKOMPONENT_ID];
   if (reg && reg.length > 0) {
-    return reg.map(normaliseraBalkongPost);
+    return reg.map((p) => normaliseraBalkongPost(p, egna));
   }
 
   const legacyRad = data.underkomponenter.find(
@@ -1211,12 +1608,13 @@ function migreraBalkongRegister(
   );
   if (!listaDef) return data.balkongRegister;
 
+  const egna = normaliseraEgnaBalkongTyper(data.egnaBalkongTyper);
   const befintlig = data.balkongRegister?.[listaDef.id];
   if (befintlig && befintlig.length > 0) {
     return {
       ...skapaTomBalkongRegister(mall),
       ...data.balkongRegister,
-      [listaDef.id]: befintlig.map(normaliseraBalkongPost),
+      [listaDef.id]: befintlig.map((p) => normaliseraBalkongPost(p, egna)),
     };
   }
 
@@ -1273,6 +1671,16 @@ function skapaTomBrandskyddBranddorrRegister(
   for (const def of mall.underkomponenter) {
     if (def.detaljPanel === "brandskydd-branddorrar") {
       reg[def.id] = tomBrandskyddBranddorrarData();
+    }
+  }
+  return reg;
+}
+
+function skapaTomStommeRegister(mall: KomponentMall): StommeRegister {
+  const reg: StommeRegister = {};
+  for (const def of mall.underkomponenter) {
+    if (def.detaljPanel === "stomme-val") {
+      reg[def.id] = tomStommeData();
     }
   }
   return reg;
@@ -1706,8 +2114,11 @@ function slåIhopVarmecentralUnderkomponent(
   };
 }
 
-/** Flyttar undercentral och radiatorer från VVS till Värmecentral. */
-export function flyttaVvsVarmeTillVarmecentral(
+/**
+ * Flyttar äldre Uppvärmning (Värmecentral) och duplicerad VVS→Värme
+ * in under VVS. Tar bort Värmecentral som egen huvuddel.
+ */
+export function flyttaVarmecentralTillVvs(
   activeComponents: string[],
   register: Record<string, KomponentDetaljData>,
 ): {
@@ -1715,105 +2126,248 @@ export function flyttaVvsVarmeTillVarmecentral(
   register: Record<string, KomponentDetaljData>;
 } {
   const vvs = register.VVS;
-  const varmeBefintlig = register.Värmecentral;
-
-  const undercentralFranVvs = vvs?.underkomponenter.find(
-    (r) => r.id === VARMECENTRAL_UNDERCENTRAL_ID,
-  );
-  const radiatorerFranVvs = vvs?.underkomponenter.find(
-    (r) => r.id === VARMECENTRAL_RADIATORER_ID,
-  );
-  const radiatorRegisterFranVvs =
-    vvs?.vvsRadiatorRegister?.[VARMECENTRAL_RADIATORER_ID];
-  const pannaFranVarme = varmeBefintlig?.underkomponenter.find((r) => r.id === "panna");
-
-  const harVvsVarme =
-    Boolean(
-      undercentralFranVvs &&
-        (undercentralFranVvs.aktiv || undercentralFranVvs.värde?.trim()),
-    ) ||
-    Boolean(
-      radiatorerFranVvs &&
-        (radiatorerFranVvs.aktiv || radiatorRegisterFranVvs),
-    ) ||
-    Boolean(radiatorRegisterFranVvs);
-
-  const harGammalVarmecentral = varmeBefintlig?.underkomponenter.some(
-    (r) => GAMLA_VARMECENTRAL_UNDER_IDS.includes(r.id as (typeof GAMLA_VARMECENTRAL_UNDER_IDS)[number]) && underkomponentHarData(r),
+  const varme = register.Värmecentral;
+  const harGammalVarme =
+    Boolean(varme) || activeComponents.includes("Värmecentral");
+  const gammalVvsVarme = vvs?.vvsVarmeRegister?.[VVS_VARME_UNDERKOMPONENT_ID];
+  const gammalVvsVarmeRad = vvs?.underkomponenter.find(
+    (r) => r.id === VVS_VARME_UNDERKOMPONENT_ID,
   );
 
-  if (!vvs && !varmeBefintlig && !harVvsVarme && !harGammalVarmecentral) {
+  if (!vvs && !harGammalVarme && !gammalVvsVarme?.length) {
     return { activeComponents, register };
   }
 
-  let active = [...activeComponents];
   const nextRegister = { ...register };
-  const varmeMall = hamtaKomponentMall("Värmecentral");
+  const vvsMall = hamtaKomponentMall("VVS");
+  let nextVvs = vvs
+    ? synkaKomponentDetaljMedMall(vvs, vvsMall)
+    : skapaTomKomponentDetalj("VVS");
 
-  let varme = varmeBefintlig
-    ? synkaKomponentDetaljMedMall(varmeBefintlig, varmeMall)
-    : skapaTomKomponentDetalj("Värmecentral");
+  const varmeSynkad = varme
+    ? synkaKomponentDetaljMedMall(varme, hamtaKomponentMall("Värmecentral"))
+    : null;
 
-  const valdaFranVvs = (vvs?.valdaDeltyper ?? []).filter((id) =>
-    varmeMall.deltyper.some((d) => d.id === id),
-  );
-  varme = {
-    ...varme,
-    valdaDeltyper:
-      varme.valdaDeltyper.length > 0 ? varme.valdaDeltyper : valdaFranVvs,
-    underkomponenter: varme.underkomponenter.map((rad) => {
+  // Underkomponentrader från Värmecentral
+  nextVvs = {
+    ...nextVvs,
+    underkomponenter: nextVvs.underkomponenter.map((rad) => {
       if (rad.id === VARMECENTRAL_UNDERCENTRAL_ID) {
-        return slåIhopVarmecentralUnderkomponent(
+        const franVarme = varmeSynkad?.underkomponenter.find(
+          (r) => r.id === VARMECENTRAL_UNDERCENTRAL_ID,
+        );
+        const pannaFranVarme = varmeSynkad?.underkomponenter.find(
+          (r) => r.id === "panna",
+        );
+        const ihop = slåIhopVarmecentralUnderkomponent(
           rad,
-          undercentralFranVvs,
+          franVarme,
           pannaFranVarme,
         );
+        // Standard: en undercentral om inget antal angivits
+        if (!ihop.värde.trim() && underkomponentHarData(ihop)) {
+          return { ...ihop, värde: "1", aktiv: true };
+        }
+        if (!ihop.värde.trim()) {
+          return { ...ihop, värde: "1" };
+        }
+        return ihop;
       }
       if (rad.id === VARMECENTRAL_RADIATORER_ID) {
-        return slåIhopVarmecentralUnderkomponent(rad, radiatorerFranVvs);
+        return slåIhopVarmecentralUnderkomponent(
+          rad,
+          varmeSynkad?.underkomponenter.find(
+            (r) => r.id === VARMECENTRAL_RADIATORER_ID,
+          ),
+        );
+      }
+      if (rad.id === VARMESTAMMAR_UNDERKOMPONENT_ID) {
+        return slåIhopVarmecentralUnderkomponent(
+          rad,
+          varmeSynkad?.underkomponenter.find(
+            (r) => r.id === VARMESTAMMAR_UNDERKOMPONENT_ID,
+          ),
+          gammalVvsVarmeRad,
+        );
+      }
+      if (rad.id === STAMVENTILER_UNDERKOMPONENT_ID) {
+        return slåIhopVarmecentralUnderkomponent(
+          rad,
+          varmeSynkad?.underkomponenter.find(
+            (r) => r.id === STAMVENTILER_UNDERKOMPONENT_ID,
+          ),
+        );
       }
       return rad;
     }),
-    vvsRadiatorRegister: radiatorRegisterFranVvs
-      ? {
-          ...varme.vvsRadiatorRegister,
-          [VARMECENTRAL_RADIATORER_ID]: radiatorRegisterFranVvs,
-        }
-      : varme.vvsRadiatorRegister,
   };
 
-  const skaHaVarmecentral =
-    active.includes("Värmecentral") ||
-    Boolean(varmeBefintlig) ||
-    harVvsVarme ||
-    harGammalVarmecentral ||
-    varme.underkomponenter.some((r) => underkomponentHarData(r));
+  // Register: undercentral
+  const ucFranVarme =
+    varmeSynkad?.undercentralRegister?.[VARMECENTRAL_UNDERCENTRAL_ID];
+  const ucFranVvs =
+    nextVvs.undercentralRegister?.[VARMECENTRAL_UNDERCENTRAL_ID];
+  const legacySystem = [
+    ...(varmeSynkad?.valdaDeltyper ?? []),
+    ...(vvs?.valdaDeltyper ?? []).filter((id) =>
+      ["fjarrvarme", "egen-central", "blandat", "bergvarme", "solvarme"].includes(
+        id,
+      ),
+    ),
+  ];
+  const ucNormaliserad = normaliseraUndercentralData(
+    ucFranVarme ?? ucFranVvs ?? skapaTomUndercentralData(),
+    legacySystem,
+  );
+  nextVvs = {
+    ...nextVvs,
+    undercentralRegister: {
+      ...nextVvs.undercentralRegister,
+      [VARMECENTRAL_UNDERCENTRAL_ID]: ucNormaliserad,
+    },
+    valdaDeltyper: undercentralValdaSystemId(ucNormaliserad),
+  };
 
-  if (skaHaVarmecentral && !active.includes("Värmecentral")) {
-    active = [...active, "Värmecentral"];
-  }
-
-  if (vvs) {
-    const vvsMall = hamtaKomponentMall("VVS");
-    const { [VARMECENTRAL_RADIATORER_ID]: _, ...vvsRadiatorUtanRadiatorer } =
-      vvs.vvsRadiatorRegister ?? {};
-    const vvsUtanVarme: KomponentDetaljData = {
-      ...vvs,
-      vvsRadiatorRegister:
-        Object.keys(vvsRadiatorUtanRadiatorer).length > 0
-          ? vvsRadiatorUtanRadiatorer
-          : undefined,
+  // Radiatorer
+  const radFranVarme =
+    varmeSynkad?.vvsRadiatorRegister?.[VARMECENTRAL_RADIATORER_ID];
+  const radFranVvs =
+    nextVvs.vvsRadiatorRegister?.[VARMECENTRAL_RADIATORER_ID] ??
+    vvs?.vvsRadiatorRegister?.[VARMECENTRAL_RADIATORER_ID];
+  if (radFranVarme || radFranVvs) {
+    nextVvs = {
+      ...nextVvs,
+      vvsRadiatorRegister: {
+        ...nextVvs.vvsRadiatorRegister,
+        [VARMECENTRAL_RADIATORER_ID]: normaliseraVvsRadiatorData(
+          radFranVarme ?? radFranVvs,
+        ),
+      },
     };
-    nextRegister.VVS = synkaKomponentDetaljMedMall(vvsUtanVarme, vvsMall);
   }
 
-  if (skaHaVarmecentral) {
-    nextRegister.Värmecentral = varme;
-  } else if (varmeBefintlig) {
-    nextRegister.Värmecentral = varme;
+  // Värmestammar — prioritera Värmecentral, annars migrera gamla VVS→Värme
+  const stamDataFranVarme = normaliseraVarmestammarData(
+    varmeSynkad?.varmestammarRegister?.[VARMESTAMMAR_UNDERKOMPONENT_ID],
+  );
+  const stamDataFranVvs = normaliseraVarmestammarData(
+    nextVvs.varmestammarRegister?.[VARMESTAMMAR_UNDERKOMPONENT_ID],
+  );
+  let varmestammarData =
+    stamDataFranVarme.poster.length > 0 ||
+    stamDataFranVarme.stamledningTilloppLopmeter ||
+    stamDataFranVarme.stamledningReturLopmeter
+      ? stamDataFranVarme
+      : stamDataFranVvs;
+  if (
+    varmestammarData.poster.length === 0 &&
+    Array.isArray(gammalVvsVarme) &&
+    gammalVvsVarme.length > 0
+  ) {
+    varmestammarData = {
+      ...varmestammarData,
+      poster: normaliseraVvsVarmeStammar(gammalVvsVarme).map((stam, index) =>
+        varmestamFranVvsVarmeStam(stam, index),
+      ),
+    };
+  }
+  // Migrera äldre horisontell tillopp/retur från undercentral
+  const ucForStamledning = normaliseraUndercentralData(
+    nextVvs.undercentralRegister?.[UNDERCENTRAL_UNDERKOMPONENT_ID] ??
+      varmeSynkad?.undercentralRegister?.[VARMECENTRAL_UNDERCENTRAL_ID],
+  );
+  if (
+    !varmestammarData.stamledningTilloppLopmeter &&
+    ucForStamledning.tilloppLopmeter
+  ) {
+    varmestammarData = {
+      ...varmestammarData,
+      stamledningTilloppLopmeter: ucForStamledning.tilloppLopmeter,
+    };
+  }
+  if (
+    !varmestammarData.stamledningReturLopmeter &&
+    ucForStamledning.returLopmeter
+  ) {
+    varmestammarData = {
+      ...varmestammarData,
+      stamledningReturLopmeter: ucForStamledning.returLopmeter,
+    };
+  }
+  // Om legacy-fält fyllts: låt normalisering skapa horisontellaLedningar
+  if (
+    (varmestammarData.stamledningTilloppLopmeter ||
+      varmestammarData.stamledningReturLopmeter) &&
+    (varmestammarData.horisontellaLedningar?.length ?? 0) === 0
+  ) {
+    varmestammarData = normaliseraVarmestammarData(varmestammarData);
+  }
+  if (
+    varmestammarData.poster.length > 0 ||
+    varmestammarData.stamledningTilloppLopmeter ||
+    varmestammarData.stamledningReturLopmeter ||
+    (varmestammarData.horisontellaLedningar?.length ?? 0) > 0
+  ) {
+    nextVvs = {
+      ...nextVvs,
+      varmestammarRegister: {
+        ...nextVvs.varmestammarRegister,
+        [VARMESTAMMAR_UNDERKOMPONENT_ID]: normaliseraVarmestammarData(
+          varmestammarData,
+        ),
+      },
+    };
   }
 
+  // Stamventiler
+  const ventFranVarme =
+    varmeSynkad?.stamventilerRegister?.[STAMVENTILER_UNDERKOMPONENT_ID];
+  const ventFranVvs =
+    nextVvs.stamventilerRegister?.[STAMVENTILER_UNDERKOMPONENT_ID];
+  if (ventFranVarme?.length || ventFranVvs?.length) {
+    nextVvs = {
+      ...nextVvs,
+      stamventilerRegister: {
+        ...nextVvs.stamventilerRegister,
+        [STAMVENTILER_UNDERKOMPONENT_ID]: normaliseraStamventilPoster(
+          ventFranVarme?.length ? ventFranVarme : ventFranVvs,
+        ),
+      },
+    };
+  }
+
+  // Ta bort duplicerad VVS→Värme-data
+  if (nextVvs.vvsVarmeRegister) {
+    const { [VVS_VARME_UNDERKOMPONENT_ID]: _, ...restVarme } =
+      nextVvs.vvsVarmeRegister;
+    nextVvs = {
+      ...nextVvs,
+      vvsVarmeRegister:
+        Object.keys(restVarme).length > 0 ? restVarme : undefined,
+    };
+  }
+
+  let active = activeComponents.filter((n) => n !== "Värmecentral");
+  if (!active.includes("VVS")) {
+    active = [...active, "VVS"];
+  }
+  nextRegister.VVS = nextVvs;
+  if ("Värmecentral" in nextRegister) {
+    const { Värmecentral: _, ...rest } = nextRegister;
+    return { activeComponents: active, register: rest };
+  }
   return { activeComponents: active, register: nextRegister };
+}
+
+/** @deprecated Använd flyttaVarmecentralTillVvs. */
+export function flyttaVvsVarmeTillVarmecentral(
+  activeComponents: string[],
+  register: Record<string, KomponentDetaljData>,
+): {
+  activeComponents: string[];
+  register: Record<string, KomponentDetaljData>;
+} {
+  return flyttaVarmecentralTillVvs(activeComponents, register);
 }
 
 function flyttaFonsterTillEgenKomponent(
@@ -1864,6 +2418,63 @@ function flyttaFonsterTillEgenKomponent(
   return {
     activeComponents: active,
     register: { ...register, Fasad: fasadUtan ?? register.Fasad, "Fönster": uppdaterad },
+  };
+}
+
+function flyttaDorrarTillEgenKomponent(
+  activeComponents: string[],
+  register: Record<string, KomponentDetaljData>,
+): {
+  activeComponents: string[];
+  register: Record<string, KomponentDetaljData>;
+} {
+  const fasad = register.Fasad;
+  const poster = fasad?.fonsterDorrRegister?.dorrar ?? [];
+  if (poster.length === 0) return { activeComponents, register };
+
+  let active = activeComponents;
+  if (!active.includes("Dörrar")) active = [...active, "Dörrar"];
+
+  const dorrMall = hamtaKomponentMall("Dörrar");
+  const befintlig =
+    register.Dörrar && dorrMall
+      ? synkaKomponentDetaljMedMall(register.Dörrar, dorrMall)
+      : skapaTomKomponentDetalj("Dörrar");
+
+  const befintligaPoster = befintlig.fonsterDorrRegister?.dorrar ?? [];
+  const sammanslagna = [...befintligaPoster, ...poster];
+
+  const uppdaterad: KomponentDetaljData = {
+    ...befintlig,
+    fonsterDorrRegister: {
+      ...befintlig.fonsterDorrRegister,
+      dorrar: sammanslagna,
+    },
+    underkomponenter: befintlig.underkomponenter.map((r) =>
+      r.id === "dorrar" ? { ...r, aktiv: true } : r,
+    ),
+  };
+
+  const fasadUtan = fasad
+    ? {
+        ...fasad,
+        fonsterDorrRegister: {
+          ...fasad.fonsterDorrRegister,
+          dorrar: [],
+        },
+        underkomponenter: fasad.underkomponenter.map((r) =>
+          r.id === "dorrar" ? { ...r, aktiv: false } : r,
+        ),
+      }
+    : fasad;
+
+  return {
+    activeComponents: active,
+    register: {
+      ...register,
+      Fasad: fasadUtan ?? register.Fasad,
+      Dörrar: uppdaterad,
+    },
   };
 }
 
@@ -1933,8 +2544,11 @@ function skapaUnderkomponentRadFranDef(
     etikett: def.etikett,
     aktiv: false,
     måttenhet: def.defaultMåttenhet,
-    värde: "",
+    // Undercentral: oftast en per hus
+    värde: def.detaljPanel === "undercentral" ? "1" : "",
     ärEgen: false,
+    // Stamventiler per stam ligger under Värmestammar — extralistan dold som standard.
+    medIPlan: def.detaljPanel === "stamventiler-lista" ? false : undefined,
     underhallIntervallAr,
     avskrivningAr: avskrivningAr || undefined,
     underhallNastaAr: "",
@@ -2045,7 +2659,16 @@ export function synkaKomponentDetaljMedMall(
           avskrivningAr: rad.avskrivningAr?.trim() || standardAvskr || rad.avskrivningAr,
         };
       }
-      return skapaUnderkomponentRadFranDef(def, mall.namn);
+      const ny = skapaUnderkomponentRadFranDef(def, mall.namn);
+      // Tak: nya komponenter läggs till via rullista, inte automatiskt i planen.
+      if (
+        mall.namn === "Tak" &&
+        def.id !== "takyta" &&
+        !def.detaljPanel
+      ) {
+        return { ...ny, medIPlan: false, aktiv: false };
+      }
+      return ny;
     }),
     ...dataIn.underkomponenter.filter((r) => r.ärEgen),
   ];
@@ -2055,12 +2678,67 @@ export function synkaKomponentDetaljMedMall(
   const valdaDeltyperIn = tillatEgenDeltyp
     ? dataIn.valdaDeltyper
     : dataIn.valdaDeltyper.filter((id) => mallDeltypIds.has(id));
-  const valdaDeltyper =
+  const valdaDeltyperRå =
     mall.namn === "Ventilation"
       ? synkaLegacyVentilationDeltyper(valdaDeltyperIn).filter((id) =>
           mallDeltypIds.has(id),
         )
       : valdaDeltyperIn;
+  const valdaDeltyperLegacyTak =
+    mall.namn === "Tak"
+      ? [
+          ...new Set(
+            valdaDeltyperRå.flatMap((id) =>
+              id === "korrugerad-koppar" ? ["korrugerad-plat"] : [id],
+            ),
+          ),
+        ]
+      : valdaDeltyperRå;
+
+  const takBelaggningRegisterBas = {
+    ...skapaTomTakBelaggningRegister(mall),
+    ...dataIn.takBelaggningRegister,
+  };
+  let takBelaggningRegister = takBelaggningRegisterBas;
+  if (mall.namn === "Tak") {
+    const takytaId = "takyta";
+    const migrerad = migreraTakBelaggningFranDeltyper(
+      valdaDeltyperLegacyTak,
+      takBelaggningRegisterBas[takytaId],
+    );
+    takBelaggningRegister = {
+      ...takBelaggningRegisterBas,
+      [takytaId]: normaliseraTakBelaggningData(migrerad),
+    };
+  }
+
+  const undercentralRegister = Object.fromEntries(
+    Object.entries({
+      ...skapaTomUndercentralRegister(mall),
+      ...dataIn.undercentralRegister,
+    }).map(([key, val]) => [
+      key,
+      normaliseraUndercentralData(val, dataIn.valdaDeltyper),
+    ]),
+  );
+
+  const valdaDeltyperFranUndercentral =
+    mall.namn === "VVS" &&
+    undercentralRegister[UNDERCENTRAL_UNDERKOMPONENT_ID]
+      ? undercentralValdaSystemId(
+          undercentralRegister[UNDERCENTRAL_UNDERKOMPONENT_ID],
+        )
+      : null;
+
+  const valdaDeltyper =
+    mall.namn === "Tak"
+      ? valdaDeltyperFranTakBelaggning(
+          normaliseraTakBelaggningData(takBelaggningRegister.takyta),
+        )
+      : valdaDeltyperFranUndercentral &&
+          valdaDeltyperFranUndercentral.length > 0
+        ? valdaDeltyperFranUndercentral
+        : valdaDeltyperLegacyTak;
 
   return {
     valdaDeltyper,
@@ -2095,18 +2773,38 @@ export function synkaKomponentDetaljMedMall(
       ...tom.vvsRadiatorRegister,
       ...dataIn.vvsRadiatorRegister,
     },
-    varmestammarRegister: {
-      ...skapaTomVarmestammarRegister(mall),
-      ...dataIn.varmestammarRegister,
+    varmestammarRegister: Object.fromEntries(
+      Object.entries({
+        ...skapaTomVarmestammarRegister(mall),
+        ...dataIn.varmestammarRegister,
+      }).map(([key, val]) => [key, normaliseraVarmestammarData(val)]),
+    ),
+    stamventilerRegister: Object.fromEntries(
+      Object.entries({
+        ...skapaTomStamventilerRegister(mall),
+        ...dataIn.stamventilerRegister,
+      }).map(([key, val]) => [key, normaliseraStamventilPoster(val)]),
+    ),
+    injusteringsunderlagRegister: {
+      ...dataIn.injusteringsunderlagRegister,
     },
-    stamventilerRegister: {
-      ...skapaTomStamventilerRegister(mall),
-      ...dataIn.stamventilerRegister,
-    },
+    kallareRumRegister: Object.fromEntries(
+      Object.entries({
+        ...skapaTomKallareRumRegister(mall),
+        ...dataIn.kallareRumRegister,
+      }).map(([key, val]) => [key, normaliseraKallareRumPoster(val)]),
+    ),
     vvsStambyteRegister: {
       ...tom.vvsStambyteRegister,
       ...dataIn.vvsStambyteRegister,
     },
+    vvsVarmeRegister: Object.fromEntries(
+      Object.entries({
+        ...skapaTomVvsVarmeRegister(mall),
+        ...dataIn.vvsVarmeRegister,
+      }).map(([key, val]) => [key, normaliseraVvsVarmeStammar(val)]),
+    ),
+    undercentralRegister,
     pPlatserRegister: {
       ...tom.pPlatserRegister,
       ...dataIn.pPlatserRegister,
@@ -2144,19 +2842,52 @@ export function synkaKomponentDetaljMedMall(
       ...skapaTomBrandskyddBranddorrRegister(mall),
       ...dataIn.brandskyddBranddorrRegister,
     },
+    stommeRegister: Object.fromEntries(
+      Object.entries({
+        ...skapaTomStommeRegister(mall),
+        ...dataIn.stommeRegister,
+      }).map(([key, val]) => [key, normaliseraStommeData(val)]),
+    ),
     egnaHissMarken: dataIn.egnaHissMarken ?? [],
-    takterrassRegister: {
-      ...tom.takterrassRegister,
-      ...dataIn.takterrassRegister,
-    },
-    medlemstakterrassRegister: {
-      ...tom.medlemstakterrassRegister,
-      ...dataIn.medlemstakterrassRegister,
-    },
+    egnaBalkongTyper: normaliseraEgnaBalkongTyper(dataIn.egnaBalkongTyper),
+    takterrassRegister: Object.fromEntries(
+      Object.entries({
+        ...tom.takterrassRegister,
+        ...dataIn.takterrassRegister,
+      }).map(([key, val]) => [key, normaliseraTakterrassPoster(val)]),
+    ),
+    medlemstakterrassRegister: Object.fromEntries(
+      Object.entries({
+        ...tom.medlemstakterrassRegister,
+        ...dataIn.medlemstakterrassRegister,
+      }).map(([key, val]) => [key, normaliseraMedlemstakterrassPoster(val)]),
+    ),
     takfonsterRegister: {
       ...tom.takfonsterRegister,
       ...dataIn.takfonsterRegister,
     },
+    mattPartierRegister: dataIn.mattPartierRegister,
+    fasadSidaMaterialRegister: Object.fromEntries(
+      Object.entries({
+        ...tom.fasadSidaMaterialRegister,
+        ...dataIn.fasadSidaMaterialRegister,
+      }).map(([key, val]) => [key, normaliseraFasadSidaMaterialPoster(val)]),
+    ),
+    fasadSockelRegister: Object.fromEntries(
+      Object.entries({
+        ...tom.fasadSockelRegister,
+        ...dataIn.fasadSockelRegister,
+      }).map(([key, val]) => [key, normaliseraFasadSockelPoster(val)]),
+    ),
+    takBelaggningRegister:
+      Object.keys(takBelaggningRegister).length > 0
+        ? takBelaggningRegister
+        : undefined,
+    takHusIds: mall.namn === "Tak" ? dataIn.takHusIds : undefined,
+    takAdress: mall.namn === "Tak" ? dataIn.takAdress : undefined,
+    takBenamning: mall.namn === "Tak" ? dataIn.takBenamning : undefined,
+    takKomponentDetaljer:
+      mall.namn === "Tak" ? dataIn.takKomponentDetaljer : undefined,
   };
 }
 
@@ -2170,6 +2901,8 @@ export function skapaTomKomponentDetalj(namn: string): KomponentDetaljData {
   const varmestammarRegister = skapaTomVarmestammarRegister(mall);
   const stamventilerRegister = skapaTomStamventilerRegister(mall);
   const vvsStambyteRegister = skapaTomVvsStambyteRegister(mall);
+  const vvsVarmeRegister = skapaTomVvsVarmeRegister(mall);
+  const undercentralRegister = skapaTomUndercentralRegister(mall);
   const pPlatserRegister = skapaTomPPlatserRegister(mall);
   const tvattstugaRegister = skapaTomTvattstugaRegister(mall);
   const balkongRegister = skapaTomBalkongRegister(mall);
@@ -2177,9 +2910,13 @@ export function skapaTomKomponentDetalj(namn: string): KomponentDetaljData {
   const ventilationExtraRegister = skapaTomVentilationExtraRegister(mall);
   const brandskyddSbaRegister = skapaTomBrandskyddSbaRegister(mall);
   const brandskyddBranddorrRegister = skapaTomBrandskyddBranddorrRegister(mall);
+  const stommeRegister = skapaTomStommeRegister(mall);
   const takterrassRegister = skapaTomTakterrassRegister(mall);
   const medlemstakterrassRegister = skapaTomMedlemstakterrassRegister(mall);
   const takfonsterRegister = skapaTomTakfonsterRegister(mall);
+  const fasadSidaMaterialRegister = skapaTomFasadSidaMaterialRegister(mall);
+  const fasadSockelRegister = skapaTomFasadSockelRegister(mall);
+  const takBelaggningRegister = skapaTomTakBelaggningRegister(mall);
   return {
     valdaDeltyper: [],
     egnaDeltyper: [],
@@ -2210,9 +2947,16 @@ export function skapaTomKomponentDetalj(namn: string): KomponentDetaljData {
       Object.keys(stamventilerRegister).length > 0
         ? stamventilerRegister
         : undefined,
+    kallareRumRegister: skapaTomKallareRumRegister(mall),
     vvsStambyteRegister:
       Object.keys(vvsStambyteRegister).length > 0
         ? vvsStambyteRegister
+        : undefined,
+    vvsVarmeRegister:
+      Object.keys(vvsVarmeRegister).length > 0 ? vvsVarmeRegister : undefined,
+    undercentralRegister:
+      Object.keys(undercentralRegister).length > 0
+        ? undercentralRegister
         : undefined,
     pPlatserRegister:
       Object.keys(pPlatserRegister).length > 0 ? pPlatserRegister : undefined,
@@ -2236,6 +2980,8 @@ export function skapaTomKomponentDetalj(namn: string): KomponentDetaljData {
       Object.keys(brandskyddBranddorrRegister).length > 0
         ? brandskyddBranddorrRegister
         : undefined,
+    stommeRegister:
+      Object.keys(stommeRegister).length > 0 ? stommeRegister : undefined,
     takterrassRegister:
       Object.keys(takterrassRegister).length > 0
         ? takterrassRegister
@@ -2246,6 +2992,41 @@ export function skapaTomKomponentDetalj(namn: string): KomponentDetaljData {
         : undefined,
     takfonsterRegister:
       Object.keys(takfonsterRegister).length > 0 ? takfonsterRegister : undefined,
+    fasadSidaMaterialRegister:
+      Object.keys(fasadSidaMaterialRegister).length > 0
+        ? fasadSidaMaterialRegister
+        : undefined,
+    fasadSockelRegister:
+      Object.keys(fasadSockelRegister).length > 0
+        ? fasadSockelRegister
+        : undefined,
+    takBelaggningRegister:
+      Object.keys(takBelaggningRegister).length > 0
+        ? takBelaggningRegister
+        : undefined,
+  };
+}
+
+export function hamtaTakBelaggningData(
+  data: KomponentDetaljData,
+  underId: string,
+): TakBelaggningData {
+  return normaliseraTakBelaggningData(data.takBelaggningRegister?.[underId]);
+}
+
+export function uppdateraTakBelaggningData(
+  data: KomponentDetaljData,
+  underId: string,
+  belaggning: TakBelaggningData,
+): KomponentDetaljData {
+  const normaliserad = normaliseraTakBelaggningData(belaggning);
+  return {
+    ...data,
+    valdaDeltyper: valdaDeltyperFranTakBelaggning(normaliserad),
+    takBelaggningRegister: {
+      ...data.takBelaggningRegister,
+      [underId]: normaliserad,
+    },
   };
 }
 
@@ -2270,11 +3051,109 @@ export function uppdateraTakfonsterData(
   };
 }
 
+export function hamtaMattPartier(
+  data: KomponentDetaljData,
+  underId: string,
+  rad?: UnderkomponentRad,
+): UnderkomponentMattParti[] {
+  return normaliseraMattPartier(
+    data.mattPartierRegister?.[underId],
+    rad?.värde,
+    rad?.etikett,
+  );
+}
+
+export function uppdateraMattPartier(
+  data: KomponentDetaljData,
+  underId: string,
+  partier: UnderkomponentMattParti[],
+  måttenhet: Måttenhet,
+): KomponentDetaljData {
+  const normaliserade = normaliseraMattPartier(partier);
+  const värde = vardeFranMattPartier(normaliserade);
+  return {
+    ...data,
+    mattPartierRegister: {
+      ...data.mattPartierRegister,
+      [underId]: normaliserade,
+    },
+    underkomponenter: data.underkomponenter.map((r) =>
+      r.id === underId
+        ? { ...r, värde, måttenhet, aktiv: true }
+        : r,
+    ),
+  };
+}
+
 export function hamtaFasadAtgardData(
   data: KomponentDetaljData,
   underId: string,
 ): FasadAtgardData {
   return normaliseraFasadAtgardData(data.fasadAtgardRegister?.[underId]);
+}
+
+export function hamtaFasadSidaMaterialPoster(
+  data: KomponentDetaljData,
+  underId: string,
+): FasadSidaMaterialPost[] {
+  return normaliseraFasadSidaMaterialPoster(
+    data.fasadSidaMaterialRegister?.[underId],
+  );
+}
+
+export function uppdateraFasadSidaMaterialPoster(
+  data: KomponentDetaljData,
+  underId: string,
+  poster: FasadSidaMaterialPost[],
+): KomponentDetaljData {
+  const normaliserade = normaliseraFasadSidaMaterialPoster(poster);
+  const materialIds = [
+    ...new Set(normaliserade.map((p) => p.materialId).filter(Boolean)),
+  ];
+  const valdaDeltyper = [
+    ...new Set([...data.valdaDeltyper, ...materialIds]),
+  ];
+  return {
+    ...data,
+    valdaDeltyper,
+    fasadSidaMaterialRegister: {
+      ...data.fasadSidaMaterialRegister,
+      [underId]: normaliserade,
+    },
+  };
+}
+
+export function hamtaFasadSockelPoster(
+  data: KomponentDetaljData,
+  underId: string,
+): FasadSockelSegment[] {
+  return normaliseraFasadSockelPoster(data.fasadSockelRegister?.[underId]);
+}
+
+export function uppdateraFasadSockelPoster(
+  data: KomponentDetaljData,
+  underId: string,
+  poster: FasadSockelSegment[],
+): KomponentDetaljData {
+  const normaliserade = normaliseraFasadSockelPoster(poster);
+  const kvm = beraknaFasadSockelTotalKvm(normaliserade);
+  const underkomponenter = data.underkomponenter.map((r) =>
+    r.id === underId
+      ? {
+          ...r,
+          måttenhet: "kvm" as Måttenhet,
+          värde: kvm > 0 ? String(Math.round(kvm * 10) / 10) : r.värde,
+        }
+      : r,
+  );
+  return {
+    ...data,
+    underkomponenter,
+    fasadSockelRegister: {
+      ...data.fasadSockelRegister,
+      [underId]: normaliserade,
+    },
+  };
 }
 
 export function uppdateraFasadAtgardData(
@@ -2296,7 +3175,9 @@ export function hamtaFonsterDorrPoster(
   underId: string,
 ): FonsterDorrPost[] {
   const poster = data.fonsterDorrRegister?.[underId] ?? [];
-  return underId === "dorrar" ? poster : poster.map(normaliseraFonsterDorrPost);
+  return underId === "dorrar"
+    ? poster.map(normaliseraDorrPost)
+    : poster.map(normaliseraFonsterDorrPost);
 }
 
 export function uppdateraFonsterDorrPoster(
@@ -2306,7 +3187,7 @@ export function uppdateraFonsterDorrPoster(
 ): KomponentDetaljData {
   const normaliserade =
     underId === "dorrar"
-      ? poster
+      ? poster.map(normaliseraDorrPost)
       : poster.map(normaliseraFonsterDorrPost);
   return {
     ...data,
@@ -2381,35 +3262,270 @@ export function uppdateraVvsRadiatorData(
       ...data.vvsRadiatorRegister,
       [underId]: normaliseraVvsRadiatorData(radiatorData),
     },
+    underkomponenter: data.underkomponenter.map((rad) =>
+      rad.id === underId ? { ...rad, aktiv: true } : rad,
+    ),
   };
 }
 
+export function hamtaVvsVarmeStammar(
+  data: KomponentDetaljData,
+  underId: string,
+): VvsVarmeStam[] {
+  return normaliseraVvsVarmeStammar(data.vvsVarmeRegister?.[underId]);
+}
+
+export function uppdateraVvsVarmeStammar(
+  data: KomponentDetaljData,
+  underId: string,
+  poster: VvsVarmeStam[],
+): KomponentDetaljData {
+  const normaliserade = normaliseraVvsVarmeStammar(poster);
+  return {
+    ...data,
+    vvsVarmeRegister: {
+      ...data.vvsVarmeRegister,
+      [underId]: normaliserade,
+    },
+    underkomponenter: data.underkomponenter.map((rad) =>
+      rad.id === underId ? { ...rad, värde: String(normaliserade.length) } : rad,
+    ),
+  };
+}
+
+export function hamtaVarmestammarData(
+  data: KomponentDetaljData,
+  underId: string,
+): VarmestammarData {
+  const bas = normaliseraVarmestammarData(
+    data.varmestammarRegister?.[underId],
+  );
+  if (
+    bas.stamledningTilloppLopmeter ||
+    bas.stamledningReturLopmeter
+  ) {
+    return bas;
+  }
+  // Migrera äldre meter från undercentral om stamledning saknas
+  const uc = normaliseraUndercentralData(
+    data.undercentralRegister?.[UNDERCENTRAL_UNDERKOMPONENT_ID] ??
+      data.undercentralRegister?.undercentral,
+  );
+  return normaliseraVarmestammarData({
+    ...bas,
+    stamledningTilloppLopmeter:
+      bas.stamledningTilloppLopmeter || uc.tilloppLopmeter || "",
+    stamledningReturLopmeter:
+      bas.stamledningReturLopmeter || uc.returLopmeter || "",
+  });
+}
+
+/** @deprecated Använd hamtaVarmestammarData. */
 export function hamtaVarmestamPoster(
   data: KomponentDetaljData,
   underId: string,
 ): VarmestamPost[] {
-  return data.varmestammarRegister?.[underId] ?? [];
+  return hamtaVarmestammarData(data, underId).poster;
 }
 
+export function uppdateraVarmestammarData(
+  data: KomponentDetaljData,
+  underId: string,
+  varmestammar: VarmestammarData,
+): KomponentDetaljData {
+  const normaliserad = normaliseraVarmestammarData(varmestammar);
+  // Rensa legacy-fält på undercentral när stamledning sparats under Värmestammar
+  const ucId =
+    data.undercentralRegister?.[UNDERCENTRAL_UNDERKOMPONENT_ID] != null
+      ? UNDERCENTRAL_UNDERKOMPONENT_ID
+      : data.undercentralRegister?.undercentral != null
+        ? "undercentral"
+        : null;
+  let undercentralRegister = data.undercentralRegister;
+  if (ucId && undercentralRegister?.[ucId]) {
+    const uc = normaliseraUndercentralData(undercentralRegister[ucId]);
+    undercentralRegister = {
+      ...undercentralRegister,
+      [ucId]: {
+        ...uc,
+        tilloppLopmeter: "",
+        returLopmeter: "",
+      },
+    };
+  }
+  return {
+    ...data,
+    undercentralRegister,
+    varmestammarRegister: {
+      ...data.varmestammarRegister,
+      [underId]: normaliserad,
+    },
+    underkomponenter: data.underkomponenter.map((rad) =>
+      rad.id === underId
+        ? {
+            ...rad,
+            aktiv: true,
+            värde: String(normaliserad.poster.length || rad.värde),
+          }
+        : rad,
+    ),
+  };
+}
+
+/** @deprecated Använd uppdateraVarmestammarData. */
 export function uppdateraVarmestamPoster(
   data: KomponentDetaljData,
   underId: string,
   poster: VarmestamPost[],
 ): KomponentDetaljData {
-  return {
-    ...data,
-    varmestammarRegister: {
-      ...data.varmestammarRegister,
-      [underId]: poster,
-    },
-  };
+  const befintlig = hamtaVarmestammarData(data, underId);
+  return uppdateraVarmestammarData(data, underId, {
+    ...befintlig,
+    poster,
+  });
 }
 
 export function hamtaStamventilPoster(
   data: KomponentDetaljData,
   underId: string,
 ): StamventilPost[] {
-  return data.stamventilerRegister?.[underId] ?? [];
+  return normaliseraStamventilPoster(data.stamventilerRegister?.[underId]);
+}
+
+export function hamtaKallareRumPoster(
+  data: KomponentDetaljData,
+  underId: string,
+): KallareRumPost[] {
+  const raw = normaliseraKallareRumPoster(data.kallareRumRegister?.[underId]);
+  if (raw.length > 0) return raw;
+
+  // Migrera äldre belysning (antal armaturer) till ett allmänt rum
+  const belysning = data.underkomponenter.find((r) => r.id === "belysning");
+  const antal = belysning?.värde?.trim() ?? "";
+  if (!antal) return [];
+  const rum = skapaTomKallareRumPost("allmant");
+  rum.namn = "Migrerat från belysning";
+  rum.innehall = [
+    {
+      ...skapaTomKallareInnehallPost("armatur"),
+      mangd: antal,
+      mangdEnhet: "antal",
+    },
+  ];
+  return [rum];
+}
+
+export function uppdateraKallareRumPoster(
+  data: KomponentDetaljData,
+  underId: string,
+  poster: KallareRumPost[],
+): KomponentDetaljData {
+  const normaliserade = normaliseraKallareRumPoster(poster);
+  return {
+    ...data,
+    kallareRumRegister: {
+      ...data.kallareRumRegister,
+      [underId]: normaliserade,
+    },
+    underkomponenter: data.underkomponenter.map((rad) =>
+      rad.id === underId
+        ? {
+            ...rad,
+            aktiv: true,
+            värde: String(normaliserade.length || rad.värde),
+          }
+        : rad,
+    ),
+  };
+}
+
+export function hamtaInjusteringsunderlagSnapshot(
+  data: KomponentDetaljData,
+  underId: string,
+): import("@/components/underhallsplan/injusteringsunderlag").InjusteringsunderlagSnapshot | null {
+  const raw = data.injusteringsunderlagRegister?.[underId];
+  if (!raw || typeof raw !== "object" || typeof raw.text !== "string") {
+    return null;
+  }
+  return raw;
+}
+
+export function uppdateraInjusteringsunderlagSnapshot(
+  data: KomponentDetaljData,
+  underId: string,
+  snapshot:
+    | import("@/components/underhallsplan/injusteringsunderlag").InjusteringsunderlagSnapshot
+    | null,
+): KomponentDetaljData {
+  const nasta = { ...data.injusteringsunderlagRegister };
+  if (snapshot) nasta[underId] = snapshot;
+  else delete nasta[underId];
+  return {
+    ...data,
+    injusteringsunderlagRegister: nasta,
+    underkomponenter: data.underkomponenter.map((rad) =>
+      rad.id === underId
+        ? {
+            ...rad,
+            aktiv: true,
+            värde: snapshot ? "1" : rad.värde,
+          }
+        : rad,
+    ),
+  };
+}
+
+/** Bygger källa till injusteringsunderlag från VVS-registret. */
+export function hamtaInjusteringsunderlagKalla(
+  data: KomponentDetaljData,
+  foreningNamn = "",
+  radiatorTyper: import("@/components/underhallsplan/radiator-typer").RadiatorTypPost[] = [],
+): import("@/components/underhallsplan/injusteringsunderlag").InjusteringsunderlagKalla {
+  return {
+    undercentral: hamtaUndercentralData(data, UNDERCENTRAL_UNDERKOMPONENT_ID),
+    varmestammar: hamtaVarmestammarData(data, VARMESTAMMAR_UNDERKOMPONENT_ID),
+    radiatorer: hamtaVvsRadiatorData(data, "radiatorer"),
+    foreningNamn,
+    radiatorTyper,
+  };
+}
+
+export function hamtaUndercentralData(
+  data: KomponentDetaljData,
+  underId: string,
+): UndercentralData {
+  return normaliseraUndercentralData(
+    data.undercentralRegister?.[underId],
+    data.valdaDeltyper,
+  );
+}
+
+export function uppdateraUndercentralData(
+  data: KomponentDetaljData,
+  underId: string,
+  undercentral: UndercentralData,
+): KomponentDetaljData {
+  const normaliserad = normaliseraUndercentralData(
+    undercentral,
+    data.valdaDeltyper,
+  );
+  return {
+    ...data,
+    valdaDeltyper: undercentralValdaSystemId(normaliserad),
+    undercentralRegister: {
+      ...data.undercentralRegister,
+      [underId]: normaliserad,
+    },
+    underkomponenter: data.underkomponenter.map((rad) =>
+      rad.id === underId
+        ? {
+            ...rad,
+            aktiv: true,
+            värde: rad.värde.trim() ? rad.värde : "1",
+          }
+        : rad,
+    ),
+  };
 }
 
 export function uppdateraStamventilPoster(
@@ -2423,6 +3539,11 @@ export function uppdateraStamventilPoster(
       ...data.stamventilerRegister,
       [underId]: poster,
     },
+    underkomponenter: data.underkomponenter.map((rad) =>
+      rad.id === underId
+        ? { ...rad, aktiv: true, värde: String(poster.length || rad.värde) }
+        : rad,
+    ),
   };
 }
 
@@ -2456,13 +3577,39 @@ export function hamtaVvsStambyteData(
   return normaliseraVvsStambyteData(raw);
 }
 
+export function hamtaTakterrassPoster(
+  data: KomponentDetaljData,
+  underId: string,
+): TakterrassPost[] {
+  return normaliseraTakterrassPoster(data.takterrassRegister?.[underId]);
+}
+
+export function uppdateraTakterrassPoster(
+  data: KomponentDetaljData,
+  underId: string,
+  poster: TakterrassPost[],
+): KomponentDetaljData {
+  return {
+    ...data,
+    takterrassRegister: {
+      ...data.takterrassRegister,
+      [underId]: normaliseraTakterrassPoster(poster),
+    },
+  };
+}
+
+/** Första terrassen — bakåtkompatibilitet. */
 export function hamtaTakterrassData(
   data: KomponentDetaljData,
   underId: string,
 ): TakterrassData {
-  const raw = data.takterrassRegister?.[underId];
-  if (!raw) return skapaTomTakterrassData();
-  return normaliseraTakterrassData(raw);
+  const poster = hamtaTakterrassPoster(data, underId);
+  if (poster.length === 0) {
+    const { id: _id, benamning: _b, ...rest } = skapaTomTakterrassPost();
+    return rest;
+  }
+  const { id: _id, benamning: _b, ...rest } = poster[0];
+  return rest;
 }
 
 export function uppdateraTakterrassData(
@@ -2470,11 +3617,38 @@ export function uppdateraTakterrassData(
   underId: string,
   takterrass: TakterrassData,
 ): KomponentDetaljData {
+  const befintlig = hamtaTakterrassPoster(data, underId);
+  if (befintlig.length === 0) {
+    return uppdateraTakterrassPoster(data, underId, [
+      { ...skapaTomTakterrassPost(), ...takterrass },
+    ]);
+  }
+  const [forsta, ...rest] = befintlig;
+  return uppdateraTakterrassPoster(data, underId, [
+    { ...forsta, ...takterrass },
+    ...rest,
+  ]);
+}
+
+export function hamtaMedlemstakterrassPoster(
+  data: KomponentDetaljData,
+  underId: string,
+): MedlemstakterrassPost[] {
+  return normaliseraMedlemstakterrassPoster(
+    data.medlemstakterrassRegister?.[underId],
+  );
+}
+
+export function uppdateraMedlemstakterrassPoster(
+  data: KomponentDetaljData,
+  underId: string,
+  poster: MedlemstakterrassPost[],
+): KomponentDetaljData {
   return {
     ...data,
-    takterrassRegister: {
-      ...data.takterrassRegister,
-      [underId]: takterrass,
+    medlemstakterrassRegister: {
+      ...data.medlemstakterrassRegister,
+      [underId]: normaliseraMedlemstakterrassPoster(poster),
     },
   };
 }
@@ -2482,24 +3656,32 @@ export function uppdateraTakterrassData(
 export function hamtaMedlemstakterrassData(
   data: KomponentDetaljData,
   underId: string,
-): MedlemstakterrassData {
-  const raw = data.medlemstakterrassRegister?.[underId];
-  if (!raw) return skapaTomMedlemstakterrassData();
-  return normaliseraMedlemstakterrassData(raw);
+): import("@/components/underhallsplan/medlemstakterrass").MedlemstakterrassData {
+  const poster = hamtaMedlemstakterrassPoster(data, underId);
+  if (poster.length === 0) {
+    const { id: _id, benamning: _b, ...rest } = skapaTomMedlemstakterrassPost();
+    return rest;
+  }
+  const { id: _id, benamning: _b, ...rest } = poster[0];
+  return rest;
 }
 
 export function uppdateraMedlemstakterrassData(
   data: KomponentDetaljData,
   underId: string,
-  medlemstakterrass: MedlemstakterrassData,
+  medlemstakterrass: import("@/components/underhallsplan/medlemstakterrass").MedlemstakterrassData,
 ): KomponentDetaljData {
-  return {
-    ...data,
-    medlemstakterrassRegister: {
-      ...data.medlemstakterrassRegister,
-      [underId]: medlemstakterrass,
-    },
-  };
+  const befintlig = hamtaMedlemstakterrassPoster(data, underId);
+  if (befintlig.length === 0) {
+    return uppdateraMedlemstakterrassPoster(data, underId, [
+      { ...skapaTomMedlemstakterrassPost(), ...medlemstakterrass },
+    ]);
+  }
+  const [forsta, ...rest] = befintlig;
+  return uppdateraMedlemstakterrassPoster(data, underId, [
+    { ...forsta, ...medlemstakterrass },
+    ...rest,
+  ]);
 }
 
 export function hamtaTvattstugaPoster(
@@ -2527,8 +3709,9 @@ export function hamtaBalkongPoster(
   data: KomponentDetaljData,
   underId: string,
 ): BalkongPost[] {
+  const egna = normaliseraEgnaBalkongTyper(data.egnaBalkongTyper);
   const poster = data.balkongRegister?.[underId] ?? [];
-  return poster.map(normaliseraBalkongPost);
+  return poster.map((p) => normaliseraBalkongPost(p, egna));
 }
 
 export function uppdateraBalkongPoster(
@@ -2536,12 +3719,23 @@ export function uppdateraBalkongPoster(
   underId: string,
   poster: BalkongPost[],
 ): KomponentDetaljData {
+  const egna = normaliseraEgnaBalkongTyper(data.egnaBalkongTyper);
   return {
     ...data,
     balkongRegister: {
       ...data.balkongRegister,
-      [underId]: poster.map(normaliseraBalkongPost),
+      [underId]: poster.map((p) => normaliseraBalkongPost(p, egna)),
     },
+  };
+}
+
+export function uppdateraEgnaBalkongTyper(
+  data: KomponentDetaljData,
+  typer: EgnaBalkongTypDef[],
+): KomponentDetaljData {
+  return {
+    ...data,
+    egnaBalkongTyper: normaliseraEgnaBalkongTyper(typer),
   };
 }
 
@@ -2615,6 +3809,41 @@ export function uppdateraBrandskyddSbaData(
       ...data.brandskyddSbaRegister,
       [underId]: normaliseraBrandskyddSbaData(sbaData),
     },
+  };
+}
+
+export function hamtaStommeData(
+  data: KomponentDetaljData,
+  underId: string,
+): StommeData {
+  return normaliseraStommeData(data.stommeRegister?.[underId]);
+}
+
+export function uppdateraStommeData(
+  data: KomponentDetaljData,
+  underId: string,
+  stommeData: StommeData,
+): KomponentDetaljData {
+  const normaliserad = normaliseraStommeData(stommeData);
+  const beraknat = beraknaStommeKomponentvarde(normaliserad);
+  const installationskostnadKr =
+    beraknat.komponentvardeKr > 0 ? String(beraknat.komponentvardeKr) : "";
+  return {
+    ...data,
+    stommeRegister: {
+      ...data.stommeRegister,
+      [underId]: normaliserad,
+    },
+    underkomponenter: data.underkomponenter.map((rad) =>
+      rad.id === underId
+        ? {
+            ...rad,
+            installationskostnadKr,
+            aktiv: rad.aktiv || stommeHarInnehall(normaliserad),
+            medIPlan: rad.medIPlan === false ? false : true,
+          }
+        : rad,
+    ),
   };
 }
 
@@ -2750,10 +3979,12 @@ export function synkaUnderhallsplanState(
     flyttaStammarTillVvs(activeEfterHiss, regEfterHiss);
   const { activeComponents: activeEfterFonster, register: regEfterFonster } =
     flyttaFonsterTillEgenKomponent(activeEfterStammar, regEfterStammar);
+  const { activeComponents: activeEfterDorrar, register: regEfterDorrar } =
+    flyttaDorrarTillEgenKomponent(activeEfterFonster, regEfterFonster);
   const { activeComponents: activeEfterBalkong, register: regEfterBalkong } =
-    flyttaBalkongerTillEgenKomponent(activeEfterFonster, regEfterFonster);
+    flyttaBalkongerTillEgenKomponent(activeEfterDorrar, regEfterDorrar);
   const { activeComponents: activeEfterVarme, register: regEfterVarme } =
-    flyttaVvsVarmeTillVarmecentral(activeEfterBalkong, regEfterBalkong);
+    flyttaVarmecentralTillVvs(activeEfterBalkong, regEfterBalkong);
   const { activeComponents: active, register: reg } =
     bytNamnGarageTillKomplementByggnad(activeEfterVarme, regEfterVarme);
 
@@ -2800,7 +4031,7 @@ export function formateraKomponentSammanfattning(
   }
 
   for (const rad of data.underkomponenter) {
-    if (!rad.aktiv) continue;
+    if (!rad.aktiv || rad.medIPlan === false) continue;
     const def = mall.underkomponenter.find((u) => u.id === rad.id);
     if (
       def?.detaljPanel === "fonster-lista" ||
@@ -2827,6 +4058,17 @@ export function formateraKomponentSammanfattning(
       );
       if (fasadDelar.length > 0) {
         delar.push(`${rad.etikett}: ${fasadDelar.join(" · ")}`);
+      }
+      continue;
+    }
+    if (def?.detaljPanel === "takbelaggning-val") {
+      const mat = formateraTakBelaggning(hamtaTakBelaggningData(data, rad.id));
+      const yta = rad.värde.trim()
+        ? `${rad.värde.trim()} ${måttenhetEtiketter[rad.måttenhet].enhet}`
+        : "";
+      const takDelar = [mat, yta].filter(Boolean);
+      if (takDelar.length > 0) {
+        delar.push(`${rad.etikett}: ${takDelar.join(" · ")}`);
       }
       continue;
     }
@@ -2896,8 +4138,14 @@ export function formateraKomponentSammanfattning(
       continue;
     }
     if (def?.detaljPanel === "varmestammar-lista") {
-      const poster = data.varmestammarRegister?.[rad.id] ?? [];
-      const text = formateraVarmestamPoster(poster);
+      const text = formateraVarmestammarData(
+        hamtaVarmestammarData(data, rad.id),
+      );
+      if (text) delar.push(`${rad.etikett}: ${text}`);
+      continue;
+    }
+    if (def?.detaljPanel === "kallare-rum") {
+      const text = formateraKallareRumPoster(hamtaKallareRumPoster(data, rad.id));
       if (text) delar.push(`${rad.etikett}: ${text}`);
       continue;
     }
@@ -2913,6 +4161,22 @@ export function formateraKomponentSammanfattning(
         const text = formateraPPlatser(radData);
         if (text) delar.push(`${rad.etikett}: ${text}`);
       }
+      continue;
+    }
+    if (def?.detaljPanel === "undercentral") {
+      const uc = data.undercentralRegister?.[rad.id];
+      const text = uc ? formateraUndercentral(uc, data.valdaDeltyper) : "";
+      const antal = rad.värde.trim();
+      const ucDelar = [antal ? `${antal} st` : "", text].filter(Boolean);
+      if (ucDelar.length > 0) {
+        delar.push(`${rad.etikett}: ${ucDelar.join(", ")}`);
+      }
+      continue;
+    }
+    if (def?.detaljPanel === "vvs-varme") {
+      const poster = data.vvsVarmeRegister?.[rad.id] ?? [];
+      const text = formateraVvsVarmeStammar(poster);
+      if (text) delar.push(`${rad.etikett}: ${text}`);
       continue;
     }
     if (def?.detaljPanel === "vvs-stambyte") {
@@ -2931,7 +4195,10 @@ export function formateraKomponentSammanfattning(
     }
     if (def?.detaljPanel === "balkong-lista") {
       const poster = data.balkongRegister?.[rad.id] ?? [];
-      const text = formateraBalkongPoster(poster);
+      const text = formateraBalkongPoster(
+        poster,
+        normaliseraEgnaBalkongTyper(data.egnaBalkongTyper),
+      );
       if (text) delar.push(`${rad.etikett}: ${text}`);
       continue;
     }
@@ -2955,6 +4222,19 @@ export function formateraKomponentSammanfattning(
       }
       continue;
     }
+    if (def?.detaljPanel === "stomme-val") {
+      const stomme = data.stommeRegister?.[rad.id];
+      if (stomme && stommeHarInnehall(stomme)) {
+        const rader = formateraStommeSammanstallning(stomme)
+          .filter((r) => r.varde !== "Inga delar valda ännu" && r.varde !== "Ej angivet")
+          .slice(0, 6)
+          .map((r) => `${r.benamning}: ${r.varde}`);
+        if (rader.length > 0) {
+          delar.push(`${rad.etikett}: ${rader.join(" · ")}`);
+        }
+      }
+      continue;
+    }
     if (def?.detaljPanel === "brandskydd-branddorrar") {
       const branddorr = data.brandskyddBranddorrRegister?.[rad.id];
       if (branddorr) {
@@ -2971,19 +4251,19 @@ export function formateraKomponentSammanfattning(
       continue;
     }
     if (def?.detaljPanel === "takterrass-val") {
-      const terrass = data.takterrassRegister?.[rad.id];
-      if (terrass) {
-        const text = formateraTakterrass(terrass);
-        if (text) delar.push(`${rad.etikett}: ${text}`);
-      }
+      const text = formateraTakterrassLista(
+        normaliseraTakterrassPoster(data.takterrassRegister?.[rad.id]),
+      );
+      if (text) delar.push(`${rad.etikett}: ${text}`);
       continue;
     }
     if (def?.detaljPanel === "medlemstakterrass-val") {
-      const terrass = data.medlemstakterrassRegister?.[rad.id];
-      if (terrass) {
-        const text = formateraMedlemstakterrass(terrass);
-        if (text) delar.push(`${rad.etikett}: ${text}`);
-      }
+      const text = formateraMedlemstakterrassLista(
+        normaliseraMedlemstakterrassPoster(
+          data.medlemstakterrassRegister?.[rad.id],
+        ),
+      );
+      if (text) delar.push(`${rad.etikett}: ${text}`);
       continue;
     }
     const utförtInfo: string[] = [];

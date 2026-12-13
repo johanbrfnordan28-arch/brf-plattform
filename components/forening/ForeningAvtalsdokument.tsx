@@ -1,18 +1,23 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import {
   AVTAL_KPI_TEXT,
   AVTAL_LANGD_AR,
   AVTAL_UPPSAGNING_MANADER,
   PROVOPERIODE_DAGAR,
   byggAvtalsSektioner,
+  byggAvtalsText,
   dagarKvarAvProvoperiod,
   formatAvtalsDatum,
   type AvtalsPart,
 } from "@/lib/forening-avtal";
 import { formateraBankIdSignatur, type BankIdSignatur } from "@/lib/bankid-signering";
-import { AvtalsForetradareLista } from "@/components/forening/AvtalsForetradareLista";
 import { SvenskAdressBlock } from "@/components/forening/SvenskAdressBlock";
+import { oppnaTextSomPdf } from "@/components/forening/avtal-pdf";
+import type { PdfUndertecknareBlockData } from "@/components/forening/pdf-undertecknare-block";
+import { sparaKundavtal } from "@/components/foreningsinformation/kundavtal-lager";
 import { LEVERANTOR } from "@/lib/leverantor";
 import { ARSAVTAL_RABATT_PROCENT } from "@/lib/prislista";
 import { KONTAKT_EPOST } from "@/lib/kontakt-epost";
@@ -37,7 +42,65 @@ export function ForeningAvtalsdokument({
   skapadTidpunkt,
   signerat,
 }: Props) {
+  const [sparatMeddelande, setSparatMeddelande] = useState<string | null>(null);
   const sektioner = byggAvtalsSektioner(part);
+  const avtalText = byggAvtalsText(part, {
+    statusrad: signerat?.tidpunkt
+      ? `Status: signerat med BankID ${formatAvtalsDatum(signerat.tidpunkt)}.`
+      : "Status: utkast — väntar på BankID-signering av två företrädare.",
+  });
+  const undertecknare = (part.foretradare ?? [])
+    .filter((p) => p.namn.trim() || p.epost?.trim())
+    .map((p) => ({ namn: p.namn, epost: p.epost?.trim() ?? "" }));
+
+  function oppnaPdf() {
+    const undertecknare: PdfUndertecknareBlockData = {
+      forening: (part.foretradare ?? [])
+        .filter((p) => p.namn.trim())
+        .slice(0, 2)
+        .map((p) => ({
+          namn: p.namn.trim(),
+          roll: p.roll?.trim() || "Styrelseledamot",
+          epost: p.epost?.trim(),
+        })),
+      entreprenor: [
+        { namn: "Styrelse-Navet", roll: "Leverantör", epost: "" },
+        { namn: "", epost: "" },
+      ],
+      instruktion:
+        "Avtalet signeras med BankID av två behöriga företrädare för föreningen. Personerna nedan ska underteckna enligt PDF:en.",
+    };
+    while (undertecknare.forening.length < 2) {
+      undertecknare.forening.push({ namn: "", roll: "", epost: "" });
+    }
+    undertecknare.mejlForSignering =
+      undertecknare.forening.find((p) => p.epost?.trim())?.epost ?? "";
+
+    const ok = oppnaTextSomPdf(
+      `Kundavtal ${part.foreningsNamn.trim() || "föreningen"}`,
+      avtalText,
+      { undertecknare },
+    );
+    if (!ok) {
+      setSparatMeddelande(
+        "Webbläsaren blockerade det nya fönstret. Tillåt popup och öppna avtalet igen.",
+      );
+    }
+  }
+
+  function sparaAvtalet() {
+    sparaKundavtal({
+      foreningsNamn: part.foreningsNamn,
+      text: avtalText,
+      status: signerat?.tidpunkt ? "signerat" : "utkast",
+      undertecknare,
+    });
+    setSparatMeddelande(
+      signerat?.tidpunkt
+        ? "Det signerade avtalet ligger i Styrning och Dokument, under Styrelse Arkiv → Avtal."
+        : "Avtalet är sparat som utkast i Styrning och Dokument, under Styrelse Arkiv → Avtal.",
+    );
+  }
   const dagarKvar =
     skapadTidpunkt && !signerat
       ? dagarKvarAvProvoperiod(skapadTidpunkt)
@@ -160,16 +223,45 @@ export function ForeningAvtalsdokument({
                 Faktura: {part.fakturaEpost.trim()}
               </p>
             ) : null}
-            {(part.foretradare?.some((p) => p.namn.trim()) ?? false) ? (
-              <div className="mt-4 border-t border-border pt-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-                  Företrädare som tecknar / beställer
-                </p>
-                <div className="mt-2">
-                  <AvtalsForetradareLista personer={part.foretradare ?? []} />
-                </div>
-              </div>
-            ) : null}
+            <div className="mt-4 border-t border-border pt-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Två personer som tecknar avtalet
+              </p>
+              <ul className="mt-2 space-y-2">
+                {[0, 1].map((index) => {
+                  const person = part.foretradare?.[index];
+                  const saknas = !person?.namn?.trim();
+                  return (
+                    <li
+                      key={index}
+                      className={
+                        saknas
+                          ? "rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5"
+                          : undefined
+                      }
+                    >
+                      {saknas ? (
+                        <p className="text-sm text-amber-950">
+                          Person {index + 1} — en person saknas
+                        </p>
+                      ) : (
+                        <>
+                          <p className="font-medium text-foreground">
+                            {person?.namn.trim()}
+                          </p>
+                          {person?.roll?.trim() ? (
+                            <p className="text-xs text-muted">{person.roll.trim()}</p>
+                          ) : null}
+                          {person?.epost?.trim() ? (
+                            <p className="text-xs text-muted">{person.epost.trim()}</p>
+                          ) : null}
+                        </>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -195,6 +287,40 @@ export function ForeningAvtalsdokument({
           </p>
         </aside>
 
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={oppnaPdf}
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark"
+          >
+            Öppna avtalet som PDF
+          </button>
+          <button
+            type="button"
+            onClick={sparaAvtalet}
+            className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#eef6f0]"
+          >
+            Spara i Styrning och Dokument
+          </button>
+        </div>
+        {sparatMeddelande ? (
+          <p className="text-sm text-primary-dark" role="status">
+            {sparatMeddelande}{" "}
+            <Link
+              href="/forening/foreningsinformation"
+              className="font-medium underline"
+            >
+              Öppna biblioteket
+            </Link>
+          </p>
+        ) : (
+          <p className="text-xs text-muted">
+            PDF:en öppnas i ett nytt fönster. Välj ”Spara som PDF” i
+            utskriften. Samma text mejlas till undertecknarna och sparas under
+            Styrelse Arkiv → Avtal.
+          </p>
+        )}
+
         {signerat?.tidpunkt ? (
           <div className="rounded-lg border border-primary/30 bg-white px-3 py-2 text-sm text-foreground">
             <p>
@@ -212,6 +338,10 @@ export function ForeningAvtalsdokument({
             ) : signerat.namn ? (
               <p className="mt-1 text-muted">{signerat.namn}</p>
             ) : null}
+            <p className="mt-2 text-muted">
+              Det signerade avtalet ligger i Styrning och Dokument, under
+              Styrelse Arkiv → Avtal.
+            </p>
           </div>
         ) : (
           <p className="text-xs text-muted">

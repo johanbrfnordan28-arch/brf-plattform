@@ -3,12 +3,14 @@ import { BALKONGER_UNDERKOMPONENT_ID } from "@/components/underhallsplan/balkong
 import { hamtaBalkongKostnadDetaljer } from "@/components/underhallsplan/balkong-pris";
 import {
   hamtaFonsterDorrKostnadFasad,
+  hamtaDorrKostnadDorrar,
   hamtaFonsterKostnadFonster,
 } from "@/components/underhallsplan/fonster-dorr-pris";
 import { HISS_UNDERKOMPONENT_ID } from "@/components/underhallsplan/hissar";
 import { hamtaHissKostnadTrapphus } from "@/components/underhallsplan/hiss-pris";
 import { hamtaStambyteKostnadVvs } from "@/components/underhallsplan/stambyte-pris";
 import { hamtaTakterrassKostnaderTak } from "@/components/underhallsplan/takterrass-pris";
+import { takKomponenterIPlan } from "@/components/underhallsplan/tak-enheter";
 import { hamtaTvattstugaKostnadKallare } from "@/components/underhallsplan/tvattstuga-pris";
 import { effektivUnderhallKostnadKr } from "@/components/underhallsplan/underhall-kostnad";
 
@@ -51,6 +53,19 @@ export function sammanstallRegisterKostnader(
         beloppKr: fonster,
       });
       tackta.add("Fönster|fonster");
+    }
+  }
+
+  if (activeComponents.includes("Dörrar")) {
+    const dorrar = hamtaDorrKostnadDorrar(komponentDetaljer.Dörrar);
+    if (dorrar > 0) {
+      rader.push({
+        id: "dorrar-dorrar",
+        komponent: "Dörrar",
+        etikett: "Dörrar (uppskattat)",
+        beloppKr: dorrar,
+      });
+      tackta.add("Dörrar|dorrar");
     }
   }
 
@@ -106,34 +121,35 @@ export function sammanstallRegisterKostnader(
     }
   }
 
-  if (activeComponents.includes("Tak")) {
-    const tak = hamtaTakterrassKostnaderTak(komponentDetaljer.Tak);
+  for (const takNamn of takKomponenterIPlan(activeComponents)) {
+    const tak = hamtaTakterrassKostnaderTak(komponentDetaljer[takNamn]);
+    const idPrefix = takNamn === "Tak" ? "tak" : `tak-${takNamn}`;
     if (tak.gemensam > 0) {
       rader.push({
-        id: "tak-gemensam",
-        komponent: "Tak",
+        id: `${idPrefix}-gemensam`,
+        komponent: takNamn,
         etikett: "Gemensam takterrass",
         beloppKr: tak.gemensam,
       });
-      tackta.add("Tak|takterrass");
+      tackta.add(`${takNamn}|takterrass`);
     }
     if (tak.medlem > 0) {
       rader.push({
-        id: "tak-medlem",
-        komponent: "Tak",
+        id: `${idPrefix}-medlem`,
+        komponent: takNamn,
         etikett: "Medlemstakterrass",
         beloppKr: tak.medlem,
       });
-      tackta.add("Tak|medlemstakterrass");
+      tackta.add(`${takNamn}|medlemstakterrass`);
     }
     if (tak.takfonster > 0) {
       rader.push({
-        id: "tak-fonster",
-        komponent: "Tak",
+        id: `${idPrefix}-fonster`,
+        komponent: takNamn,
         etikett: "Takfönster",
         beloppKr: tak.takfonster,
       });
-      tackta.add("Tak|takfonster");
+      tackta.add(`${takNamn}|takfonster`);
     }
   }
 
@@ -155,7 +171,7 @@ export function sammanstallRegisterKostnader(
     const data = komponentDetaljer[komponent];
     if (!data) continue;
     for (const rad of data.underkomponenter) {
-      if (!rad.aktiv) continue;
+      if (!rad.aktiv || rad.medIPlan === false) continue;
       const nyckel = `${komponent}|${rad.id}`;
       if (tackta.has(nyckel)) continue;
       const beloppKr = effektivUnderhallKostnadKr(rad);

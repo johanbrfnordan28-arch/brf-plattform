@@ -31,6 +31,8 @@ export type OffertForfragan = {
   epost: string;
   telefon: string;
   antalLagenheter: string;
+  /** Boarea, lokalyta eller annan yta (m²) — underlag till offert. */
+  ytaKvm?: string;
   tjanster: OffertTjanst[];
   meddelande: string;
   status: OffertForfraganStatus;
@@ -65,13 +67,52 @@ export function listaOffertForfragningar(): OffertForfragan[] {
   return las().sort((a, b) => b.skapad.localeCompare(a.skapad));
 }
 
+/** Offert som personal skriver själv, t.ex. efter ett mejl — utan provperiod. */
+export function skapaManuellOffert(input: {
+  foreningsNamn: string;
+  kontaktperson: string;
+  epost: string;
+  telefon?: string;
+  antalLagenheter?: string;
+  ytaKvm?: string;
+  tjanster: OffertTjanst[];
+  meddelande?: string;
+}): OffertForfragan {
+  const epost = input.epost.trim().toLowerCase();
+  const foreningsNamn = input.foreningsNamn.trim();
+  const kontaktperson = input.kontaktperson.trim();
+  if (!epost || !foreningsNamn || !kontaktperson) {
+    throw new Error("Fyll i föreningsnamn, kontaktperson och e-post.");
+  }
+  if (!input.tjanster.length) {
+    throw new Error("Välj minst en tjänst.");
+  }
+
+  const rad: OffertForfragan = {
+    id: skapaId(),
+    foreningsNamn,
+    kontaktperson,
+    epost,
+    telefon: (input.telefon ?? "").trim(),
+    antalLagenheter: (input.antalLagenheter ?? "").trim(),
+    ytaKvm: (input.ytaKvm ?? "").trim(),
+    tjanster: input.tjanster,
+    meddelande: (input.meddelande ?? "").trim(),
+    status: "ny",
+    skapad: new Date().toISOString(),
+  };
+  spara([rad, ...las()]);
+  return rad;
+}
+
 export function skapaOffertForfragan(input: {
   foreningsNamn: string;
   kontaktperson: string;
   oonskadKontaktId: OffertKontaktpersonId;
   epost: string;
   telefon?: string;
-  antalLagenheter?: string;
+  antalLagenheter: string;
+  ytaKvm?: string;
   tjanster: OffertTjanst[];
   meddelande?: string;
 }): OffertForfragan {
@@ -87,6 +128,11 @@ export function skapaOffertForfragan(input: {
   if (!input.tjanster.length) {
     throw new Error("Välj minst en tjänst.");
   }
+  const antalLagenheter = input.antalLagenheter.trim();
+  const antalNum = Number.parseInt(antalLagenheter, 10);
+  if (!antalLagenheter || !Number.isFinite(antalNum) || antalNum < 1) {
+    throw new Error("Ange antal lägenheter (minst 1).");
+  }
 
   const rad: OffertForfragan = {
     id: skapaId(),
@@ -95,7 +141,8 @@ export function skapaOffertForfragan(input: {
     oonskadKontaktId: input.oonskadKontaktId,
     epost,
     telefon: (input.telefon ?? "").trim(),
-    antalLagenheter: (input.antalLagenheter ?? "").trim(),
+    antalLagenheter,
+    ytaKvm: (input.ytaKvm ?? "").trim(),
     tjanster: input.tjanster,
     meddelande: (input.meddelande ?? "").trim(),
     status: "ny",

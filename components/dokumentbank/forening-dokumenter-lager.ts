@@ -1,9 +1,25 @@
 import { foreningStorageKey } from "@/lib/foreningStorage";
 import { safeSetLocalStorage } from "@/lib/localStorage";
+import type { EntreprenadAvtalForm } from "@/components/dokumentbank/mallar/entreprenadavtal-mallar";
+import type { DokumentLayoutTema } from "@/components/dokumentbank/dokument-layout";
+import type { BankIdSignatur } from "@/lib/bankid-signering";
+import type { EgenkontrollState } from "@/components/dokumentbank/forening-dokument-egenkontroll";
+import type { MolnFilRef } from "@/lib/forening-filer-moln";
 
 // ── Typer ────────────────────────────────────────────────────────────────────
 
 export type DokumentStatus = "utkast" | "klar" | "arkiverad";
+
+export type DokumentEntreprenor = {
+  namn: string;
+  orgNr: string;
+  kontakt: string;
+  epost: string;
+};
+
+export function tomDokumentEntreprenor(): DokumentEntreprenor {
+  return { namn: "", orgNr: "", kontakt: "", epost: "" };
+}
 
 export const DOKUMENT_STATUS_ETIKETTER: Record<DokumentStatus, string> = {
   utkast: "Utkast",
@@ -27,6 +43,22 @@ export type ForeningsDokument = {
   notering: string;
   /** Kategori / område från mallen */
   omrade: string;
+  /** Ifylld text vid skapande (föreningsuppgifter m.m.) */
+  innehall?: string;
+  /** Projekt som dokumentet är kopplat till */
+  koppladeProjektId?: string[];
+  /** Motpart — ändras per projekt, föreningens namn ligger i texten. */
+  entreprenor?: DokumentEntreprenor;
+  avtalForm?: EntreprenadAvtalForm;
+  entreprenorSignaturer?: BankIdSignatur[];
+  foreningSignaturer?: BankIdSignatur[];
+  /** mall = skapad från mallkatalog, fil = uppladdad fil sparad per förening */
+  dokumentKalla?: "mall" | "fil";
+  /** Uppladdad fil i molnet (eller lokalt i demo). Saknas för äldre filer sparade som data-URL. */
+  fil?: { filnamn: string; moln?: MolnFilRef; filId?: string; modul?: string };
+  layoutTema?: DokumentLayoutTema;
+  /** Strukturerad egenkontroll (t.ex. VVS) med kontrollpunkter och slutsignering. */
+  egenkontroll?: EgenkontrollState;
 };
 
 export type ForeningsDokumentState = {

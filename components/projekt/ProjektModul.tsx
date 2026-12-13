@@ -43,6 +43,46 @@ import {
   type ProjektStorlek,
   type UndermappDefinition,
 } from "@/components/projekt/projekt";
+import { ProjektDokumentImportPanel } from "@/components/projekt/ProjektDokumentImportPanel";
+import {
+  importeraDokumentTillProjekt,
+  lasProjektLista,
+} from "@/components/dokumentbank/dokument-projekt-koppling";
+import { arEgenkontrollMallId } from "@/components/dokumentbank/mallar/egenkontroll-mallar";
+import {
+  byggEgenkontrollText,
+  skapaEgenkontrollForMall,
+} from "@/components/dokumentbank/forening-dokument-egenkontroll";
+import { ProjektEgenkontrollRedigera } from "@/components/projekt/ProjektEgenkontrollRedigera";
+import {
+  etapperFranText,
+  etapperTillText,
+} from "@/components/projekt/projekt-etapper";
+import {
+  lasForeningsDokument,
+  laddaNedDokument,
+  type ForeningsDokument,
+} from "@/components/dokumentbank/forening-dokumenter-lager";
+import { hamtaMall } from "@/components/dokumentbank/mallar";
+import {
+  FilUppladdningsRuta,
+  type FilUppladdningsResultat,
+} from "@/components/FilUppladdningsRuta";
+import {
+  deladFilPlats,
+  hamtaForeningFilUrlFranPlats,
+  laddaUppDeladFil,
+  oppnaFilIFlik,
+} from "@/lib/forening-fil-lagring";
+import {
+  lankaFilTillPlatser,
+  slappDeladFil,
+  type DokumentPlats,
+} from "@/lib/forening-dokument-platser";
+import {
+  hamtaForeningsDokumentInnehall,
+  skapaInnehallFranMall,
+} from "@/components/dokumentbank/forening-dokument-innehall";
 
 function lasProjekt(): Projekt[] {
   if (typeof window === "undefined") return [];
@@ -74,10 +114,20 @@ export function ProjektModul() {
   const [nyBeskrivning, setNyBeskrivning] = useState("");
   const [nyStorlek, setNyStorlek] = useState<ProjektStorlek>("litet");
   const [nyKlaraChecklista, setNyKlaraChecklista] = useState<string[]>([]);
+  const [nyEtapperText, setNyEtapperText] = useState("");
   const [pågåendeUppladdning, setPågåendeUppladdning] = useState<string | null>(null);
   const [nyMappNamn, setNyMappNamn] = useState<Record<string, string>>({});
   const [fokuseradMapp, setFokuseradMapp] = useState<string | null>(null);
   const [arshjulMeddelande, setArshjulMeddelande] = useState<string | null>(null);
+  const [importFranBankKey, setImportFranBankKey] = useState<string | null>(
+    null,
+  );
+  const [redigerarForeningsDokument, setRedigerarForeningsDokument] = useState<{
+    projektId: string;
+    projektTitel: string;
+    mappId: string;
+    foreningsDokumentId: string;
+  } | null>(null);
 
   const standardMappEtiketter = useMemo(
     () =>
@@ -291,6 +341,7 @@ export function ProjektModul() {
         nyStorlek,
         nyKlaraChecklista,
       ),
+      etapper: etapperFranText(nyEtapperText),
     });
     setProjekt((current) => sorteraProjekt([nytt, ...current]));
     setNyTitel("");
@@ -298,6 +349,7 @@ export function ProjektModul() {
     setNyBeskrivning("");
     setNyStorlek("litet");
     setNyKlaraChecklista([]);
+    setNyEtapperText("");
     setSkapaOppen(false);
   }
 
@@ -328,12 +380,21 @@ export function ProjektModul() {
     );
   }
 
-  function läggTillDokument(projektId: string, mappId: string, fil: File | null) {
-    if (!fil) return;
+  async function läggTillDokument(
+    projektId: string,
+    mappId: string,
+    fil: File,
+    onProgress: (procent: number) => void,
+    platser: DokumentPlats[],
+  ): Promise<FilUppladdningsResultat> {
+    const sparat = await laddaUppDeladFil({ modul: "projekt", fil, onProgress });
+    if (!sparat.ok) return sparat;
     const dokument: ProjektDokument = {
       id: skapaDokumentId(),
       filnamn: fil.name,
       uppladdad: new Date().toLocaleDateString("sv-SE"),
+      kalla: "upload",
+      fil: sparat.fil,
     };
     setProjekt((current) =>
       current.map((p) => {
@@ -378,9 +439,109 @@ export function ProjektModul() {
       }),
     );
     setPågåendeUppladdning(null);
+    const varning = lankaFilTillPlatser(platser, sparat.fil);
+    return varning ? { ok: true, varning } : { ok: true };
   }
 
-  function taBortDokument(projektId: string, mappId: string, dokumentId: string) {
+  function laddaNedProjektDokument(doc: ProjektDokument) {
+    if (doc.fil) {
+      const fil = doc.fil;
+      void oppnaFilIFlik(() => hamtaForeningFilUrlFranPlats(deladFilPlats(fil)));
+      return;
+    }
+    if (doc.kalla === "foreningsdokument" && doc.foreningsDokumentId) {
+      const fd = lasForeningsDokument().dokument.find(
+        (d) => d.id === doc.foreningsDokumentId,
+      );
+      if (fd) {
+        laddaNedDokument(doc.filnamn, hamtaForeningsDokumentInnehall(fd));
+        return;
+      }
+    }
+    if (doc.kalla === "bank" && doc.bankId) {
+      if (arEgenkontrollMallId(doc.bankId)) {
+        const docTitel = doc.filnamn
+          .replace(/\.(txt|pdf)$/i, "")
+          .replace(/_/g, " ");
+        const ek = skapaEgenkontrollForMall(doc.bankId, {
+          huvudentreprenorNamn: "",
+          utforareNamn: [],
+        });
+        const stub: ForeningsDokument = {
+          titel: docTitel,
+          mallId: doc.bankId,
+        } as ForeningsDokument;
+        laddaNedDokument(doc.filnamn, byggEgenkontrollText(stub, ek));
+        return;
+      }
+      const mall = hamtaMall(doc.bankId);
+      if (mall?.textInnehall) {
+        laddaNedDokument(
+          doc.filnamn,
+          skapaInnehallFranMall(mall),
+        );
+      }
+    }
+  }
+
+  function harRedigerbarForeningsKopia(doc: ProjektDokument): boolean {
+    if (doc.kalla !== "foreningsdokument" || !doc.foreningsDokumentId) {
+      return false;
+    }
+    return lasForeningsDokument().dokument.some(
+      (d) => d.id === doc.foreningsDokumentId,
+    );
+  }
+
+  function laggTillImporteratDokument(
+    projektId: string,
+    mappId: string,
+    dokument: ProjektDokument,
+  ) {
+    const struktureradImport =
+      (dokument.kalla === "foreningsdokument" &&
+        dokument.foreningsDokumentId) ||
+      (dokument.kalla === "bank" &&
+        dokument.bankId &&
+        arEgenkontrollMallId(dokument.bankId));
+
+    if (struktureradImport) {
+      const result = importeraDokumentTillProjekt(
+        projektId,
+        mappId,
+        dokument,
+      );
+      if (result.ok) setProjekt(lasProjektLista());
+      setImportFranBankKey(null);
+      return;
+    }
+
+    setProjekt((current) =>
+      current.map((p) => {
+        if (p.id !== projektId) return p;
+        const mapp = p.mappar[mappId];
+        if (!mapp) return p;
+        return normaliseraProjekt({
+          ...p,
+          mappar: {
+            ...p.mappar,
+            [mappId]: {
+              ...mapp,
+              dokument: [...mapp.dokument, dokument],
+            },
+          },
+        });
+      }),
+    );
+    setImportFranBankKey(null);
+  }
+
+  function taBortDokument(projektId: string, mappId: string, doc: ProjektDokument) {
+    if (doc.fil) {
+      if (!window.confirm(`Ta bort ${doc.filnamn} från projektet?`)) return;
+      slappDeladFil(doc.fil, doc.id);
+    }
+    const dokumentId = doc.id;
     setProjekt((current) =>
       current.map((p) => {
         if (p.id !== projektId) return p;
@@ -542,6 +703,22 @@ export function ProjektModul() {
                   className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
                 />
               </label>
+              <label className="block sm:col-span-2">
+                <span className="text-sm font-medium text-foreground">
+                  Etapper (en rad per etapp)
+                </span>
+                <p className="mt-0.5 text-xs text-muted">
+                  Bestäm etappindelningen när projektet startar. Egenkontroller
+                  kan kopplas till en etapp i listan.
+                </p>
+                <textarea
+                  value={nyEtapperText}
+                  onChange={(e) => setNyEtapperText(e.target.value)}
+                  rows={3}
+                  placeholder={"Etapp 1 — Stam VVS västra trapphus\nEtapp 2 — Lägenheter 1101–1112"}
+                  className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
+                />
+              </label>
             </div>
             <button
               type="submit"
@@ -630,7 +807,83 @@ export function ProjektModul() {
                     <OppnaStangIkon oppen={p.öppen} />
                   </button>
                   {p.öppen && (
-                    <div className="mt-4 flex flex-wrap gap-2">
+                    <div className="mt-4 space-y-4">
+                    <div className="rounded-lg border border-border bg-white p-3">
+                      <p className="text-xs font-semibold text-foreground">
+                        Etapper i projektet
+                      </p>
+                      <p className="mt-1 text-xs text-muted">
+                        En rad per etapp. Sparas när du lämnar fältet.
+                      </p>
+                      <textarea
+                        key={`etapper-${p.id}-${(p.etapper ?? []).length}`}
+                        defaultValue={etapperTillText(p.etapper ?? [])}
+                        onBlur={(e) =>
+                          uppdateraProjekt(p.id, {
+                            etapper: etapperFranText(e.target.value),
+                          })
+                        }
+                        rows={3}
+                        placeholder="Etapp 1 — …"
+                        className="mt-2 w-full rounded-lg border border-border px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div className="rounded-lg border border-primary/20 bg-[#eef6f0]/50 p-3">
+                      <p className="text-xs font-semibold text-primary-dark">
+                        Entreprenör i projektet
+                      </p>
+                      <p className="mt-1 text-xs text-muted">
+                        Används när avtal från dokumentbanken läggs till i detta
+                        projekt — föreningens uppgifter påverkas inte.
+                      </p>
+                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                        <input
+                          type="text"
+                          placeholder="Entreprenörens namn"
+                          value={p.entreprenorNamn ?? ""}
+                          onChange={(e) =>
+                            uppdateraProjekt(p.id, {
+                              entreprenorNamn: e.target.value,
+                            })
+                          }
+                          className="rounded-lg border border-border bg-white px-3 py-2 text-sm"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Org.nr"
+                          value={p.entreprenorOrgNr ?? ""}
+                          onChange={(e) =>
+                            uppdateraProjekt(p.id, {
+                              entreprenorOrgNr: e.target.value,
+                            })
+                          }
+                          className="rounded-lg border border-border bg-white px-3 py-2 text-sm"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Kontaktperson"
+                          value={p.entreprenorKontakt ?? ""}
+                          onChange={(e) =>
+                            uppdateraProjekt(p.id, {
+                              entreprenorKontakt: e.target.value,
+                            })
+                          }
+                          className="rounded-lg border border-border bg-white px-3 py-2 text-sm"
+                        />
+                        <input
+                          type="email"
+                          placeholder="E-post"
+                          value={p.entreprenorEpost ?? ""}
+                          onChange={(e) =>
+                            uppdateraProjekt(p.id, {
+                              entreprenorEpost: e.target.value,
+                            })
+                          }
+                          className="rounded-lg border border-border bg-white px-3 py-2 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
                       <label className="flex cursor-pointer items-center gap-2 text-sm">
                         <input
                           type="checkbox"
@@ -649,6 +902,7 @@ export function ProjektModul() {
                       >
                         Ta bort projekt
                       </button>
+                    </div>
                     </div>
                   )}
                 </div>
@@ -801,17 +1055,53 @@ export function ProjektModul() {
                                           </p>
                                           <p className="text-xs text-muted">
                                             {doc.uppladdad}
+                                            {doc.kalla === "foreningsdokument" &&
+                                              " · föreningens dokument"}
+                                            {doc.kalla === "bank" &&
+                                              " · dokumentbank"}
                                           </p>
                                         </div>
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            taBortDokument(p.id, mapp.id, doc.id)
-                                          }
-                                          className="rounded-lg border border-border px-3 py-1 text-xs text-muted"
-                                        >
-                                          Ta bort
-                                        </button>
+                                        <div className="flex flex-wrap gap-1">
+                                          {harRedigerbarForeningsKopia(doc) && (
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                setRedigerarForeningsDokument({
+                                                  projektId: p.id,
+                                                  projektTitel: p.titel,
+                                                  mappId: mapp.id,
+                                                  foreningsDokumentId:
+                                                    doc.foreningsDokumentId!,
+                                                })
+                                              }
+                                              className="rounded-lg bg-primary px-3 py-1 text-xs font-medium text-white"
+                                            >
+                                              Redigera
+                                            </button>
+                                          )}
+                                          {(doc.fil ||
+                                            doc.kalla === "bank" ||
+                                            doc.kalla === "foreningsdokument") && (
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                laddaNedProjektDokument(doc)
+                                              }
+                                              className="rounded-lg border border-primary px-3 py-1 text-xs font-medium text-primary-dark"
+                                            >
+                                              {doc.fil ? "Öppna" : "Ladda ned"}
+                                            </button>
+                                          )}
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              taBortDokument(p.id, mapp.id, doc)
+                                            }
+                                            className="rounded-lg border border-border px-3 py-1 text-xs text-muted"
+                                          >
+                                            Ta bort
+                                          </button>
+                                        </div>
                                       </li>
                                     ))}
                                   </ul>
@@ -820,7 +1110,16 @@ export function ProjektModul() {
                                     Inga dokument i denna mapp.
                                   </p>
                                 )}
-                                <div className="mt-3">
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                  {importFranBankKey !== uploadKey && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setImportFranBankKey(uploadKey)}
+                                      className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
+                                    >
+                                      Från dokumentbank
+                                    </button>
+                                  )}
                                   {pågåendeUppladdning !== uploadKey ? (
                                     <button
                                       type="button"
@@ -829,24 +1128,45 @@ export function ProjektModul() {
                                     >
                                       Ladda upp dokument
                                     </button>
-                                  ) : (
-                                    <label className="inline-flex cursor-pointer rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark">
-                                      Välj fil
-                                      <input
-                                        type="file"
-                                        accept=".pdf,.doc,.docx,image/*"
-                                        className="sr-only"
-                                        onChange={(e) =>
-                                          läggTillDokument(
-                                            p.id,
-                                            mapp.id,
-                                            e.target.files?.[0] ?? null,
-                                          )
-                                        }
-                                      />
-                                    </label>
-                                  )}
+                                  ) : null}
                                 </div>
+                                {pågåendeUppladdning === uploadKey && (
+                                  <div className="mt-3">
+                                    <FilUppladdningsRuta
+                                      onSpara={(fil, onProgress, platser) =>
+                                        läggTillDokument(p.id, mapp.id, fil, onProgress, platser)
+                                      }
+                                      onAvbryt={() => setPågåendeUppladdning(null)}
+                                      delaTill={{ typer: ["styrning", "dokumentbank", "arshjul"] }}
+                                    />
+                                  </div>
+                                )}
+                                {importFranBankKey === uploadKey && (
+                                  <ProjektDokumentImportPanel
+                                    onStang={() => setImportFranBankKey(null)}
+                                    projektId={p.id}
+                                    mappId={mapp.id}
+                                    projektTitel={p.titel}
+                                    onImportKlar={() => {
+                                      setProjekt(lasProjektLista());
+                                      setImportFranBankKey(null);
+                                    }}
+                                  />
+                                )}
+                                {redigerarForeningsDokument?.projektId === p.id &&
+                                  redigerarForeningsDokument.mappId ===
+                                    mapp.id && (
+                                    <ProjektEgenkontrollRedigera
+                                      foreningsDokumentId={
+                                        redigerarForeningsDokument.foreningsDokumentId
+                                      }
+                                      projektId={p.id}
+                                      projektTitel={p.titel}
+                                      onStang={() =>
+                                        setRedigerarForeningsDokument(null)
+                                      }
+                                    />
+                                  )}
                               </div>
                             )}
                           </li>

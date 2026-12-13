@@ -1,12 +1,15 @@
 "use client";
 
 import { OppnaStangIkon, OppnaStangKnapp } from "@/components/OppnaStangKnapp";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   UnderkomponentKort,
   UnderkomponentKortLista,
 } from "@/components/underhallsplan/KomponentTrädUi";
 import { FasadmaterialPanel } from "@/components/underhallsplan/FasadmaterialPanel";
+import { FasadSockelPanel } from "@/components/underhallsplan/FasadSockelPanel";
+import { formateraFasadSidorMaterial } from "@/components/underhallsplan/fasad-sidor-material";
+import { formateraFasadSockelPoster } from "@/components/underhallsplan/fasad-sockel";
 import { formateraFasadAtgarder } from "@/components/underhallsplan/fasad-atgard";
 import { beraknaFasadKostnadPerAr } from "@/components/underhallsplan/fasad-atgard-plan";
 import {
@@ -34,12 +37,13 @@ import {
   formateraKomponentSammanfattning,
   hamtaFonsterDorrPoster,
   hamtaFasadAtgardData,
+  hamtaFasadSidaMaterialPoster,
+  hamtaFasadSockelPoster,
   hamtaKomponentMall,
   hamtaLokalInventar,
   hamtaLokalYtskikt,
   uppdateraLokalYtskikt,
-  hamtaMedlemstakterrassData,
-  hamtaTakterrassData,
+  hamtaTakterrassPoster,
   hamtaTakfonsterData,
   hamtaBalkongPoster,
   hamtaHissPoster,
@@ -48,8 +52,13 @@ import {
   hamtaPPlatserData,
   hamtaVvsRadiatorData,
   hamtaVvsStambyteData,
-  hamtaVarmestamPoster,
+  hamtaVvsVarmeStammar,
+  hamtaInjusteringsunderlagKalla,
+  hamtaInjusteringsunderlagSnapshot,
+  hamtaKallareRumPoster,
+  hamtaVarmestammarData,
   hamtaStamventilPoster,
+  hamtaUndercentralData,
   måttenhetEtiketter,
   skapaKomponentId,
   formateraForradRad,
@@ -59,11 +68,17 @@ import {
   standardYtskikt,
   uppdateraFonsterDorrPoster,
   uppdateraFasadAtgardData,
+  uppdateraFasadSidaMaterialPoster,
+  uppdateraFasadSockelPoster,
   uppdateraLokalInventar,
-  uppdateraMedlemstakterrassData,
-  uppdateraTakterrassData,
+  uppdateraTakterrassPoster,
+  hamtaMedlemstakterrassPoster,
+  uppdateraMedlemstakterrassPoster,
   uppdateraTakfonsterData,
+  hamtaTakBelaggningData,
+  uppdateraTakBelaggningData,
   uppdateraBalkongPoster,
+  uppdateraEgnaBalkongTyper,
   uppdateraEgnaHissMarken,
   uppdateraHissPoster,
   uppdateraVentilationExtraPoster,
@@ -71,12 +86,18 @@ import {
   uppdateraBrandskyddSbaData,
   hamtaBrandskyddBranddorrarData,
   uppdateraBrandskyddBranddorrarData,
+  hamtaStommeData,
+  uppdateraStommeData,
   uppdateraTvattstugaPoster,
   uppdateraPPlatserData,
   uppdateraVvsRadiatorData,
   uppdateraVvsStambyteData,
-  uppdateraVarmestamPoster,
+  uppdateraVvsVarmeStammar,
+  uppdateraInjusteringsunderlagSnapshot,
+  uppdateraKallareRumPoster,
+  uppdateraVarmestammarData,
   uppdateraStamventilPoster,
+  uppdateraUndercentralData,
   ytskiktEtikett,
   deltypEtikett,
   type ForradMaterialId,
@@ -99,15 +120,25 @@ import {
   formateraStambytePris,
 } from "@/components/underhallsplan/stambyte-pris";
 import { formateraVvsStambyte } from "@/components/underhallsplan/vvs-stambyte";
+import { VvsVarmePanel } from "@/components/underhallsplan/VvsVarmePanel";
+import { formateraVvsVarmeStammar } from "@/components/underhallsplan/vvs-varme";
+import { hamtaByggnadAdresser } from "@/components/underhallsplan/grund-byggnad-adress";
 import { VvsRadiatorPanel } from "@/components/underhallsplan/VvsRadiatorPanel";
+import { InjusteringsunderlagPanel } from "@/components/underhallsplan/InjusteringsunderlagPanel";
+import { KallareRumPanel } from "@/components/underhallsplan/KallareRumPanel";
+import { formateraKallareRumPoster } from "@/components/underhallsplan/kallare-rum";
 import { VarmestammarPanel } from "@/components/underhallsplan/VarmestammarPanel";
 import { StamventilerPanel } from "@/components/underhallsplan/StamventilerPanel";
-import { formateraVarmestamPoster } from "@/components/underhallsplan/varmestammar";
+import { UndercentralPanel } from "@/components/underhallsplan/UndercentralPanel";
+import { formateraUndercentral } from "@/components/underhallsplan/undercentral";
+import { formateraVarmestammarData } from "@/components/underhallsplan/varmestammar";
 import { formateraStamventilPoster } from "@/components/underhallsplan/stamventiler";
 import { MedlemstakterrassPanel } from "@/components/underhallsplan/MedlemstakterrassPanel";
 import { TakterrassPanel } from "@/components/underhallsplan/TakterrassPanel";
-import { formateraMedlemstakterrass } from "@/components/underhallsplan/medlemstakterrass";
-import { formateraTakterrass } from "@/components/underhallsplan/takterrass";
+import {
+  formateraMedlemstakterrassLista,
+} from "@/components/underhallsplan/medlemstakterrass";
+import { formateraTakterrassLista } from "@/components/underhallsplan/takterrass";
 import {
   beraknaMedlemstakterrassPris,
   formateraMedlemstakterrassPris,
@@ -124,15 +155,19 @@ import { HissListaPanel } from "@/components/underhallsplan/HissListaPanel";
 import { VentilationExtraPanel } from "@/components/underhallsplan/VentilationExtraPanel";
 import { BrandskyddSbaPanel } from "@/components/underhallsplan/BrandskyddSbaPanel";
 import { BranddorrarPanel } from "@/components/underhallsplan/BranddorrarPanel";
+import { StommePanel } from "@/components/underhallsplan/StommePanel";
 import { formateraVentilationExtraPoster } from "@/components/underhallsplan/ventilation-extra";
 import { TakfonsterListaPanel } from "@/components/underhallsplan/TakfonsterListaPanel";
 import { formateraTakfonsterData } from "@/components/underhallsplan/takfonster";
 import { formateraTvattstugaPoster } from "@/components/underhallsplan/tvattstugor";
 import { KommandeUnderhallFalt } from "@/components/underhallsplan/KommandeUnderhallFalt";
 import { YtskiktValPanel } from "@/components/underhallsplan/YtskiktValPanel";
-import { TakYtaSammanstallning } from "@/components/underhallsplan/TakYtaSammanstallning";
+import { TakbelaggningPanel } from "@/components/underhallsplan/TakbelaggningPanel";
+import {
+  formateraTakBelaggning,
+  takBelaggningKanMalas,
+} from "@/components/underhallsplan/tak-belaggning";
 import { KomponentKlumpsummaVy } from "@/components/underhallsplan/KomponentKlumpsummaVy";
-import { YtaOchMaterialAiHjalp } from "@/components/underhallsplan/YtaOchMaterialAiHjalp";
 import {
   skaVisaUnderkomponentLista,
 } from "@/components/underhallsplan/komponent-vy";
@@ -165,7 +200,7 @@ export function KomponentDetaljer({
     ? allaDeltyper(data, mall)
     : mall.deltyper;
 
-  const [öppnaDeltyper, setÖppnaDeltyper] = useState(true);
+  const [öppnaDeltyper, setÖppnaDeltyper] = useState(false);
   const [nyDeltyp, setNyDeltyp] = useState("");
   const [nyUnder, setNyUnder] = useState("");
   const [öppenUnderkomponentId, setÖppenUnderkomponentId] = useState<string | null>(
@@ -349,6 +384,9 @@ export function KomponentDetaljer({
 
         {öppnaDeltyper && (
           <div className="mt-2 space-y-3 rounded-lg border border-border bg-white p-3">
+            {mall.deltypHjalp && (
+              <p className="text-xs leading-relaxed text-muted">{mall.deltypHjalp}</p>
+            )}
             {deltyper.length > 0 ? (
               <div className="space-y-3">
                 <div className="flex flex-wrap gap-2">
@@ -482,8 +520,14 @@ export function KomponentDetaljer({
 
         {visaUnderkomponentLista && (
         <UnderkomponentKortLista>
-          {data.underkomponenter.map((rad) => {
+          {data.underkomponenter.map((rad, index) => {
+            if (rad.medIPlan === false) return null;
             const def = mall.underkomponenter.find((u) => u.id === rad.id);
+            const foregaendeId = data.underkomponenter[index - 1]?.id;
+            const foregaendeGrupp = foregaendeId
+              ? mall.underkomponenter.find((u) => u.id === foregaendeId)?.grupp
+              : undefined;
+            const visaGrupp = Boolean(def?.grupp && def.grupp !== foregaendeGrupp);
             const hint = def?.måttHint ?? "Ange antal, kvm eller löpmeter.";
             const enhetInfo = måttenhetEtiketter[rad.måttenhet];
             const detaljPanel = def?.detaljPanel;
@@ -521,7 +565,11 @@ export function KomponentDetaljer({
               detaljPanel === "fonster-lista" || detaljPanel === "dorr-lista"
                 ? formateraFonsterDorrPoster(
                     fonsterDorrPoster,
-                    detaljPanel === "dorr-lista" ? "dorr" : "fonster",
+                    detaljPanel === "dorr-lista"
+                      ? "dorr"
+                      : rad.id === "balkongdorrar"
+                        ? "balkongdorr"
+                        : "fonster",
                   )
                 : null;
             const ytskiktKort =
@@ -544,7 +592,31 @@ export function KomponentDetaljer({
                     data.valdaDeltyper
                       .map((id) => deltypEtikett(id, data, mall))
                       .join(", "),
+                    formateraFasadSidorMaterial(
+                      hamtaFasadSidaMaterialPoster(data, rad.id),
+                      grund,
+                      (id) => deltypEtikett(id, data, mall),
+                    ),
                     formateraFasadAtgarder(hamtaFasadAtgardData(data, rad.id)),
+                    rad.värde.trim()
+                      ? `${rad.värde.trim()} ${enhetInfo.enhet}`
+                      : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ") || null
+                : null;
+            const fasadSockelKort =
+              detaljPanel === "fasad-sockel-val" && rad.aktiv
+                ? formateraFasadSockelPoster(
+                    hamtaFasadSockelPoster(data, rad.id),
+                  ) || null
+                : null;
+            const takbelaggningKort =
+              detaljPanel === "takbelaggning-val" && rad.aktiv
+                ? [
+                    formateraTakBelaggning(
+                      hamtaTakBelaggningData(data, rad.id),
+                    ),
                     rad.värde.trim()
                       ? `${rad.värde.trim()} ${enhetInfo.enhet}`
                       : "",
@@ -589,7 +661,23 @@ export function KomponentDetaljer({
                 : null;
             const varmestammarKort =
               detaljPanel === "varmestammar-lista" && rad.aktiv
-                ? formateraVarmestamPoster(hamtaVarmestamPoster(data, rad.id))
+                ? formateraVarmestammarData(hamtaVarmestammarData(data, rad.id))
+                : null;
+            const kallareRumKort =
+              detaljPanel === "kallare-rum" && rad.aktiv
+                ? formateraKallareRumPoster(hamtaKallareRumPoster(data, rad.id))
+                : null;
+            const undercentralKort =
+              detaljPanel === "undercentral" && rad.aktiv
+                ? (() => {
+                    const text = formateraUndercentral(
+                      hamtaUndercentralData(data, rad.id),
+                    );
+                    const antal = rad.värde.trim();
+                    return [antal ? `${antal} st` : "", text]
+                      .filter(Boolean)
+                      .join(", ");
+                  })()
                 : null;
             const stamventilerKort =
               detaljPanel === "stamventiler-lista" && rad.aktiv
@@ -598,6 +686,16 @@ export function KomponentDetaljer({
             const pPlatserKort =
               detaljPanel === "p-platser-val" && rad.aktiv
                 ? formateraPPlatser(hamtaPPlatserData(data, rad.id))
+                : null;
+            const varmeAdresser = [
+              ...new Set([
+                ...hamtaByggnadAdresser(grund),
+                ...foreningsAdresser,
+              ].filter(Boolean)),
+            ];
+            const vvsVarmeKort =
+              detaljPanel === "vvs-varme" && rad.aktiv
+                ? formateraVvsVarmeStammar(hamtaVvsVarmeStammar(data, rad.id))
                 : null;
             const stambyteKort =
               detaljPanel === "vvs-stambyte" && rad.aktiv
@@ -616,7 +714,10 @@ export function KomponentDetaljer({
                 : null;
             const balkongKort =
               detaljPanel === "balkong-lista" && rad.aktiv
-                ? formateraBalkongPoster(hamtaBalkongPoster(data, rad.id))
+                ? formateraBalkongPoster(
+                    hamtaBalkongPoster(data, rad.id),
+                    data.egnaBalkongTyper ?? [],
+                  )
                 : null;
             const hissKort =
               detaljPanel === "hiss-lista" && rad.aktiv
@@ -638,22 +739,26 @@ export function KomponentDetaljer({
             const takterrassKort =
               detaljPanel === "takterrass-val" && rad.aktiv
                 ? (() => {
-                    const terrassData = hamtaTakterrassData(data, rad.id);
-                    const text = formateraTakterrass(terrassData);
-                    const pris = formateraTakterrassPris(
-                      beraknaTakterrassPris(terrassData).totaltKr,
+                    const poster = hamtaTakterrassPoster(data, rad.id);
+                    const text = formateraTakterrassLista(poster);
+                    const totalt = poster.reduce(
+                      (s, p) => s + beraknaTakterrassPris(p).totaltKr,
+                      0,
                     );
+                    const pris = formateraTakterrassPris(totalt);
                     return pris ? `${text} · ${pris}` : text;
                   })()
                 : null;
             const medlemstakterrassKort =
               detaljPanel === "medlemstakterrass-val" && rad.aktiv
                 ? (() => {
-                    const terrassData = hamtaMedlemstakterrassData(data, rad.id);
-                    const text = formateraMedlemstakterrass(terrassData);
-                    const pris = formateraMedlemstakterrassPris(
-                      beraknaMedlemstakterrassPris(terrassData).totaltKr,
+                    const poster = hamtaMedlemstakterrassPoster(data, rad.id);
+                    const text = formateraMedlemstakterrassLista(poster);
+                    const totalt = poster.reduce(
+                      (s, p) => s + beraknaMedlemstakterrassPris(p).totaltKr,
+                      0,
                     );
+                    const pris = formateraMedlemstakterrassPris(totalt);
                     return pris ? `${text} · ${pris}` : text;
                   })()
                 : null;
@@ -661,13 +766,18 @@ export function KomponentDetaljer({
               fonsterDorrKort ??
               ytskiktKort ??
               fasadmaterialKort ??
+              fasadSockelKort ??
+              takbelaggningKort ??
               golvKort ??
               lokalKomplementKort ??
               lokalKort ??
               vvsKort ??
               varmestammarKort ??
+              kallareRumKort ??
+              undercentralKort ??
               stamventilerKort ??
               pPlatserKort ??
+              vvsVarmeKort ??
               stambyteKort ??
               tvattstugaKort ??
               balkongKort ??
@@ -677,10 +787,17 @@ export function KomponentDetaljer({
               takterrassKort ??
               medlemstakterrassKort ??
               null;
-            const visaFasadUnderhall =
-              komponentNamn === "Fasad" &&
-              (rad.id === "fonster" || rad.id === "dorrar") &&
-              (detaljPanel === "fonster-lista" || detaljPanel === "dorr-lista");
+            const visaFonsterDorrUnderhallTips =
+              (komponentNamn === "Fönster" &&
+                (rad.id === "fonster" || rad.id === "balkongdorrar") &&
+                detaljPanel === "fonster-lista") ||
+              (komponentNamn === "Dörrar" &&
+                rad.id === "dorrar" &&
+                detaljPanel === "dorr-lista") ||
+              (komponentNamn === "Fasad" &&
+                (rad.id === "fonster" || rad.id === "dorrar") &&
+                (detaljPanel === "fonster-lista" ||
+                  detaljPanel === "dorr-lista"));
 
             const etikettMedEgen = `${rad.etikett}${rad.ärEgen ? " (egen)" : ""}`;
             const sammanfattningRad =
@@ -695,8 +812,13 @@ export function KomponentDetaljer({
             const visaStangOchByt = underNavFel?.visaStangOchByt ?? false;
 
             return (
+              <Fragment key={rad.id}>
+              {visaGrupp && (
+                <li className="px-1 pt-2 text-xs font-semibold uppercase tracking-wide text-primary-dark">
+                  {def?.grupp}
+                </li>
+              )}
               <UnderkomponentKort
-                key={rad.id}
                 etikett={etikettMedEgen}
                 hint={hint}
                 sammanfattning={sammanfattningRad}
@@ -836,10 +958,17 @@ export function KomponentDetaljer({
                                   data,
                                   rad.id,
                                   tillfallenPlanNyckel === "tak-takyta"
-                                    ? skapaForslagTakTillfallen(utförtArNum, planStartAr)
+                                    ? skapaForslagTakTillfallen(
+                                        utförtArNum,
+                                        planStartAr,
+                                        takBelaggningKanMalas(
+                                          hamtaTakBelaggningData(data, rad.id),
+                                        ),
+                                      )
                                     : skapaForslagFonsterTillfallen(
                                         utförtArNum,
                                         planStartAr,
+                                        fonsterDorrPoster,
                                       ),
                                   tillfallenPlanNyckel,
                                 ),
@@ -848,8 +977,48 @@ export function KomponentDetaljer({
                       }
                       forslagEtikett={
                         tillfallenPlanNyckel === "tak-takyta"
-                          ? "Föreslå takmålning + omläggning (25 år)"
-                          : "Föreslå målning + fönsterbyte"
+                          ? "Föreslå rengöring, målning (plåt) + omläggning"
+                          : "Föreslå målning, renovering + fönsterbyte (efter läge)"
+                      }
+                      atgardFilter={
+                        tillfallenPlanNyckel === "tak-takyta"
+                          ? (id) =>
+                              id !== "takmalning" ||
+                              takBelaggningKanMalas(
+                                hamtaTakBelaggningData(data, rad.id),
+                              )
+                          : undefined
+                      }
+                    />
+                  </div>
+                )}
+
+                {ärÖppen && rad.aktiv && detaljPanel === "takbelaggning-val" && (
+                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                    <TakbelaggningPanel
+                      data={data}
+                      grund={grund}
+                      belaggning={hamtaTakBelaggningData(data, rad.id)}
+                      måttenhet={rad.måttenhet}
+                      värde={rad.värde}
+                      onBelaggningChange={(belaggning, radPatch) => {
+                        let next = uppdateraTakBelaggningData(
+                          data,
+                          rad.id,
+                          belaggning,
+                        );
+                        if (radPatch) {
+                          next = {
+                            ...next,
+                            underkomponenter: next.underkomponenter.map((r) =>
+                              r.id === rad.id ? { ...r, ...radPatch } : r,
+                            ),
+                          };
+                        }
+                        onChange(next);
+                      }}
+                      onMåttChange={(patch) =>
+                        uppdateraUnderkomponent(rad.id, patch)
                       }
                     />
                   </div>
@@ -862,14 +1031,20 @@ export function KomponentDetaljer({
                   <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
                     <FonsterDorrPanel
                       titel={rad.etikett}
-                      modulmattTyp={rad.id === "dorrar" ? "dorr" : "fonster"}
+                      modulmattTyp={
+                        rad.id === "dorrar"
+                          ? "dorr"
+                          : rad.id === "balkongdorrar"
+                            ? "balkongdorr"
+                            : "fonster"
+                      }
                       poster={fonsterDorrPoster}
                       foreningsAdresser={foreningsAdresser}
                       grund={grund}
                       onChange={(poster) =>
                         onChange(uppdateraFonsterDorrPoster(data, rad.id, poster))
                       }
-                      visaUnderhallTips={visaFasadUnderhall}
+                      visaUnderhallTips={visaFonsterDorrUnderhallTips}
                     />
                   </div>
                 )}
@@ -934,7 +1109,26 @@ export function KomponentDetaljer({
                         uppdateraFasadAtgardPrisRegister(data, rad.id, priser),
                       )
                     }
+                    fasadSidor={hamtaFasadSidaMaterialPoster(data, rad.id)}
+                    onFasadSidorChange={(poster) =>
+                      onChange(
+                        uppdateraFasadSidaMaterialPoster(data, rad.id, poster),
+                      )
+                    }
                   />
+                )}
+
+                {ärÖppen && rad.aktiv && detaljPanel === "fasad-sockel-val" && (
+                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                    <FasadSockelPanel
+                      poster={hamtaFasadSockelPoster(data, rad.id)}
+                      onChange={(poster) =>
+                        onChange(
+                          uppdateraFasadSockelPoster(data, rad.id, poster),
+                        )
+                      }
+                    />
+                  </div>
                 )}
 
                 {ärÖppen && rad.aktiv && detaljPanel === "golv-val" && (
@@ -1032,9 +1226,33 @@ export function KomponentDetaljer({
                 {ärÖppen && rad.aktiv && detaljPanel === "varmestammar-lista" && (
                   <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
                     <VarmestammarPanel
-                      poster={hamtaVarmestamPoster(data, rad.id)}
-                      onChange={(poster) =>
-                        onChange(uppdateraVarmestamPoster(data, rad.id, poster))
+                      data={hamtaVarmestammarData(data, rad.id)}
+                      radiatorTyper={grund.radiatorTyper ?? []}
+                      onChange={(varmestammar) =>
+                        onChange(
+                          uppdateraVarmestammarData(data, rad.id, varmestammar),
+                        )
+                      }
+                    />
+                  </div>
+                )}
+
+                {ärÖppen && rad.aktiv && detaljPanel === "undercentral" && (
+                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                    <UndercentralPanel
+                      data={hamtaUndercentralData(data, rad.id)}
+                      antal={rad.värde}
+                      legacySystem={data.valdaDeltyper}
+                      onChange={(undercentral) =>
+                        onChange(
+                          uppdateraUndercentralData(data, rad.id, undercentral),
+                        )
+                      }
+                      onAntalChange={(värde) =>
+                        uppdateraUnderkomponent(rad.id, {
+                          värde,
+                          aktiv: true,
+                        })
                       }
                     />
                   </div>
@@ -1051,6 +1269,48 @@ export function KomponentDetaljer({
                   </div>
                 )}
 
+                {ärÖppen && rad.aktiv && detaljPanel === "injusteringsunderlag" && (
+                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                    <InjusteringsunderlagPanel
+                      kalla={hamtaInjusteringsunderlagKalla(
+                        data,
+                        "",
+                        grund.radiatorTyper ?? [],
+                      )}
+                      sparat={hamtaInjusteringsunderlagSnapshot(data, rad.id)}
+                      onSpara={(snapshot) =>
+                        onChange(
+                          uppdateraInjusteringsunderlagSnapshot(
+                            data,
+                            rad.id,
+                            snapshot,
+                          ),
+                        )
+                      }
+                      onRensaSparat={() =>
+                        onChange(
+                          uppdateraInjusteringsunderlagSnapshot(
+                            data,
+                            rad.id,
+                            null,
+                          ),
+                        )
+                      }
+                    />
+                  </div>
+                )}
+
+                {ärÖppen && rad.aktiv && detaljPanel === "kallare-rum" && (
+                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                    <KallareRumPanel
+                      poster={hamtaKallareRumPoster(data, rad.id)}
+                      onChange={(poster) =>
+                        onChange(uppdateraKallareRumPoster(data, rad.id, poster))
+                      }
+                    />
+                  </div>
+                )}
+
                 {ärÖppen && rad.aktiv && detaljPanel === "p-platser-val" && (
                   <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
                     <PPlatserPanel
@@ -1059,6 +1319,18 @@ export function KomponentDetaljer({
                         onChange(
                           uppdateraPPlatserData(data, rad.id, pPlatserData),
                         )
+                      }
+                    />
+                  </div>
+                )}
+
+                {ärÖppen && rad.aktiv && detaljPanel === "vvs-varme" && (
+                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                    <VvsVarmePanel
+                      poster={hamtaVvsVarmeStammar(data, rad.id)}
+                      adresser={varmeAdresser}
+                      onChange={(stammar) =>
+                        onChange(uppdateraVvsVarmeStammar(data, rad.id, stammar))
                       }
                     />
                   </div>
@@ -1094,8 +1366,12 @@ export function KomponentDetaljer({
                   <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
                     <BalkongerPanel
                       poster={hamtaBalkongPoster(data, rad.id)}
+                      egnaTyper={data.egnaBalkongTyper ?? []}
                       onChange={(poster) =>
                         onChange(uppdateraBalkongPoster(data, rad.id, poster))
+                      }
+                      onEgnaTyperChange={(typer) =>
+                        onChange(uppdateraEgnaBalkongTyper(data, typer))
                       }
                     />
                   </div>
@@ -1144,6 +1420,34 @@ export function KomponentDetaljer({
                   </div>
                 )}
 
+                {ärÖppen && rad.aktiv && detaljPanel === "stomme-val" && (
+                  <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
+                    <StommePanel
+                      data={hamtaStommeData(data, rad.id)}
+                      forslagKvm={(() => {
+                        const n = Number.parseFloat(
+                          String(grund.boarea ?? "")
+                            .replace(/\s/g, "")
+                            .replace(",", "."),
+                        );
+                        return Number.isFinite(n) && n > 0 ? String(n) : "";
+                      })()}
+                      värdeKvm={rad.värde}
+                      onChange={(stommeData) =>
+                        onChange(uppdateraStommeData(data, rad.id, stommeData))
+                      }
+                      onVärdeKvmChange={(värde) =>
+                        uppdateraUnderkomponent(rad.id, {
+                          värde,
+                          måttenhet: "kvm",
+                          aktiv: true,
+                          medIPlan: true,
+                        })
+                      }
+                    />
+                  </div>
+                )}
+
                 {ärÖppen &&
                   rad.aktiv &&
                   detaljPanel === "brandskydd-branddorrar" && (
@@ -1169,6 +1473,8 @@ export function KomponentDetaljer({
                   <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
                     <TakfonsterListaPanel
                       data={hamtaTakfonsterData(data, rad.id)}
+                      foreningsAdresser={foreningsAdresser}
+                      grund={grund}
                       onChange={(takfonster) =>
                         onChange(uppdateraTakfonsterData(data, rad.id, takfonster))
                       }
@@ -1179,9 +1485,9 @@ export function KomponentDetaljer({
                 {ärÖppen && rad.aktiv && detaljPanel === "takterrass-val" && (
                   <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
                     <TakterrassPanel
-                      data={hamtaTakterrassData(data, rad.id)}
-                      onChange={(takterrass) =>
-                        onChange(uppdateraTakterrassData(data, rad.id, takterrass))
+                      poster={hamtaTakterrassPoster(data, rad.id)}
+                      onChange={(poster) =>
+                        onChange(uppdateraTakterrassPoster(data, rad.id, poster))
                       }
                     />
                   </div>
@@ -1192,13 +1498,13 @@ export function KomponentDetaljer({
                   detaljPanel === "medlemstakterrass-val" && (
                   <div className="border-t border-border bg-[#fafcfa] px-3 py-3 sm:px-4">
                     <MedlemstakterrassPanel
-                      data={hamtaMedlemstakterrassData(data, rad.id)}
-                      onChange={(medlemstakterrass) =>
+                      poster={hamtaMedlemstakterrassPoster(data, rad.id)}
+                      onChange={(poster) =>
                         onChange(
-                          uppdateraMedlemstakterrassData(
+                          uppdateraMedlemstakterrassPoster(
                             data,
                             rad.id,
-                            medlemstakterrass,
+                            poster,
                           ),
                         )
                       }
@@ -1246,30 +1552,11 @@ export function KomponentDetaljer({
                         />
                       </label>
                     </div>
-                    {komponentNamn === "Tak" && rad.id === "takyta" && (
-                      <>
-                        <YtaOchMaterialAiHjalp
-                          typ="Tak"
-                          grund={grund}
-                          komponentData={data}
-                          registerKvm={rad.värde}
-                          onApplyKvm={(kvm) =>
-                            uppdateraUnderkomponent(rad.id, { värde: kvm })
-                          }
-                        />
-                        <TakYtaSammanstallning
-                          grund={grund}
-                          registerTakKvm={rad.värde}
-                          onApplyGrundSummaTillRegister={(kvm) =>
-                            uppdateraUnderkomponent(rad.id, { värde: kvm })
-                          }
-                        />
-                      </>
-                    )}
                   </div>
                 )}
 
               </UnderkomponentKort>
+              </Fragment>
             );
           })}
         </UnderkomponentKortLista>

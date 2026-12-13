@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { OppnaStangKnapp } from "@/components/OppnaStangKnapp";
 import { Besiktningar } from "@/components/underhallsplan/BesiktningarSteg";
 import { BildstodAnalys } from "@/components/underhallsplan/BildstodAnalys";
+import { FastighetsdelarSteg } from "@/components/underhallsplan/FastighetsdelarSteg";
 import { Renoveringshistorik } from "@/components/underhallsplan/Renoveringshistorik";
 import { TestplanValjare } from "@/components/underhallsplan/TestplanValjare";
 import { UnderhallsplanBudget } from "@/components/underhallsplan/UnderhallsplanBudget";
@@ -11,6 +12,7 @@ import { KommandeProjektSteg } from "@/components/underhallsplan/KommandeProjekt
 import { UnderhallsplanSlutsida } from "@/components/underhallsplan/UnderhallsplanSlutsida";
 import { PLAN_BEGREPP } from "@/components/underhallsplan/plan-terminologi";
 import {
+  normaliseraBesiktningLista,
   skapaStandardBesiktningar,
   synkaNastaBesiktningFranUtfört,
   tillampaOvkIntervallFromVentilation,
@@ -25,13 +27,22 @@ import {
   sattTakYtaIKomponent,
 } from "@/components/underhallsplan/register-ytor";
 import {
+  fastighetsdelVisningsnamn,
   foreslagnaKomponenter,
+  kompletteraAktivaFastighetsdelar,
+  skapaTomKomponentDetalj,
   synkaUnderhallsplanState,
   type KomponentDetaljData,
 } from "@/components/underhallsplan/komponentregister";
+import {
+  arTakKomponent,
+  TAK_YTSKIKT_ID,
+  type TakEnhet,
+} from "@/components/underhallsplan/tak-enheter";
 import { KomponentRegisterLista } from "@/components/underhallsplan/KomponentRegisterLista";
 import { GrundByggnadAdressPanel } from "@/components/underhallsplan/GrundByggnadAdressPanel";
 import { GrundFasaderPanel } from "@/components/underhallsplan/GrundFasaderPanel";
+import { GrundRadiatorTyperPanel } from "@/components/underhallsplan/GrundRadiatorTyperPanel";
 import { GrundFasaderPaminnelse } from "@/components/underhallsplan/GrundFasaderPaminnelse";
 import { GrundFastighetsYtorPanel } from "@/components/underhallsplan/GrundFastighetsYtorPanel";
 import {
@@ -39,6 +50,8 @@ import {
   uppdateraGrundAntalByggnader,
 } from "@/components/underhallsplan/grund-byggnad-adress";
 import { Steg1YtaAiHjalp } from "@/components/underhallsplan/Steg1YtaAiHjalp";
+import { GrunduppgifterDelSektion } from "@/components/underhallsplan/GrunduppgifterDelSektion";
+import { UnderhallsplanModulLagLank } from "@/components/underhallsplan/UnderhallsplanModulLagLank";
 import { KommandeUnderhallSammanfattning } from "@/components/underhallsplan/KommandeUnderhallSammanfattning";
 import {
   PlanKostnadsparametrarPanel,
@@ -65,10 +78,7 @@ import {
   SAILOR_VARDERING_UNDERLAG,
 } from "@/lib/sailor-forening";
 import { byggSailorKomponentUtkast } from "@/lib/sailor-underhallsplan-utkast";
-import {
-  importeraSaknadeKomponenterFranGrundmall,
-  lasGrundmallUnderhallsplanState,
-} from "@/components/underhallsplan/importera-fran-grundmall";
+import { lasGrundmallUnderhallsplanState } from "@/components/underhallsplan/importera-fran-grundmall";
 import {
   appliceraImporteradeKomponentVarden,
   type ImporteradUnderhallsplanExcel,
@@ -112,10 +122,9 @@ import {
   parseHeltalFranText,
 } from "@/components/underhallsplan/parse-grundtal";
 import {
-  beraknaForeslagenAvsattningKrPerKvmAr,
+  beraknaForeslagenAvsattningFranPlan,
   begransaAvsattningKrPerKvmAr,
   TYPISK_AVSATTNING_KR_PER_KVM,
-  summaPlaneradeInvesteringar,
 } from "@/components/underhallsplan/plan-budget-sammanfattning";
 import { samlaAllaUnderhallAtgarder } from "@/components/underhallsplan/underhall-budget";
 import {
@@ -134,8 +143,14 @@ import {
 import {
   fyllTomtGrundFranProfil,
   hamtaSynkadForeningGrund,
+  skrivAntalLagenheterSynkat,
   synkaGrundFormTillUnderhallsplan,
 } from "@/lib/forening-grund-synk";
+import {
+  LAGENHETSARKIV_EVENT,
+  lasLagenhetsarkiv,
+  synkaLagenhetsarkivTillAntal,
+} from "@/components/lagenhetsarkiv/lagenhetsarkiv-lager";
 import { VerksamhetsLokalerPanel } from "@/components/underhallsplan/VerksamhetsLokalerPanel";
 import {
   besiktningarBehoverGrundSynk,
@@ -162,6 +177,7 @@ const empty: Grunduppgifter = {
   uppvarmning: "",
   ventilationssystem: "",
   fastighetsbeteckning: "",
+  radiatorTyper: [],
 };
 
 const grundFieldKeys = [
@@ -232,6 +248,33 @@ const grundFields: {
   },
 ];
 
+const grundFieldsYtaOchByggnad = grundFields.filter((f) =>
+  (
+    [
+      "boarea",
+      "lokalyta",
+      "antalLagenheter",
+      "byggar",
+      "tomtstorlek",
+      "antalVaningar",
+    ] as GrundFieldKey[]
+  ).includes(f.key),
+);
+
+const grundFieldsTeknikOchBeteckning = grundFields.filter((f) =>
+  (["uppvarmning", "ventilationssystem", "fastighetsbeteckning"] as GrundFieldKey[]).includes(
+    f.key,
+  ),
+);
+
+type GrundDelId =
+  | "plan"
+  | "yta"
+  | "teknik"
+  | "byggnader"
+  | "fasader"
+  | "verksamhet";
+
 const defaultKrPerKvmAr = 45;
 
 const allaForeslagnaKomponenter = [...foreslagnaKomponenter];
@@ -256,6 +299,7 @@ function renoveringarListaLik(
 
 type WizardStegId =
   | "grund"
+  | "delar"
   | "renoveringar"
   | "register"
   | "besiktningar"
@@ -269,13 +313,14 @@ const WIZARD_STEG_META: Record<
   { stegNummer: number; titel: string }
 > = {
   grund: { stegNummer: 1, titel: "Grunduppgifter" },
-  renoveringar: { stegNummer: 2, titel: "Utförda arbeten" },
-  register: { stegNummer: 3, titel: "Kommande underhåll" },
-  besiktningar: { stegNummer: 4, titel: "Schema besiktningar" },
-  bildstod: { stegNummer: 5, titel: "Bildstöd" },
-  arsbudget: { stegNummer: 6, titel: PLAN_BEGREPP.arsbudgetSteg },
-  slutsida: { stegNummer: 7, titel: "Slutsida" },
-  kommandeProjekt: { stegNummer: 8, titel: "Kommande projekt" },
+  delar: { stegNummer: 2, titel: "Fastighetens delar" },
+  renoveringar: { stegNummer: 3, titel: "Utförda arbeten" },
+  register: { stegNummer: 4, titel: "Planerat underhåll" },
+  besiktningar: { stegNummer: 5, titel: "Schema besiktningar" },
+  bildstod: { stegNummer: 6, titel: "Bildstöd" },
+  arsbudget: { stegNummer: 7, titel: PLAN_BEGREPP.arsbudgetSteg },
+  slutsida: { stegNummer: 8, titel: "Slutsida" },
+  kommandeProjekt: { stegNummer: 9, titel: "Kommande projekt" },
 };
 
 type StegLasStatus = {
@@ -292,6 +337,7 @@ function hamtaStegLasOrsak(
   switch (id) {
     case "grund":
       return null;
+    case "delar":
     case "renoveringar":
     case "slutsida":
     case "kommandeProjekt":
@@ -301,16 +347,16 @@ function hamtaStegLasOrsak(
     case "register":
       return status.renoveringarSaved
         ? null
-        : "Spara utförda arbeten i steg 2 innan komponentregistret kan öppnas.";
+        : "Spara utförda arbeten i steg 3 innan planerat underhåll kan öppnas.";
     case "besiktningar":
     case "bildstod":
       return status.komponenterSaved
         ? null
-        : "Spara komponentregistret i steg 3 (Kommande underhåll) innan detta steg kan öppnas.";
+        : "Spara planerat underhåll i steg 4 innan detta steg kan öppnas.";
     case "arsbudget":
       return status.besiktningarSaved
         ? null
-        : "Spara schemat för besiktningar i steg 4 innan årsbudgeten kan öppnas.";
+        : "Spara schemat för besiktningar i steg 5 innan årsbudgeten kan öppnas.";
     default:
       return null;
   }
@@ -340,6 +386,7 @@ function StegPanel({
   skrivskyddad = false,
   onToggle,
   onStangOchOppna,
+  innehallRemountKey = 0,
   children,
 }: {
   id: WizardStegId;
@@ -357,6 +404,8 @@ function StegPanel({
   skrivskyddad?: boolean;
   onToggle: (id: WizardStegId) => void;
   onStangOchOppna?: (id: WizardStegId) => void;
+  /** Byts när ett steg öppnas — nollställer fällda delar inuti steget. */
+  innehallRemountKey?: number;
   children: React.ReactNode;
 }) {
   const open = alwaysOpen ? true : isOpen;
@@ -430,6 +479,7 @@ function StegPanel({
 
       {open && (
         <div
+          key={innehallRemountKey}
           id={`${id}-innehall`}
           className="mt-6"
           {...(skrivskyddad ? { inert: true } : {})}
@@ -533,6 +583,9 @@ export function UnderhallsplanWizard() {
     standardPlaninstallningar,
   );
   const [grundSaved, setGrundSaved] = useState(false);
+  const [grundDelSparad, setGrundDelSparad] = useState<
+    Partial<Record<GrundDelId, string>>
+  >({});
   const [visarOvk, setVisarOvk] = useState(false);
   const [renoveringarSaved, setRenoveringarSaved] = useState(false);
   const [komponenterSaved, setKomponenterSaved] = useState(false);
@@ -545,6 +598,8 @@ export function UnderhallsplanWizard() {
   const [activeComponents, setActiveComponents] = useState<string[]>(
     initialKomponentState.activeComponents,
   );
+  const [borttagnaKomponenter, setBorttagnaKomponenter] = useState<string[]>([]);
+  const [komponentAttLaggaTill, setKomponentAttLaggaTill] = useState("");
   const [komponentDetaljer, setKomponentDetaljer] = useState<
     Record<string, KomponentDetaljData>
   >(() => initialKomponentState.register);
@@ -585,9 +640,31 @@ export function UnderhallsplanWizard() {
     setRenoveringarSaved(state.renoveringarSaved);
     setKomponenterSaved(state.komponenterSaved);
     setBesiktningarSaved(state.besiktningarSaved);
-    setActiveComponents(state.activeComponents);
-    setKomponentDetaljer(state.komponentDetaljer);
-    setBesiktningar(state.besiktningar);
+    const borttagna = state.borttagnaKomponenter ?? [];
+    const dolda = new Set(borttagna);
+    const sparade = state.activeComponents.filter((namn) => !dolda.has(namn));
+    const foreningId = lasAktivForeningId();
+    const behallUrval =
+      Boolean(state.aktivTestplan) ||
+      arSailorForening(foreningId) ||
+      arGrundmallForening(foreningId);
+    const aktiva = behallUrval
+      ? sparade
+      : kompletteraAktivaFastighetsdelar(sparade, borttagna);
+    const detaljer: Record<string, KomponentDetaljData> = {};
+    for (const [namn, data] of Object.entries(state.komponentDetaljer)) {
+      if (!dolda.has(namn)) detaljer[namn] = data;
+    }
+    const synced = synkaUnderhallsplanState(aktiva, detaljer);
+    setActiveComponents(synced.activeComponents);
+    setBorttagnaKomponenter(borttagna);
+    setKomponentDetaljer(synced.register);
+    setBesiktningar(
+      normaliseraBesiktningLista(
+        state.besiktningar,
+        state.grund.ventilationssystem ?? "",
+      ),
+    );
     setSamfallighetsavgift(normaliseraSamfallighetsavgift(state.samfallighetsavgift));
     setRenoveringarLista(state.renoveringarLista);
     setRenoveringSammanfattning(state.renoveringSammanfattning);
@@ -788,6 +865,7 @@ export function UnderhallsplanWizard() {
       komponenterSaved,
       besiktningarSaved,
       activeComponents,
+      borttagnaKomponenter,
       komponentDetaljer,
       besiktningar,
       samfallighetsavgift,
@@ -838,6 +916,7 @@ export function UnderhallsplanWizard() {
     komponenterSaved,
     besiktningarSaved,
     activeComponents,
+    borttagnaKomponenter,
     komponentDetaljer,
     besiktningar,
     samfallighetsavgift,
@@ -849,6 +928,23 @@ export function UnderhallsplanWizard() {
     planNotering,
     varderingsUnderlag,
   ]);
+
+  useEffect(() => {
+    function synkaAntalFranArkiv() {
+      if (planLage === "grundmall") return;
+      const arkiv = lasLagenhetsarkiv(lasAktivForeningId());
+      if (!arkiv) return;
+      const text = String(arkiv.apartments.length);
+      setGrund((current) =>
+        current.antalLagenheter === text
+          ? current
+          : { ...current, antalLagenheter: text },
+      );
+    }
+    window.addEventListener(LAGENHETSARKIV_EVENT, synkaAntalFranArkiv);
+    return () =>
+      window.removeEventListener(LAGENHETSARKIV_EVENT, synkaAntalFranArkiv);
+  }, [planLage]);
 
   useEffect(() => {
     if (!laddatFranLager || !harOsparadeAndringar) return;
@@ -863,10 +959,20 @@ export function UnderhallsplanWizard() {
   function appliceraKomponentSynk(
     active: string[],
     register: Record<string, KomponentDetaljData>,
+    borttagna: string[] = borttagnaKomponenter,
   ) {
-    const synced = synkaUnderhallsplanState(active, register);
-    setActiveComponents(synced.activeComponents);
-    setKomponentDetaljer(synced.register);
+    const dolda = new Set(borttagna);
+    const synced = synkaUnderhallsplanState(
+      active.filter((namn) => !dolda.has(namn)),
+      register,
+    );
+    const aktiva = synced.activeComponents.filter((namn) => !dolda.has(namn));
+    const kvar: Record<string, KomponentDetaljData> = {};
+    for (const namn of aktiva) {
+      if (synced.register[namn]) kvar[namn] = synced.register[namn];
+    }
+    setActiveComponents(aktiva);
+    setKomponentDetaljer(kvar);
   }
 
   function laddaTestplan(id: TestplanId) {
@@ -961,7 +1067,8 @@ export function UnderhallsplanWizard() {
     setRenoveringarSaved(false);
     setKomponenterSaved(false);
     setBesiktningarSaved(false);
-    appliceraKomponentSynk(allaForeslagnaKomponenter, {});
+    setBorttagnaKomponenter([]);
+    appliceraKomponentSynk(allaForeslagnaKomponenter, {}, []);
     setBesiktningar(skapaStandardBesiktningar());
     setKrPerKvmAr(defaultKrPerKvmAr);
     setPlanNamn(kontakt ? planNamnFranKontakt(kontakt) : null);
@@ -1005,7 +1112,8 @@ export function UnderhallsplanWizard() {
       setRenoveringarSaved(false);
       setKomponenterSaved(false);
       setBesiktningarSaved(false);
-      appliceraKomponentSynk(allaForeslagnaKomponenter, {});
+      setBorttagnaKomponenter([]);
+      appliceraKomponentSynk(allaForeslagnaKomponenter, {}, []);
       setBesiktningar(skapaStandardBesiktningar());
       setSamfallighetsavgift(skapaStandardSamfallighetsavgift());
       setKrPerKvmAr(defaultKrPerKvmAr);
@@ -1051,10 +1159,19 @@ export function UnderhallsplanWizard() {
     setGrundSaved(false);
   }
 
-  function saveGrund(event: React.FormEvent) {
-    event.preventDefault();
-    const grundNorm = normaliseraGrund(grund);
-    const lgh = hamtaAntalLagenheterFranGrund(grundNorm);
+  function persistGrundTillLagring(markeraGrundKlart: boolean): boolean {
+    let grundNorm = normaliseraGrund(grund);
+    const foreningId = lasAktivForeningId();
+    let lgh = hamtaAntalLagenheterFranGrund(grundNorm);
+    if (!arGrundmallForening(foreningId) && lgh > 0) {
+      const adress = grundNorm.adresser.map((a) => a.trim()).find(Boolean);
+      const arkiv = synkaLagenhetsarkivTillAntal(lgh, { foreningId, adress });
+      lgh = arkiv.apartments.length;
+      if (grundNorm.antalLagenheter !== String(lgh)) {
+        grundNorm = { ...grundNorm, antalLagenheter: String(lgh) };
+      }
+      skrivAntalLagenheterSynkat(lgh, foreningId);
+    }
     const nyaDetaljer = synkaRegisterMedAntalLagenheter(lgh, komponentDetaljer);
     const nyaBesiktningar = synkaBesiktningarMedGrund(
       besiktningar,
@@ -1066,22 +1183,173 @@ export function UnderhallsplanWizard() {
       grund: grundNorm,
       komponentDetaljer: nyaDetaljer,
       besiktningar: nyaBesiktningar,
-      grundSaved: true,
+      grundSaved: markeraGrundKlart,
       sparad: new Date().toISOString(),
     };
     const result = sparaUnderhallsplanState(state);
     if (!result.ok) {
       setSparFel(result.message);
-      return;
+      return false;
     }
     setGrund(grundNorm);
     setKomponentDetaljer(nyaDetaljer);
     setBesiktningar(nyaBesiktningar);
-    setGrundSaved(true);
+    setGrundSaved(markeraGrundKlart);
     setSparadTid(result.sparad);
     setSparFel(null);
     setHarOsparadeAndringar(false);
     markeraGrundinfoPaborjad();
+    return true;
+  }
+
+  function saveGrundDel(delId: GrundDelId) {
+    if (!persistGrundTillLagring(false)) return;
+    const tid = new Date().toLocaleString("sv-SE", {
+      dateStyle: "short",
+      timeStyle: "short",
+    });
+    setGrundDelSparad((prev) => ({ ...prev, [delId]: tid }));
+  }
+
+  function saveGrundKomplett(event?: React.FormEvent) {
+    event?.preventDefault();
+    if (!persistGrundTillLagring(true)) return;
+    const tid = new Date().toLocaleString("sv-SE", {
+      dateStyle: "short",
+      timeStyle: "short",
+    });
+    setGrundDelSparad({
+      plan: tid,
+      yta: tid,
+      teknik: tid,
+      byggnader: tid,
+      fasader: tid,
+      verksamhet: tid,
+    });
+  }
+
+  function renderGrundFalt(
+    fields: typeof grundFields,
+  ) {
+    return fields.map((field) =>
+      field.selectAlternativ ? (
+        <GrunduppgiftSelect
+          key={field.key}
+          label={field.label}
+          hint={field.hint}
+          value={grund[field.key]}
+          alternativ={field.selectAlternativ}
+          placeholder={field.placeholder}
+          showOvk={field.showOvk}
+          onChange={(value) => updateGrund(field.key, value)}
+          onToggleOvk={
+            field.showOvk ? () => setVisarOvk((current) => !current) : undefined
+          }
+          visarOvk={visarOvk}
+          ovkSystemText={grund.ventilationssystem}
+        />
+      ) : (
+        <label key={field.key} className="block">
+          <span className="text-sm font-medium text-foreground">{field.label}</span>
+          <input
+            type={field.type ?? "text"}
+            value={grund[field.key]}
+            onChange={(event) => updateGrund(field.key, event.target.value)}
+            placeholder={field.placeholder}
+            className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+          />
+          {field.hint && (
+            <span className="mt-1 block text-xs text-muted">{field.hint}</span>
+          )}
+        </label>
+      ),
+    );
+  }
+
+  /** Tar med eller tar bort en del i hela planen. Borttagna kommer inte tillbaka av sig själva. */
+  function sattDelMedIPlan(name: string, med: boolean) {
+    if (!grundSaved) return;
+    const finns = activeComponents.includes(name);
+    if (med === finns) return;
+    setKomponenterSaved(false);
+    setBesiktningarSaved(false);
+    if (med) {
+      const nastaBorttagna = borttagnaKomponenter.filter((item) => item !== name);
+      setBorttagnaKomponenter(nastaBorttagna);
+      appliceraKomponentSynk(
+        [...activeComponents, name],
+        komponentDetaljer,
+        nastaBorttagna,
+      );
+      setSenastTillagdKomponent(name);
+      return;
+    }
+    const nastaBorttagna = borttagnaKomponenter.includes(name)
+      ? borttagnaKomponenter
+      : [...borttagnaKomponenter, name];
+    setBorttagnaKomponenter(nastaBorttagna);
+    const { [name]: _bort, ...rest } = komponentDetaljer;
+    appliceraKomponentSynk(
+      activeComponents.filter((item) => item !== name),
+      rest,
+      nastaBorttagna,
+    );
+    if (senastTillagdKomponent === name) {
+      setSenastTillagdKomponent(null);
+    }
+  }
+
+  /** Nytt tak börjar med takpartier — komponenter läggs till i takets ruta. */
+  function nyTakDetalj(namn: string): KomponentDetaljData {
+    const tom = skapaTomKomponentDetalj(namn);
+    return {
+      ...tom,
+      underkomponenter: tom.underkomponenter.map((rad) =>
+        rad.id === TAK_YTSKIKT_ID
+          ? rad
+          : { ...rad, medIPlan: false, aktiv: false },
+      ),
+    };
+  }
+
+  /** Antal tak och vilka hus som ingår — ett tak per komponent i planen. */
+  function sattTakUppsattning(tak: TakEnhet[]) {
+    if (!grundSaved) return;
+    const takNamn = new Set(tak.map((t) => t.namn));
+    const aktiva = activeComponents.filter(
+      (namn) => !arTakKomponent(namn) || takNamn.has(namn),
+    );
+    const sistaTakIndex = aktiva.reduce(
+      (sista, namn, i) => (arTakKomponent(namn) ? i : sista),
+      -1,
+    );
+    const nya = tak.map((t) => t.namn).filter((namn) => !aktiva.includes(namn));
+    aktiva.splice(
+      sistaTakIndex >= 0 ? sistaTakIndex + 1 : aktiva.length,
+      0,
+      ...nya,
+    );
+    const register: Record<string, KomponentDetaljData> = {};
+    for (const [namn, data] of Object.entries(komponentDetaljer)) {
+      if (!arTakKomponent(namn) || takNamn.has(namn)) register[namn] = data;
+    }
+    for (const t of tak) {
+      const befintlig = register[t.namn];
+      const bas = befintlig ?? nyTakDetalj(t.namn);
+      register[t.namn] = {
+        ...bas,
+        takHusIds: t.husIds,
+        takAdress: t.adress ?? bas.takAdress,
+        takBenamning: t.benamning ?? bas.takBenamning,
+      };
+    }
+    const nastaBorttagna = borttagnaKomponenter.filter(
+      (namn) => !takNamn.has(namn),
+    );
+    setBorttagnaKomponenter(nastaBorttagna);
+    setKomponenterSaved(false);
+    setBesiktningarSaved(false);
+    appliceraKomponentSynk(aktiva, register, nastaBorttagna);
   }
 
   function toggleKomponentAktiv(name: string) {
@@ -1107,7 +1375,7 @@ export function UnderhallsplanWizard() {
     if (!renoveringarSaved) return;
     if (
       !window.confirm(
-        `Ta bort «${name}» från er plan? Tillfällen och priser för komponenten raderas i denna förenings plan. Grundmallen påverkas inte.`,
+        `Ta bort «${name}» permanent från denna förenings plan? Komponenten försvinner ur listan tills ni lägger till den igen. Grundmallen påverkas inte.`,
       )
     ) {
       return;
@@ -1115,30 +1383,31 @@ export function UnderhallsplanWizard() {
     setKomponenterSaved(false);
     setBesiktningarSaved(false);
     const next = activeComponents.filter((item) => item !== name);
+    const borttagna = arGrundmallForening()
+      ? borttagnaKomponenter
+      : borttagnaKomponenter.includes(name)
+        ? borttagnaKomponenter
+        : [...borttagnaKomponenter, name];
+    setBorttagnaKomponenter(borttagna);
     const { [name]: _bort, ...rest } = komponentDetaljer;
-    appliceraKomponentSynk(next, rest);
+    appliceraKomponentSynk(next, rest, borttagna);
     if (senastTillagdKomponent === name) {
       setSenastTillagdKomponent(next[0] ?? null);
     }
   }
 
-  function importeraFranGrundmall() {
-    if (!renoveringarSaved || arGrundmallForening()) return;
-    if (planLage === "grundmall") return;
-    const foreningId = lasAktivForeningId();
-    const { activeComponents: next, komponentDetaljer: detaljer, resultat } =
-      importeraSaknadeKomponenterFranGrundmall(
-        activeComponents,
-        komponentDetaljer,
-        foreningId,
-      );
-    if (resultat.tillagdaKomponenter.length > 0) {
-      setKomponenterSaved(false);
-      setBesiktningarSaved(false);
-      appliceraKomponentSynk(next, detaljer);
-      setSenastTillagdKomponent(resultat.tillagdaKomponenter[0] ?? null);
-    }
-    window.alert(resultat.meddelande);
+  function laggaTillKomponent(name: string) {
+    const namn = name.trim();
+    if (!renoveringarSaved || !namn) return;
+    if (activeComponents.includes(namn)) return;
+    setKomponenterSaved(false);
+    setBesiktningarSaved(false);
+    const borttagna = borttagnaKomponenter.filter((item) => item !== namn);
+    setBorttagnaKomponenter(borttagna);
+    appliceraKomponentSynk([...activeComponents, namn], komponentDetaljer, borttagna);
+    setSenastTillagdKomponent(namn);
+    setCustomComponent("");
+    setKomponentAttLaggaTill("");
   }
 
   function justeraTillfalleKostnad(
@@ -1210,14 +1479,7 @@ export function UnderhallsplanWizard() {
   }
 
   function addCustomComponent() {
-    const trimmed = customComponent.trim();
-    if (!trimmed || !renoveringarSaved || activeComponents.includes(trimmed)) return;
-    setKomponenterSaved(false);
-    setBesiktningarSaved(false);
-    const next = [...activeComponents, trimmed];
-    appliceraKomponentSynk(next, komponentDetaljer);
-    setSenastTillagdKomponent(trimmed);
-    setCustomComponent("");
+    laggaTillKomponent(customComponent);
   }
 
   function uppdateraKomponentDetalj(namn: string, data: KomponentDetaljData) {
@@ -1229,7 +1491,10 @@ export function UnderhallsplanWizard() {
   function saveRenoveringar() {
     if (!grundSaved) return;
     const franHistorik = komponenterFranRenoveringar(renoveringarLista);
-    const active = [...new Set([...activeComponents, ...franHistorik])];
+    const dolda = new Set(borttagnaKomponenter);
+    const active = [...new Set([...activeComponents, ...franHistorik])].filter(
+      (namn) => !dolda.has(namn),
+    );
     const synced = synkaUnderhallsplanState(active, komponentDetaljer);
     const registerMedHistorik = appliceraRenoveringarPaKomponentregister(
       renoveringarLista,
@@ -1240,7 +1505,10 @@ export function UnderhallsplanWizard() {
     appliceraKomponentSynk(active, registerMedHistorik);
     setBesiktningar((current) =>
       synkaNastaBesiktningFranUtfört(
-        tillampaOvkIntervallFromVentilation(current, grund.ventilationssystem),
+        normaliseraBesiktningLista(
+          tillampaOvkIntervallFromVentilation(current, grund.ventilationssystem),
+          grund.ventilationssystem,
+        ),
         planStartAr,
       ),
     );
@@ -1248,6 +1516,7 @@ export function UnderhallsplanWizard() {
     setRenoveringarSaved(true);
     setKomponenterSaved(false);
     setBesiktningarSaved(false);
+    sparaUppdateringar();
   }
 
   function saveKomponenter() {
@@ -1257,11 +1526,17 @@ export function UnderhallsplanWizard() {
 
   function saveBesiktningar() {
     if (!komponenterSaved) return;
+    setBesiktningar((current) =>
+      normaliseraBesiktningLista(current, grund.ventilationssystem),
+    );
     setBesiktningarSaved(true);
+    sparaUppdateringar();
   }
 
   function updateBesiktningar(lista: Besiktning[]) {
-    setBesiktningar(lista);
+    setBesiktningar(
+      normaliseraBesiktningLista(lista, grund.ventilationssystem),
+    );
     setBesiktningarSaved(false);
   }
 
@@ -1275,6 +1550,14 @@ export function UnderhallsplanWizard() {
   const antalLagenheter = hamtaAntalLagenheterFranGrund(grundNorm);
   const skrivskyddad = planLage === "grundmall" && !arGrundmallForening();
   const arCentralGrundmall = arGrundmallForening();
+  const komponenterAttLaggaTill = [
+    ...foreslagnaKomponenter.filter((namn) => !activeComponents.includes(namn)),
+    ...borttagnaKomponenter.filter(
+      (namn) =>
+        !activeComponents.includes(namn) &&
+        !(foreslagnaKomponenter as readonly string[]).includes(namn),
+    ),
+  ];
 
   const autoAvsattning = useMemo(() => {
     if (!laddatFranLager || avsattningsYtaM2 <= 0 || planLangdAr <= 0) {
@@ -1288,16 +1571,12 @@ export function UnderhallsplanWizard() {
       planLangdAr,
       planKostnader,
     );
-    const summa = summaPlaneradeInvesteringar(
+    return beraknaForeslagenAvsattningFranPlan({
       atgarder,
       planStartAr,
       planLangdAr,
-    );
-    return beraknaForeslagenAvsattningKrPerKvmAr(
-      summa,
-      avsattningsYtaM2,
-      planLangdAr,
-    );
+      boareaM2: avsattningsYtaM2,
+    });
   }, [
     laddatFranLager,
     activeComponents,
@@ -1333,6 +1612,7 @@ export function UnderhallsplanWizard() {
     );
   }, [laddatFranLager, autoAvsattning, planLage]);
   const [openSteg, setOpenSteg] = useState<WizardStegId | null>(null);
+  const [stegInnehallKey, setStegInnehallKey] = useState(0);
   const [stegNavFel, setStegNavFel] = useState<StegNavFel | null>(null);
 
   const stegLasStatus: StegLasStatus =
@@ -1363,6 +1643,7 @@ export function UnderhallsplanWizard() {
       return;
     }
     setStegNavFel(null);
+    setStegInnehallKey((k) => k + 1);
     setOpenSteg(id);
     scrollTillSteg(id);
   }
@@ -1382,6 +1663,7 @@ export function UnderhallsplanWizard() {
 
     // Byt steg direkt — ingen särskild stängning krävs.
     setStegNavFel(null);
+    setStegInnehallKey((k) => k + 1);
     setOpenSteg(id);
     scrollTillSteg(id);
   }
@@ -1395,6 +1677,7 @@ export function UnderhallsplanWizard() {
       blockerarAndra: false,
       skrivskyddad,
       onStangOchOppna: stangOchOppnaSteg,
+      innehallRemountKey: stegInnehallKey,
     };
   }
 
@@ -1492,15 +1775,15 @@ export function UnderhallsplanWizard() {
             <>
               Ni arbetar i den centrala grunden. Ändringar här ska bara göras av
               er centralt. Föreningar får egen plan och kan öppna grundmallen
-              skrivskyddat samt importera saknade delar — deras sparade plan
-              skrivs inte över automatiskt.
+              skrivskyddat. Föreningen lägger själv till komponenter i sin plan —
+              den sparade planen skrivs inte över automatiskt.
             </>
           ) : (
             <>
               Här bygger och ändrar styrelsen <strong>er egen</strong> underhållsplan —
               anpassad för just er fastighet. Öppna grundmallen för att se den
-              centrala mallen. I steg 3 importerar ni saknade delar och tar bort
-              det som inte är aktuellt, så planen blir mer överskådlig.
+              centrala mallen. Alla fastighetens delar följer med genom planen.
+              Ta bort det som inte finns på huset, så blir planen mindre.
             </>
           )}
         </p>
@@ -1521,9 +1804,9 @@ export function UnderhallsplanWizard() {
               </span>
               <span>
                 Fortsätt i ordning:{" "}
-                <strong>steg 2 → 3 → 4</strong> (utförda arbeten, komponenter,
-                besiktningar). Steg 5 (bildstöd) och steg 6 (årsbudget) öppnas
-                när föregående steg sparats. Allt sparas i er plan.
+                <strong>steg 2 → 3 → 4</strong> (fastighetens delar, utförda
+                arbeten, planerat underhåll). Steg 5 är besiktningar. Allt
+                sparas i er plan.
               </span>
             </li>
             <li className="flex gap-2">
@@ -1531,7 +1814,7 @@ export function UnderhallsplanWizard() {
                 3.
               </span>
               <span>
-                <strong>Steg 7 — Summering</strong> ger en överskådlig slutprodukt
+                <strong>Steg 8 — Summering</strong> ger en överskådlig slutprodukt
                 för styrelsemötet och för nästa styrelse. Justera kostnader där
                 vid behov.
               </span>
@@ -1539,10 +1822,11 @@ export function UnderhallsplanWizard() {
           </ul>
         )}
         <p className="mt-3 text-xs text-muted">
-          Underhållsplanen är den långsiktiga 50-årsplanen med budget och
-          livslängder. Börja i steg 1 (grunduppgifter) och gå vidare steg för
-          steg — summeringen i steg 7 är underlaget till styrelsemötet.
+          Planen är ett levande dokument (ofta upp till 50 år) med intervall,
+          besiktningar och avsättning per kvm och år. Steg 7 ger underlag till
+          årsbudgeten; steg 8 är summering inför styrelsemötet.
         </p>
+        <UnderhallsplanModulLagLank />
       </div>
 
       {demoVarning && (
@@ -1588,7 +1872,7 @@ export function UnderhallsplanWizard() {
             onClick={gotoSlutsida}
             className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark"
           >
-            Visa summering (steg 7)
+            Visa summering (steg 8)
           </button>
         </div>
       )}
@@ -1602,187 +1886,253 @@ export function UnderhallsplanWizard() {
         {...stegPanelNavProps("grund")}
         summary={
           grundSaved
-            ? "Sparat — öppna igen för att ändra adresser, fasader eller planinställningar."
-            : "Börja med planinställningar, uppgifter och adresser — fasader öppnas när byggnader lagts in."
+            ? "Steg 1 klart — ni kan gå vidare till fastighetens delar (steg 2)."
+            : "Dela upp i mindre delar och spara längs vägen. Avsluta med «Spara hela steg 1»."
         }
       >
-        <form onSubmit={(e) => {
-          saveGrund(e);
-          setOpenSteg(null);
-        }}>
+        <p className="mt-4 text-sm leading-relaxed text-muted">
+          Steg 1 stannar öppet medan ni jobbar. Spara varje del när den känns klar — till
+          exempel efter fastighetsbeteckning — och avsluta med knappen längst ned när allt
+          är ifyllt.
+        </p>
 
         <div className="mt-6 space-y-4">
-          <div className="rounded-xl border border-[#d4e8da] bg-[#eef6f0]/30 p-4 sm:p-5">
-            <p className="text-sm font-semibold text-foreground">Planinställningar</p>
-            <p className="mt-1 text-xs text-muted">
-              Underhållsplanen är normalt 50 år men kan kortas eller förlängas.
-            </p>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <label className="block">
-                <span className="text-sm font-medium text-foreground">
-                  Plan startår
-                </span>
-                <input
-                  type="number"
-                  min={2000}
-                  max={2100}
-                  value={planinstallningar.planStartAr}
-                  onChange={(e) =>
-                    uppdateraPlaninstallningar({ planStartAr: e.target.value })
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
-                />
-              </label>
-              <label className="block">
-                <span className="text-sm font-medium text-foreground">
-                  Planlängd (år)
-                </span>
-                <input
-                  type="number"
-                  min={minPlanLangdAr}
-                  max={maxPlanLangdAr}
-                  value={planinstallningar.planLangdAr}
-                  onChange={(e) =>
-                    uppdateraPlaninstallningar({ planLangdAr: e.target.value })
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
-                />
-                <span className="mt-1 block text-xs text-muted">
-                  Standard {standardPlanLangdAr} år. Planperiod: {planStartAr}–
-                  {planStartAr + planLangdAr - 1}.
-                </span>
-              </label>
-            </div>
-          </div>
-
-          <PlanKostnadsparametrarPanel
-            installningar={planinstallningar}
-            onChange={(next) => {
-              setPlaninstallningar(synkaPlaninstallningarIndex(next));
-              setGrundSaved(false);
-              setRenoveringarSaved(false);
-              setBesiktningarSaved(false);
-            }}
-          />
-        </div>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          {grundFields.map((field) =>
-            field.selectAlternativ ? (
-              <GrunduppgiftSelect
-                key={field.key}
-                label={field.label}
-                hint={field.hint}
-                value={grund[field.key]}
-                alternativ={field.selectAlternativ}
-                placeholder={field.placeholder}
-                showOvk={field.showOvk}
-                onChange={(value) => updateGrund(field.key, value)}
-                onToggleOvk={
-                  field.showOvk ? () => setVisarOvk((current) => !current) : undefined
-                }
-                visarOvk={visarOvk}
-                ovkSystemText={grund.ventilationssystem}
-              />
-            ) : (
-              <label key={field.key} className="block">
-                <span className="text-sm font-medium text-foreground">
-                  {field.label}
-                </span>
-                <input
-                  type={field.type ?? "text"}
-                  value={grund[field.key]}
-                  onChange={(event) => updateGrund(field.key, event.target.value)}
-                  placeholder={field.placeholder}
-                  className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
-                />
-                {field.hint && (
-                  <span className="mt-1 block text-xs text-muted">{field.hint}</span>
-                )}
-              </label>
-            ),
-          )}
-        </div>
-
-        <GrundByggnadAdressPanel
-          grund={grund}
-          onChange={(next) => {
-            setGrund(next);
-            setGrundSaved(false);
-          }}
-        />
-
-        <GrundFasaderPaminnelse grund={grund} />
-
-        <GrundFasaderPanel
-          grund={grund}
-          onChange={(next) => {
-            setGrund(next);
-            setGrundSaved(false);
-          }}
-        />
-
-        <VerksamhetsLokalerPanel
-          lokaler={grundNorm.lokaler}
-          lokalyta={grund.lokalyta}
-          onChange={(lokaler) => {
-            setGrund((current) => ({ ...current, lokaler }));
-            setGrundSaved(false);
-          }}
-          onLokalytaChange={(lokalyta) => updateGrund("lokalyta", lokalyta)}
-        />
-
-        <GrundFastighetsYtorPanel
-          grund={grund}
-          data={grundNorm.fastighetsYtor}
-          onChange={(fastighetsYtor) => {
-            setGrund((current) => ({ ...current, fastighetsYtor }));
-            setGrundSaved(false);
-          }}
-        />
-
-        <Steg1YtaAiHjalp
-          grund={grund}
-          onGrundChange={(next) => {
-            setGrund(next);
-            setGrundSaved(false);
-          }}
-        />
-
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            className="rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-dark"
+          <GrunduppgifterDelSektion
+            stegLabel="Del 1 av 6"
+            titel="Planinställningar"
+            intro="Planperiod och kostnadsparametrar som påverkar hela underhållsplanen."
+            sparadVid={grundDelSparad.plan}
+            onSparaDel={() => saveGrundDel("plan")}
           >
-            Spara grunduppgifter
-          </button>
-          {grundSaved && (
-            <p className="text-sm font-medium text-primary-dark">
-              Sparat — gå vidare till renoveringshistorik (steg 2).
-            </p>
-          )}
+            <div className="rounded-xl border border-[#d4e8da] bg-[#eef6f0]/30 p-4 sm:p-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-sm font-medium text-foreground">
+                    Plan startår
+                  </span>
+                  <input
+                    type="number"
+                    min={2000}
+                    max={2100}
+                    value={planinstallningar.planStartAr}
+                    onChange={(e) =>
+                      uppdateraPlaninstallningar({ planStartAr: e.target.value })
+                    }
+                    className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-sm font-medium text-foreground">
+                    Planlängd (år)
+                  </span>
+                  <input
+                    type="number"
+                    min={minPlanLangdAr}
+                    max={maxPlanLangdAr}
+                    value={planinstallningar.planLangdAr}
+                    onChange={(e) =>
+                      uppdateraPlaninstallningar({ planLangdAr: e.target.value })
+                    }
+                    className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
+                  />
+                  <span className="mt-1 block text-xs text-muted">
+                    Standard {standardPlanLangdAr} år. Planperiod: {planStartAr}–
+                    {planStartAr + planLangdAr - 1}.
+                  </span>
+                </label>
+              </div>
+            </div>
+            <PlanKostnadsparametrarPanel
+              installningar={planinstallningar}
+              onChange={(next) => {
+                setPlaninstallningar(synkaPlaninstallningarIndex(next));
+                setGrundSaved(false);
+                setRenoveringarSaved(false);
+                setBesiktningarSaved(false);
+              }}
+            />
+          </GrunduppgifterDelSektion>
+
+          <GrunduppgifterDelSektion
+            stegLabel="Del 2 av 6"
+            titel="Yta, lägenheter och byggnad"
+            intro="Boarea, lokalyta, antal lägenheter och byggnadsdata."
+            sparadVid={grundDelSparad.yta}
+            onSparaDel={() => saveGrundDel("yta")}
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              {renderGrundFalt(grundFieldsYtaOchByggnad)}
+            </div>
+          </GrunduppgifterDelSektion>
+
+          <GrunduppgifterDelSektion
+            stegLabel="Del 3 av 6"
+            titel="Uppvärmning, ventilation och fastighetsbeteckning"
+            intro="Teknik som styr OVK-intervall och offerter — spara gärna här innan byggnader och fasader. Här registreras också radiatortyperna som sedan väljs på värmestammar."
+            sparadVid={grundDelSparad.teknik}
+            onSparaDel={() => saveGrundDel("teknik")}
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              {renderGrundFalt(grundFieldsTeknikOchBeteckning)}
+            </div>
+            <GrundRadiatorTyperPanel
+              poster={grund.radiatorTyper ?? []}
+              onChange={(radiatorTyper) => {
+                setGrund((g) => ({ ...g, radiatorTyper }));
+                setGrundSaved(false);
+              }}
+            />
+          </GrunduppgifterDelSektion>
+
+          <GrunduppgifterDelSektion
+            stegLabel="Del 4 av 6"
+            titel="Byggnader och adresser"
+            intro="Antal hus och adresser — underlag för fasader och komponenter."
+            sparadVid={grundDelSparad.byggnader}
+            onSparaDel={() => saveGrundDel("byggnader")}
+            defaultOpen={false}
+          >
+            <GrundByggnadAdressPanel
+              grund={grund}
+              onChange={(next) => {
+                setGrund(next);
+                setGrundSaved(false);
+              }}
+            />
+          </GrunduppgifterDelSektion>
+
+          <GrunduppgifterDelSektion
+            stegLabel="Del 5 av 6"
+            titel="Fasader"
+            intro="Fasadytor per hus och väderstreck."
+            sparadVid={grundDelSparad.fasader}
+            onSparaDel={() => saveGrundDel("fasader")}
+            defaultOpen={false}
+          >
+            <GrundFasaderPaminnelse grund={grund} />
+            <GrundFasaderPanel
+              grund={grund}
+              onChange={(next) => {
+                setGrund(next);
+                setGrundSaved(false);
+              }}
+            />
+          </GrunduppgifterDelSektion>
+
+          <GrunduppgifterDelSektion
+            stegLabel="Del 6 av 6"
+            titel="Verksamhet, övriga ytor och mätstöd"
+            intro="Lokaler, tak- och markytor samt AI-hjälp för uppskattning."
+            sparadVid={grundDelSparad.verksamhet}
+            onSparaDel={() => saveGrundDel("verksamhet")}
+            defaultOpen={false}
+          >
+            <VerksamhetsLokalerPanel
+              lokaler={grundNorm.lokaler}
+              lokalyta={grund.lokalyta}
+              onChange={(lokaler) => {
+                setGrund((current) => ({ ...current, lokaler }));
+                setGrundSaved(false);
+              }}
+              onLokalytaChange={(lokalyta) => updateGrund("lokalyta", lokalyta)}
+            />
+            <GrundFastighetsYtorPanel
+              grund={grund}
+              data={grundNorm.fastighetsYtor}
+              onChange={(fastighetsYtor) => {
+                setGrund((current) => ({ ...current, fastighetsYtor }));
+                setGrundSaved(false);
+              }}
+            />
+            <Steg1YtaAiHjalp
+              grund={grund}
+              onGrundChange={(next) => {
+                setGrund(next);
+                setGrundSaved(false);
+              }}
+            />
+          </GrunduppgifterDelSektion>
         </div>
-        </form>
+
+        <div className="mt-8 rounded-xl border-2 border-primary/30 bg-[#eef6f0]/50 p-4 sm:p-5">
+          <p className="text-sm font-semibold text-primary-dark">
+            Avsluta steg 1 — grunduppgifter
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            När alla delar ovan är ifyllda och sparade markerar ni hela steg 1 som klart.
+            Då låses steg 2 upp. Steg 1 förblir öppet så ni kan gå tillbaka och justera.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => saveGrundKomplett()}
+              className="rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-dark"
+            >
+              Spara hela steg 1 och gå vidare
+            </button>
+            {grundSaved ? (
+              <p className="text-sm font-medium text-primary-dark">
+                Steg 1 är klart — öppna steg 2 (Fastighetens delar) när ni vill.
+              </p>
+            ) : (
+              <p className="text-xs text-muted">
+                Delsparning ovan räcker inte för att låsa upp steg 2 — använd knappen här
+                när allt är färdigt.
+              </p>
+            )}
+          </div>
+        </div>
+      </StegPanel>
+
+      <StegPanel
+        id="delar"
+        stegNummer={2}
+        titel="Fastighetens delar"
+        isOpen={openSteg === "delar"}
+        onToggle={toggleSteg}
+        {...stegPanelNavProps("delar")}
+        summary={
+          activeComponents.length > 0
+            ? `${activeComponents.length} ${activeComponents.length === 1 ? "del" : "delar"} följer med genom hela planen.`
+            : "Inga delar kvar i planen. Lägg till det som finns på huset."
+        }
+      >
+        <FastighetsdelarSteg
+          activeComponents={activeComponents}
+          komponentDetaljer={komponentDetaljer}
+          grund={grundNorm}
+          planStartAr={planStartAr}
+          planLangdAr={planLangdAr}
+          onToggle={(namn) => sattDelMedIPlan(namn, false)}
+          onLaggTill={(namn) => sattDelMedIPlan(namn, true)}
+          onDetalj={uppdateraKomponentDetalj}
+          onGrundChange={(next) => setGrund(next)}
+          onTakUppsattning={sattTakUppsattning}
+          onSpara={sparaUppdateringar}
+          onVidare={() => stangOchOppnaSteg("renoveringar")}
+        />
       </StegPanel>
 
       <StegPanel
         id="renoveringar"
-        stegNummer={2}
+        stegNummer={3}
         titel="Utförda arbeten"
         isOpen={openSteg === "renoveringar"}
         onToggle={toggleSteg}
         {...stegPanelNavProps("renoveringar")}
         summary={
           renoveringarSaved
-            ? "Sparat — komponentregistret är förifyllt; steg 3 visar kommande underhåll."
-            : "Renoveringar, besiktningar och kostnader — spara för att fylla registret."
+            ? "Sparat — delarna från steg 2 är förifyllda; steg 4 visar planerat underhåll."
+            : "Renoveringar, besiktningar och kostnader för de delar ni valde i steg 2."
         }
       >
         <Renoveringshistorik
           unlocked={grundSaved}
           activeComponents={activeComponents}
-          foreslagnaKomponenter={allaForeslagnaKomponenter}
-          onToggleKomponent={toggleKomponentAktiv}
+          foreslagnaKomponenter={
+            arCentralGrundmall ? allaForeslagnaKomponenter : activeComponents
+          }
+          onToggleKomponent={arCentralGrundmall ? toggleKomponentAktiv : undefined}
           planStartAr={planStartAr}
           planLangdAr={planLangdAr}
           planKostnader={planKostnader}
@@ -1809,15 +2159,15 @@ export function UnderhallsplanWizard() {
 
       <StegPanel
         id="register"
-        stegNummer={3}
-        titel="Kommande underhåll"
+        stegNummer={4}
+        titel="Planerat underhåll"
         isOpen={openSteg === "register"}
         onToggle={toggleSteg}
         {...stegPanelNavProps("register")}
         summary={
           komponenterSaved
             ? "Sparat — justera kommande år och kostnader vid behov."
-            : "Sammanställning av planerat underhåll per del — förifyllt från steg 2."
+            : "Sammanställning av planerat underhåll per del — samma delar som i steg 2."
         }
       >
         <p className="text-sm leading-relaxed text-muted">
@@ -1836,10 +2186,10 @@ export function UnderhallsplanWizard() {
             </>
           ) : (
             <>
-              Anpassa planen för er fastighet: aktivera det som ingår, ta bort
-              delar som inte är aktuella och lägg till egna komponenter vid
-              behov. Då blir planen överskådlig — även för nästa styrelse.
-              Uppdateringar i grundmallen skriver inte över det ni redan sparat.
+              Planen visar de komponenter ni valde i steg 2. Ta bort det som
+              saknas i fastigheten. Nya huvudkomponenter läggs till i steg 2
+              (Fastighetens delar), inte här. Här fokuserar ni på kommande år,
+              intervall och planerade kostnader.
             </>
           )}
         </p>
@@ -1851,23 +2201,18 @@ export function UnderhallsplanWizard() {
             </p>
             <ul className="mt-2 list-disc space-y-1 pl-4">
               <li>
-                <strong className="text-foreground">Aktiv / Inaktiv</strong> —
-                döljer eller visar komponenten i planen. Sparade tillfällen och
-                priser behålls när ni sätter den inaktiv.
+                <strong className="text-foreground">Ta bort</strong> — tar bort
+                komponenten från hela planen, från utförda arbeten till
+                summeringen. Den kan läggas till igen. Grundmallen ändras inte.
               </li>
               <li>
-                <strong className="text-foreground">Ta bort</strong> — raderar
-                komponenten och dess tillfällen från er plan (går inte att ångra
-                utan att lägga in på nytt).
+                <strong className="text-foreground">Lägg till komponent</strong> —
+                görs i steg 2. Där väljer ni alla delar som ska ingå innan ni
+                fyller i utförda arbeten och planerat underhåll.
               </li>
               <li>
-                <strong className="text-foreground">Lägg till egen</strong> —
-                skapa huvudkomponent som saknas i listan (t.ex. solceller).
-              </li>
-              <li>
-                Inne i varje aktiv komponent: lägg till eller ta bort
-                underkomponenter och underhållstillfällen så registret speglar
-                just er fastighet.
+                Inne i varje komponent: lägg till eller ta bort underkomponenter
+                och underhållstillfällen så registret speglar just er fastighet.
               </li>
             </ul>
           </div>
@@ -1886,7 +2231,11 @@ export function UnderhallsplanWizard() {
         {renoveringarSaved && (
           <div className="mt-4">
             <KommandeUnderhallSammanfattning
-              komponentDetaljer={komponentDetaljer}
+              komponentDetaljer={Object.fromEntries(
+                activeComponents
+                  .filter((namn) => komponentDetaljer[namn])
+                  .map((namn) => [namn, komponentDetaljer[namn]]),
+              )}
               planStartAr={planStartAr}
               planLangdAr={planLangdAr}
             />
@@ -1895,32 +2244,52 @@ export function UnderhallsplanWizard() {
 
         {!renoveringarSaved && (
           <p className="mt-4 rounded-lg border border-dashed border-border bg-background px-4 py-3 text-sm text-muted">
-            Spara renoveringshistoriken i steg 2 först, sedan aktiveras registret.
+            Spara utförda arbeten i steg 3 först, sedan aktiveras planerat underhåll.
           </p>
         )}
 
         <div
           className={`mt-6 space-y-2 ${!renoveringarSaved ? "pointer-events-none opacity-50" : ""}`}
         >
-          {foreslagnaKomponenter.map((name) => {
-            const isActive = activeComponents.includes(name);
-            return (
-              <div
-                key={name}
-                className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-white px-3 py-2"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleComponent(name)}
-                  className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
-                    isActive
-                      ? "border-primary bg-[#e2f0e6] text-primary-dark"
-                      : "border-border bg-background text-foreground hover:border-primary/50"
-                  }`}
+          {arCentralGrundmall
+            ? foreslagnaKomponenter.map((name) => {
+                const isActive = activeComponents.includes(name);
+                return (
+                  <div
+                    key={name}
+                    className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-white px-3 py-2"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleComponent(name)}
+                      className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
+                        isActive
+                          ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                          : "border-border bg-background text-foreground hover:border-primary/50"
+                      }`}
+                    >
+                      {isActive ? "✓ Aktiv" : "Inaktiv"} · {fastighetsdelVisningsnamn(name)}
+                    </button>
+                    {isActive && (
+                      <button
+                        type="button"
+                        onClick={() => taBortKomponent(name)}
+                        className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-50"
+                      >
+                        Ta bort
+                      </button>
+                    )}
+                  </div>
+                );
+              })
+            : activeComponents.map((name) => (
+                <div
+                  key={name}
+                  className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-white px-3 py-2"
                 >
-                  {isActive ? "✓ Aktiv" : "Inaktiv"} · {name}
-                </button>
-                {isActive && (
+                  <span className="rounded-full border border-primary bg-[#e2f0e6] px-3 py-1 text-sm font-medium text-primary-dark">
+                    {fastighetsdelVisningsnamn(name)}
+                  </span>
                   <button
                     type="button"
                     onClick={() => taBortKomponent(name)}
@@ -1928,68 +2297,47 @@ export function UnderhallsplanWizard() {
                   >
                     Ta bort
                   </button>
-                )}
-              </div>
-            );
-          })}
-          {activeComponents
-            .filter((n) => !(foreslagnaKomponenter as readonly string[]).includes(n))
-            .map((name) => (
-              <div
-                key={name}
-                className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-white px-3 py-2"
-              >
-                <span className="rounded-full border border-primary bg-[#e2f0e6] px-3 py-1 text-sm font-medium text-primary-dark">
-                  ✓ Aktiv · {name}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => taBortKomponent(name)}
-                  className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-50"
+                </div>
+              ))}
+          {arCentralGrundmall &&
+            activeComponents
+              .filter(
+                (namn) =>
+                  !(foreslagnaKomponenter as readonly string[]).includes(namn),
+              )
+              .map((name) => (
+                <div
+                  key={name}
+                  className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-white px-3 py-2"
                 >
-                  Ta bort
-                </button>
-              </div>
-            ))}
+                  <span className="rounded-full border border-primary bg-[#e2f0e6] px-3 py-1 text-sm font-medium text-primary-dark">
+                    ✓ Aktiv · {name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => taBortKomponent(name)}
+                    className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-50"
+                  >
+                    Ta bort
+                  </button>
+                </div>
+              ))}
+          {!arCentralGrundmall && activeComponents.length === 0 && (
+            <p className="rounded-lg border border-dashed border-border bg-background px-4 py-3 text-sm text-muted">
+              Inga komponenter i planen. Lägg till de delar som finns i fastigheten.
+            </p>
+          )}
         </div>
 
         {!arCentralGrundmall && !skrivskyddad && (
-          <div
-            className={`mt-4 rounded-lg border border-dashed border-primary/30 bg-[#eef6f0]/50 px-3 py-3 ${!renoveringarSaved ? "pointer-events-none opacity-50" : ""}`}
+          <p
+            className={`mt-4 rounded-lg border border-dashed border-primary/30 bg-[#eef6f0]/50 px-3 py-3 text-xs leading-relaxed text-muted ${!renoveringarSaved ? "opacity-50" : ""}`}
           >
-            <p className="text-xs text-muted">
-              Centrala uppdateringar görs i grundmallen. Här hämtar ni in
-              komponenter som saknas — och tar bort det som inte är aktuellt för
-              er fastighet (knappen «Ta bort» på varje del ovan). Befintliga
-              priser och tillfällen behålls vid import.
-            </p>
-            <button
-              type="button"
-              onClick={importeraFranGrundmall}
-              className="mt-2 rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
-            >
-              Importera saknade från grundmall
-            </button>
-          </div>
+            Saknas en huvudkomponent i planen? Öppna{" "}
+            <strong className="font-medium text-foreground">steg 2 — Fastighetens delar</strong>{" "}
+            och använd &quot;Lägg till komponent&quot; där.
+          </p>
         )}
-
-        <div
-          className={`mt-6 flex flex-col gap-2 sm:flex-row ${!renoveringarSaved ? "pointer-events-none opacity-50" : ""}`}
-        >
-          <input
-            value={customComponent}
-            onChange={(event) => setCustomComponent(event.target.value)}
-            placeholder="Lägg till egen huvudkomponent, t.ex. Solceller"
-            className="min-w-0 flex-1 rounded-lg border border-border bg-white px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
-          />
-          <button
-            type="button"
-            onClick={addCustomComponent}
-            className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
-          >
-            Lägg till
-          </button>
-        </div>
 
         {renoveringarSaved ? (
           <KomponentRegisterLista
@@ -2001,11 +2349,10 @@ export function UnderhallsplanWizard() {
             planLangdAr={planLangdAr}
             grund={grund}
             foreningsAdresser={hamtaByggnadAdresser(grundNorm)}
-            oppnaAlla
           />
         ) : (
           <p className="mt-6 rounded-lg border border-dashed border-border bg-background px-4 py-6 text-center text-sm text-muted">
-            Spara renoveringshistoriken i steg 2 först — då aktiveras komponentlistan
+            Spara utförda arbeten i steg 3 först — då aktiveras listan för planerat underhåll
             här.
           </p>
         )}
@@ -2023,7 +2370,7 @@ export function UnderhallsplanWizard() {
           </button>
           {komponenterSaved && (
             <p className="text-sm font-medium text-primary-dark">
-              Sparat — gå vidare till besiktningar (steg 4).
+              Sparat — gå vidare till besiktningar (steg 5).
             </p>
           )}
           {komponenterSaved && (
@@ -2032,7 +2379,7 @@ export function UnderhallsplanWizard() {
               onClick={() => stangOchOppnaSteg("besiktningar")}
               className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-foreground hover:border-primary/40"
             >
-              Öppna steg 4
+              Öppna steg 5
             </button>
           )}
         </div>
@@ -2040,15 +2387,15 @@ export function UnderhallsplanWizard() {
 
       <StegPanel
         id="besiktningar"
-        stegNummer={4}
+        stegNummer={5}
         titel="Schema besiktningar"
         isOpen={openSteg === "besiktningar"}
         onToggle={toggleSteg}
         {...stegPanelNavProps("besiktningar")}
         summary={
           besiktningarSaved
-            ? "Sparat — gå vidare till bildstöd (steg 5) eller underlag till årsbudgeten (steg 6)."
-            : "Intervall, nästa år och pris — senast utfört fylls i steg 2."
+            ? "Sparat — gå vidare till bildstöd (steg 6) eller underlag till årsbudgeten (steg 7)."
+            : "Intervall, nästa år och pris — senast utfört fylls i steg 3."
         }
       >
         <Besiktningar
@@ -2070,7 +2417,7 @@ export function UnderhallsplanWizard() {
 
       <StegPanel
         id="bildstod"
-        stegNummer={5}
+        stegNummer={6}
         titel="Bildstöd"
         isOpen={openSteg === "bildstod"}
         onToggle={toggleSteg}
@@ -2078,7 +2425,7 @@ export function UnderhallsplanWizard() {
         summary={
           komponenterSaved
             ? "Bilder, Google Earth och ytmätning — jämför tak och fasad mot registret."
-            : "Spara komponentregistret i steg 3 först — därefter öppnas bildstödet."
+            : "Spara planerat underhåll i steg 4 först — därefter öppnas bildstödet."
         }
       >
         <BildstodAnalys
@@ -2091,7 +2438,7 @@ export function UnderhallsplanWizard() {
             const data = komponentDetaljer[komponent];
             if (!data) return;
             const next =
-              komponent === "Tak"
+              arTakKomponent(komponent)
                 ? sattTakYtaIKomponent(data, kvm)
                 : sattFasadYtaIKomponent(data, kvm);
             uppdateraKomponentDetalj(komponent, next);
@@ -2104,19 +2451,19 @@ export function UnderhallsplanWizard() {
             onClick={() => stangOchOppnaSteg("arsbudget")}
             className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-foreground hover:border-primary/40"
           >
-            Öppna steg 6 (budgetunderlag)
+            Öppna steg 7 (budgetunderlag)
           </button>
         </div>
       </StegPanel>
 
       <StegPanel
         id="arsbudget"
-        stegNummer={6}
+        stegNummer={7}
         titel={PLAN_BEGREPP.arsbudgetSteg}
         isOpen={openSteg === "arsbudget"}
         onToggle={toggleSteg}
         {...stegPanelNavProps("arsbudget")}
-        summary="Underlag till budgeten: avsättning, besiktningar och periodiskt underhåll (kostnadsförs direkt). Planerat underhåll — investeringar i fastigheten — visas separat."
+        summary="Underlag till årsbudgeten (avsättning per kvm/år utifrån intervall, besiktningar, kostnadsfört underhåll). Större renoveringar visas separat som investeringar."
       >
         <UnderhallsplanBudget
           unlocked={besiktningarSaved}
@@ -2139,14 +2486,14 @@ export function UnderhallsplanWizard() {
             onClick={() => stangOchOppnaSteg("slutsida")}
             className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-foreground hover:border-primary/40"
           >
-            Öppna steg 7 (slutsida)
+            Öppna steg 8 (slutsida)
           </button>
         </div>
       </StegPanel>
 
       <StegPanel
         id="slutsida"
-        stegNummer={7}
+        stegNummer={8}
         titel="Slutsida"
         isOpen={openSteg === "slutsida"}
         onToggle={toggleSteg}
@@ -2192,7 +2539,7 @@ export function UnderhallsplanWizard() {
               onClick={() => stangOchOppnaSteg("kommandeProjekt")}
               className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-foreground hover:border-primary/40"
             >
-              Öppna steg 8 (kommande projekt)
+              Öppna steg 9 (kommande projekt)
             </button>
           )}
           {!skrivskyddad && (
@@ -2205,7 +2552,7 @@ export function UnderhallsplanWizard() {
 
       <StegPanel
         id="kommandeProjekt"
-        stegNummer={8}
+        stegNummer={9}
         titel="Kommande projekt"
         isOpen={openSteg === "kommandeProjekt"}
         hideInPrint

@@ -5,10 +5,11 @@ import { ForeningHeroEtikett } from "@/components/forening/ForeningHeroEtikett";
 import { ForeningHubbRubrik } from "@/components/forening/ForeningHubbRubrik";
 import { ForeningSnabbvagar } from "@/components/forening/ForeningSnabbvagar";
 import { ForeningValkommenRand } from "@/components/forening/ForeningValkommenRand";
-import { SkapaForeningPanel } from "@/components/forening/SkapaForeningPanel";
+import { SkapaEllerTestinloggning } from "@/components/forening/SkapaEllerTestinloggning";
+import { TestforeningStartKnappar } from "@/components/forening/TestforeningStartKnappar";
 import { ForeningPrisPanel } from "@/components/pris/ForeningPrisPanel";
 import { PublikPrisInfo } from "@/components/pris/PublikPrisInfo";
-import { PersonalInloggningFot } from "@/components/plattform/PersonalInloggningFot";
+import { HuvudsidaPersonal } from "@/components/plattform/HuvudsidaPersonal";
 import { TekniskForvaltningErbjudande } from "@/components/pris/TekniskForvaltningErbjudande";
 import { UnderhallsplanReklam } from "@/components/pris/UnderhallsplanReklam";
 import { FORENING_MODULER, hubbModuler } from "@/lib/forening-moduler";
@@ -16,7 +17,6 @@ import { ARSAVTAL_RABATT_PROCENT } from "@/lib/prislista";
 import { MejlaLankStartRuta } from "@/components/styrelsemassa/MejlaLankStartRuta";
 import { InbjudanHuvudsidaInnehall } from "@/components/inbjudan/InbjudanHuvudsidaInnehall";
 import { HUVUDSIDA_MASSA_QUERY } from "@/lib/massa-lank";
-import { PROVA_GRATIS_PATH } from "@/lib/skapa-testforening-lank";
 
 type BrfForetagHomeProps = {
   mode: "public" | "forening";
@@ -50,13 +50,13 @@ const featuredPublic = [
   {
     title: "Underhållsplan",
     description:
-      "En levande 50-årsplan med komponenter, historik och avsättning — så styrelsen alltid har aktuellt beslutsunderlag inför stämma, bank och långsiktiga investeringar.",
+      "Ett levande dokument som uppdateras när fastighetens behov förändras — i linje med Boverkets krav på teknisk underhållsplan i ekonomiska planer (50 år, komponenter, åtgärder, tid och kostnad). Planen knyter ihop utfört arbete med kommande underhåll och avsättning. Renoveringar kan tas med ända tillbaka till byggnadsåret när fakturor eller annat underlag finns; besiktningar bygger på det senast utförda och planeras framåt. Historiken ger fotfäste när framtida åtgärder och belopp ska läggas in.",
     anchor: "#moduler",
     icon: "🔧",
     bullets: [
-      "Avsättning och åtgärder i rätt år — inte gissningar i Excel",
-      "Komponentregister med teknisk livslängd och kostnad",
-      "Underlag som håller över mandatperioder",
+      "Renoveringar sedan byggnadsåret när fakturor eller underlag finns — besiktningar från senaste tillfället",
+      "Underlag till årsbudgeten: avsättning per kvm, besiktningar och kostnadsfört underhåll",
+      "Större renoveringar med intervall och livscykel — avsättning per kvm och år",
     ],
   },
   {
@@ -185,12 +185,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
               </>
             ) : (
               <>
-                <Link
-                  href={PROVA_GRATIS_PATH}
-                  className="brf-knapp-gron px-7 py-3.5 text-base"
-                >
-                  Börja gratis i 30 dagar
-                </Link>
+                <TestforeningStartKnappar variant="hero" />
                 <Link
                   href="/upphandling"
                   className="rounded-lg border-2 border-primary bg-white px-7 py-3.5 text-base font-semibold text-primary-dark transition-colors hover:bg-[#eef6f0]"
@@ -418,7 +413,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
           </h2>
           <p className="mt-2 text-muted">
             {isForening
-              ? "Välj en modul för att arbeta i er förenings miljö. Snabbvägarna visar de fyra översta — ni kan flytta om och byta."
+              ? "Öppna en modul och arbeta. Snabbvägarna ovan är de fyra ni valt."
               : "Från årshjul och lägenhetsarkiv till underhåll, upphandling och juridik. Klicka på en modul för att läsa om funktionerna — skapa er förening när ni är redo."}
           </p>
         </div>
@@ -429,7 +424,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
         </div>
       </section>
 
-      <UnderhallsplanReklam lage={isForening ? "forening" : "public"} />
+      {!isForening && <UnderhallsplanReklam lage="public" />}
 
       {!isForening ? (
         <section
@@ -503,41 +498,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
             </div>
           </div>
         </section>
-      ) : (
-        <section
-          id="upphandlingar"
-          className="border-y border-border bg-surface/60"
-        >
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-            <div className="mb-10 max-w-2xl">
-              <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
-                Upphandlingar
-              </h2>
-              <p className="mt-2 text-muted">
-                Förbered underlag i modulen. Publicering och anbudshantering
-                sker via Styrelse-Navet — inkomna anbud syns inte här och
-                anbudsgivare ser inte varandra.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-dashed border-primary/40 bg-[#e8f3ec]/50 p-6 sm:p-8">
-              <h3 className="font-semibold text-primary-dark">
-                Öppna upphandlingsmodulen
-              </h3>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-                Skapa beskrivning och underlag. När ni är redo publicerar ni via
-                oss — entreprenörer bjuds in och anbud hanteras manuellt utanför
-                föreningsvyn.
-              </p>
-              <Link
-                href={`${base}/upphandling`}
-                className="mt-4 inline-flex rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-dark"
-              >
-                Gå till upphandling
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
+      ) : null}
 
       {!isForening ? (
         <>
@@ -582,7 +543,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
                   slås ihop överallt — era ifyllda uppgifter behålls.
                 </p>
               </div>
-              <SkapaForeningPanel kompakt />
+              <SkapaEllerTestinloggning kompakt />
             </div>
           </section>
 
@@ -616,12 +577,9 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
                     kostnad. Ingen kortuppgift krävs i demo — ni ser hur
                     plattformen passar er förening.
                   </p>
-                  <Link
-                    href={PROVA_GRATIS_PATH}
-                    className="brf-knapp-gron mt-6 self-start px-5 py-2.5 text-sm"
-                  >
-                    Vi vill pröva gratis i 30 dagar
-                  </Link>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <TestforeningStartKnappar variant="pris" />
+                  </div>
                 </div>
                 <div className="flex h-full min-h-[18rem] flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
                   <PublikPrisInfo />
@@ -654,9 +612,8 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
                     Logga in till er förening
                   </h3>
                   <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">
-                    Har styrelsen redan skapat er förening? Logga in för att
-                    fortsätta arbeta med underhållsplan, årshjul och övriga
-                    moduler.
+                    Logga in gäller föreningar som har tecknat avtal. Testperioden
+                    har en egen inloggning bredvid skapa förening.
                   </p>
                   <Link
                     href="/kund-login"
@@ -695,20 +652,8 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
         </>
       ) : (
         <>
-          <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-              <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-                <p className="text-sm font-semibold text-primary-dark">
-                  Er förening
-                </p>
-                <h2 className="mt-2 text-2xl font-bold text-foreground">
-                  Rondering som styrelsen kan följa upp
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-muted">
-                  Schema, checklistor och signering samlat så att utebliven
-                  rondering eller städning blir svårare att missa.
-                </p>
-              </div>
+          <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+            <div className="max-w-xl">
               <div className="rounded-2xl border border-border bg-[#e8f3ec] p-6 sm:p-8">
                 <p className="text-sm font-semibold text-primary-dark">
                   Pris & avtal
@@ -742,7 +687,7 @@ export function BrfForetagHome({ mode }: BrfForetagHomeProps) {
         </>
       )}
 
-      {!isForening && <PersonalInloggningFot />}
+      {!isForening && <HuvudsidaPersonal />}
     </main>
   );
 }

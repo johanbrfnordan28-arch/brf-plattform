@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { LoggaUtKnapp } from "@/components/auth/LoggaUtKnapp";
+import { ForeningSakerhetskopiaHeaderKnapp } from "@/components/forening/ForeningSakerhetskopiaHeaderKnapp";
 import { HeaderMobilMeny } from "@/components/HeaderMobilMeny";
-import { arInloggadPaEgenForening } from "@/lib/forening-behorighet-klient";
+import { arInloggadIMenyn } from "@/lib/forening-behorighet-klient";
 import { FORENING_AKTIV_EVENT } from "@/lib/forening-registry";
 import { PROVA_GRATIS_PATH } from "@/lib/skapa-testforening-lank";
 import { MEDLEM_FELANMALAN_PATH } from "@/lib/forening-medlem";
-import { KUND_LOGIN_PATH } from "@/lib/forening-kund";
+import { antalEgnaTestForeningar } from "@/lib/forening-inloggning";
+import { KUND_LOGIN_PATH, TEST_LOGIN_PATH } from "@/lib/forening-kund";
+import { PLATTFORM_START_PATH } from "@/lib/auth/projekt-admin";
 
 const nav = [
   { href: "#moduler", label: "Moduler" },
@@ -20,11 +23,23 @@ const nav = [
 const knappBas =
   "h-9 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold";
 
+const loggaInKlass = `${knappBas} inline-flex border border-primary/45 bg-white text-primary-dark hover:border-primary hover:bg-[#eef6f0]`;
+const skapaKlass = `${knappBas} inline-flex bg-primary text-white hover:bg-primary-dark`;
+
 export function Header() {
   const [inloggad, setInloggad] = useState<boolean | null>(null);
+  const [harSkapadTest, setHarSkapadTest] = useState<boolean | null>(null);
+  const [personal, setPersonal] = useState(false);
 
   const ladda = useCallback(() => {
-    setInloggad(arInloggadPaEgenForening());
+    setHarSkapadTest(antalEgnaTestForeningar() > 0);
+    void arInloggadIMenyn().then(setInloggad);
+    void fetch("/api/auth/session", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data: { inloggad?: boolean; typ?: string }) => {
+        setPersonal(data.inloggad === true && data.typ === "PLATTFORM");
+      })
+      .catch(() => setPersonal(false));
   }, []);
 
   useEffect(() => {
@@ -35,8 +50,23 @@ export function Header() {
 
   const mobilLankar =
     inloggad === true
-      ? nav
-      : [...nav, { href: PROVA_GRATIS_PATH, label: "Pröva gratis 30 dagar" }];
+      ? [
+          ...nav,
+          ...(personal
+            ? [
+                { href: "/#skapa-offert", label: "Offert" },
+                { href: PLATTFORM_START_PATH, label: "Plattform" },
+              ]
+            : []),
+        ]
+      : [
+          ...nav,
+          ...(harSkapadTest === false
+            ? [{ href: PROVA_GRATIS_PATH, label: "Skapa förening" }]
+            : []),
+          { href: TEST_LOGIN_PATH, label: "Pröva på förening" },
+          { href: KUND_LOGIN_PATH, label: "Logga in" },
+        ];
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-surface/90 backdrop-blur-md">
@@ -72,20 +102,48 @@ export function Header() {
             Felanmälan
           </Link>
           {inloggad === true ? (
-            <LoggaUtKnapp />
+            <>
+              {personal ? (
+                <>
+                  <Link
+                    href="/#skapa-offert"
+                    className="hidden text-sm font-medium text-muted hover:text-primary-dark lg:inline"
+                  >
+                    Offert
+                  </Link>
+                  <Link
+                    href={PLATTFORM_START_PATH}
+                    className={`${loggaInKlass} hidden sm:inline-flex`}
+                  >
+                    Plattform
+                  </Link>
+                </>
+              ) : null}
+              <ForeningSakerhetskopiaHeaderKnapp />
+              <LoggaUtKnapp />
+            </>
           ) : inloggad === false ? (
             <>
+              {harSkapadTest === false && (
+                <Link
+                  href={PROVA_GRATIS_PATH}
+                  className={`${skapaKlass} hidden sm:inline-flex`}
+                >
+                  Skapa förening
+                </Link>
+              )}
               <Link
-                href={KUND_LOGIN_PATH}
-                className={`${knappBas} inline-flex border border-border bg-white text-foreground hover:border-primary/50`}
+                href={TEST_LOGIN_PATH}
+                className={
+                  harSkapadTest
+                    ? skapaKlass
+                    : `${loggaInKlass} hidden sm:inline-flex`
+                }
               >
-                Logga in
+                Pröva på förening
               </Link>
-              <Link
-                href={PROVA_GRATIS_PATH}
-                className={`${knappBas} hidden bg-primary text-white hover:bg-primary-dark sm:inline-flex`}
-              >
-                Pröva gratis
+              <Link href={KUND_LOGIN_PATH} className={loggaInKlass}>
+                Logga in
               </Link>
             </>
           ) : (

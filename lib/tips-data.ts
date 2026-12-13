@@ -19,7 +19,7 @@ export const tips: Record<string, TipsPunkt[]> = {
     {
       ikon: "📥",
       titel: "Lägg till och ta bort",
-      text: "I steg 3: aktivera det som ingår, ta bort det som inte hör till er fastighet, och lägg till egna komponenter vid behov. Håll bara kvar det som behövs — så blir planen överskådlig för nästa styrelse.",
+      text: "I steg 3 visas bara komponenterna i er plan. Ta bort det som inte finns i fastigheten, och lägg till en komponent när den behövs. Då blir planen överskådlig för nästa styrelse.",
     },
     {
       ikon: "📐",
@@ -55,7 +55,12 @@ export const tips: Record<string, TipsPunkt[]> = {
     {
       ikon: "⚡",
       titel: "Förenklad upphandling",
-      text: "OVK, energideklaration och radonmätning hanteras under Förenklad upphandling — perfekt för obligatoriska kontroller utan fullständigt förfrågningsunderlag.",
+      text: "OVK, energideklaration och radonmätning upphandlas från Styrning och Dokument. Tidigare protokoll och föreningens uppgifter följer med i anbudsformuläret, som mejlas från upphandlingsmodulen.",
+    },
+    {
+      ikon: "🛗",
+      titel: "Hiss enligt ABT-06",
+      text: "Hisservice, reparation enligt felrapport och ny hiss skapas under Hiss i Styrning och Dokument. Id-bricka, maskinrum, serviceintervall, timpris, jour och bilkostnad följer med i anbudsformuläret.",
     },
     {
       ikon: "🔒",
@@ -109,12 +114,12 @@ export const tips: Record<string, TipsPunkt[]> = {
     {
       ikon: "🏠",
       titel: "Er lista först",
-      text: "Spara entreprenörer ni litar på i er egen lista — med anteckning så nästa styrelse förstår varför. Ta bort dem som inte längre håller måttet.",
+      text: "Spara entreprenörer ni anlitar i er egen lista. Fyll på kontakt, uppdrag och egna uppgifter så nästa styrelse ser vad som gäller.",
     },
     {
-      ikon: "🔍",
-      titel: "Två sökvägar",
-      text: "Sök i er lista och separat i det centrala registret. Lägg till från registret med ett klick — men ta alltid egna referenser innan ni beställer.",
+      ikon: "✉️",
+      titel: "Fråga Styrelse-Navet",
+      text: "Behöver ni ett tips mejlar ni oss. Föreningen ansvarar för uppdraget. Vi har goda erfarenheter av dem vi tipsar om, och tar bort en entreprenör om en missnöjd förening inte får en godtagbar förklaring.",
     },
     {
       ikon: "📝",
@@ -127,25 +132,25 @@ export const tips: Record<string, TipsPunkt[]> = {
     {
       ikon: "📥",
       titel: "Skapa kopia av en mall",
-      text: "Bläddra i Mallkatalog, klicka Skapa kopia och döp den till projektnamnet — t.ex. \"Kontrakt takbyte 2025\". Sedan laddar du ned och fyller i.",
+      text: "I Mallkatalog: Skapa kopia och namn efter projektet (t.ex. Takbyte 2026). Välj om den bara ska till föreningens dokument eller även in i ett projekt. Redigera under Föreningens dokument.",
     },
     {
       ikon: "✏️",
-      titel: "Namnge och håll koll",
-      text: "Kopior sparas under Mina dokument med status (Utkast / Klar / Arkiverad) och notering — hitta rätt dokument snabbt vid nästa revision.",
+      titel: "Redigerbar kopia",
+      text: "Varje kopia är ert eget dokument (utkast / klar / arkiverad). När ni lägger till i projekt pekar mappen på samma kopia — ändringar följer med i projektet.",
     },
     {
       ikon: "📁",
-      titel: "Ladda upp egna mallar",
-      text: "Har ni egna styrelsemallar? Ladda upp dem till banken så att de alltid är tillgängliga för hela styrelsen.",
+      titel: "Projekt och undermappar",
+      text: "Lägg till kopior i rätt projekt och undermapp (kontrakt, underlag m.m.). Ni kan också skapa egna undermappar i projektet och placera dokument där.",
     },
   ],
 
   arshjul: [
     {
       ikon: "📅",
-      titel: "Planera hela styrelseåret",
-      text: "Lägg in styrelsemöten, stämma, OVK, besiktningar och deklarationer för hela kommande året — slippa missa viktiga deadlines.",
+      titel: "Planera 50 år framåt",
+      text: "Lägg in styrelsemöten, stämma, OVK och möteskedjan — planen räcker 50 år framåt så nästa styrelse tar över samma tidslinje.",
     },
     {
       ikon: "🔔",
@@ -154,8 +159,8 @@ export const tips: Record<string, TipsPunkt[]> = {
     },
     {
       ikon: "🔄",
-      titel: "Återkommande händelser",
-      text: "Märk en händelse som återkommande och den dyker automatiskt upp nästa år vid samma period.",
+      titel: "Möteserie istället för dubbletter",
+      text: "Byggmöten och liknande ligger som en händelse med intervall och antal (Byggmöte 1, 2, …). Utöka serien när projektet blir längre.",
     },
   ],
 

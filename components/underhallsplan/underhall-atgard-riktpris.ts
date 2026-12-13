@@ -1,5 +1,6 @@
 import type { UnderhallTillfallenPlanNyckel } from "@/components/underhallsplan/underhall-atgard-katalog";
 import type { VentilationExtraTypId } from "@/components/underhallsplan/ventilation-extra";
+import { arTakKomponent } from "@/components/underhallsplan/tak-enheter";
 import {
   effektivEnhetspris,
   parsePrisKr,
@@ -11,6 +12,7 @@ import type { FasadAtgardPrisRad } from "@/components/underhallsplan/fasad-atgar
 import { skapaTomFasadAtgardPrisRad } from "@/components/underhallsplan/fasad-atgard-pris";
 
 const RIKT_TAK_ATGARD: Record<string, RiktprisSpec> = {
+  "tak-rengoring": { enhet: "kvm", prisKr: 35 },
   takomlaggning: { enhet: "kvm", prisKr: 850 },
   takmalning: { enhet: "kvm", prisKr: 120 },
   "plat-underhall": { enhet: "kvm", prisKr: 45 },
@@ -19,8 +21,10 @@ const RIKT_TAK_ATGARD: Record<string, RiktprisSpec> = {
 
 const RIKT_FONSTER_ATGARD: Record<string, RiktprisSpec> = {
   "fonster-malning": { enhet: "styck", prisKr: 4_500 },
-  "fonster-delrenovering": { enhet: "styck", prisKr: 16_000 },
-  "fonster-byte": { enhet: "styck", prisKr: 28_000 },
+  "fonster-renovering": { enhet: "styck", prisKr: 18_000 },
+  "fonster-delrenovering": { enhet: "styck", prisKr: 9_000 },
+  "fonster-byte": { enhet: "styck", prisKr: 32_000 },
+  "fonster-tatning": { enhet: "styck", prisKr: 1_200 },
   "fonster-kontroll": { enhet: "total", prisKr: 12_000 },
 };
 
@@ -44,7 +48,7 @@ export function hamtaRiktprisForUnderkomponent(
   if (komponentNamn === "Ventilation") {
     return RIKT_VENTILATION_UNDERKOMPONENT_KR[underkomponentId] ?? null;
   }
-  if (komponentNamn === "Tak") {
+  if (arTakKomponent(komponentNamn)) {
     if (underkomponentId === "ventilationshuv") {
       return { enhet: "styck", prisKr: 18_000 };
     }

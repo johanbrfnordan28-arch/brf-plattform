@@ -14,8 +14,16 @@ import {
   type RenoveringFordelningKontext,
 } from "@/components/underhallsplan/renovering-fordelning";
 import { arDirektkostnadUnderhall } from "@/components/underhallsplan/komponent-avskrivning";
-import type { UtfördRenovering } from "@/components/underhallsplan/renoveringar";
-import { RENOVERING_ATGARD_TILL_UNDERKOMPONENT } from "@/components/underhallsplan/underhall-atgard-katalog";
+import type {
+  RenoveringArbetsTyp,
+  UtfördRenovering,
+} from "@/components/underhallsplan/renoveringar";
+import {
+  hamtaUnderhallAtgardKatalog,
+  hamtaUnderhallTillfallenPlanNyckel,
+  RENOVERING_ATGARD_TILL_UNDERKOMPONENT,
+} from "@/components/underhallsplan/underhall-atgard-katalog";
+import { arTakKomponent } from "@/components/underhallsplan/tak-enheter";
 import type { UnderhallAtgard } from "@/components/underhallsplan/underhall-budget";
 
 export type { RenoveringAtgardTyp, RenoveringFordelningKontext };
@@ -157,13 +165,70 @@ export type PlaneradAtgardPreview = {
   projektledningKr: number;
 };
 
+type PlaneringsDel = {
+  renoveringId: string;
+  utförtAr: number;
+  atgardTyp: RenoveringAtgardTyp;
+  komponent: string;
+  underkomponentId?: string;
+  intervallAr?: number;
+  arbetsTyp?: RenoveringArbetsTyp;
+};
+
+type RekommenderadNasta = {
+  etikett: string;
+  intervallAr: number;
+  kostnadsFaktor: number;
+};
+
+/**
+ * Underhåll med rekommenderad nästa åtgärd (t.ex. renovering efter målning):
+ * nästa tillfälle får den åtgärdens etikett, intervall och relativa kostnad.
+ * Intervallet skalas som det utförda (t.ex. hårt utsatt läge).
+ */
+export function hamtaRekommenderadNasta(
+  renovering: Pick<
+    UtfördRenovering,
+    "underhallAtgardId" | "rekommenderadNastaAtgardId" | "underkomponentId"
+  >,
+  del: PlaneringsDel,
+): RekommenderadNasta | null {
+  const rekId = renovering.rekommenderadNastaAtgardId;
+  if (del.arbetsTyp !== "underhall" || !rekId) return null;
+  const underId =
+    del.underkomponentId ||
+    renovering.underkomponentId ||
+    (arTakKomponent(del.komponent) ? "takyta" : "");
+  const planNyckel = hamtaUnderhallTillfallenPlanNyckel(del.komponent, underId);
+  if (!planNyckel) return null;
+  const katalog = hamtaUnderhallAtgardKatalog(planNyckel);
+  const rek = katalog.find((a) => a.id === rekId);
+  if (!rek) return null;
+  const nu = katalog.find((a) => a.id === renovering.underhallAtgardId);
+  const skala =
+    nu?.standardIntervallAr && del.intervallAr
+      ? del.intervallAr / nu.standardIntervallAr
+      : 1;
+  const intervallAr = Math.max(
+    1,
+    Math.round((rek.standardIntervallAr ?? hamtaIntervallForDel(del)) * skala),
+  );
+  const kostnadsFaktor =
+    rek.relativKostnad && nu?.relativKostnad ? rek.relativKostnad / nu.relativKostnad : 1;
+  return { etikett: rek.etikett, intervallAr, kostnadsFaktor };
+}
+
+export function hamtaIntervallForDel(del: PlaneringsDel): number {
+  return del.intervallAr ?? hamtaIntervallForTyp(del.komponent, del.atgardTyp);
+}
+
+/** Reparationer är engångsåtgärder och genererar inga kommande åtgärder. */
+export function delPlanerasOm(del: Pick<PlaneringsDel, "arbetsTyp">): boolean {
+  return del.arbetsTyp !== "reparation";
+}
+
 export function hamtaNastaPlanArForDel(
-  del: {
-    renoveringId: string;
-    utförtAr: number;
-    atgardTyp: RenoveringAtgardTyp;
-    komponent: string;
-  },
+  del: PlaneringsDel,
   renovering: UtfördRenovering,
   planStartAr: number,
 ): number {
@@ -171,8 +236,7 @@ export function hamtaNastaPlanArForDel(
   if (override != null && Number.isFinite(override) && override > 0) {
     return override;
   }
-  const intervallAr = hamtaIntervallForTyp(del.komponent, del.atgardTyp);
-  return nastaPlanAr(del.utförtAr, intervallAr, planStartAr);
+  return nastaPlanAr(del.utförtAr, hamtaIntervallForDel(del), planStartAr);
 }
 
 export function forhandsvisaNastaAtgard(
@@ -198,11 +262,13 @@ export function forhandsvisaNastaAtgarder(
   const previews: PlaneradAtgardPreview[] = [];
 
   for (const del of utdelning) {
-    const intervallAr = hamtaIntervallForTyp(del.komponent, del.atgardTyp);
+    if (!delPlanerasOm(del)) continue;
+    const rek = hamtaRekommenderadNasta(renovering, del);
+    const intervallAr = rek?.intervallAr ?? hamtaIntervallForDel(del);
     const typ = del.atgardTyp;
     const nastaAr = hamtaNastaPlanArForDel(del, renovering, planStartAr);
     const beraknat = beraknaPlaneradKostnad(
-      del.basKostnadKr,
+      Math.round(del.basKostnadKr * (rek?.kostnadsFaktor ?? 1)),
       del.utförtAr,
       nastaAr,
       typ,
@@ -211,7 +277,9 @@ export function forhandsvisaNastaAtgarder(
 
     previews.push({
       renoveringId: del.renoveringId,
-      titel: `${renovering.titel} — ${del.del}`,
+      titel: rek
+        ? `${rek.etikett} (rekommenderad) — ${del.del}`
+        : `${renovering.titel} — ${del.del}`,
       komponent: del.komponent,
       atgardTyp: typ,
       utförtAr: del.utförtAr,
@@ -292,12 +360,18 @@ export function genereraAtgarderFranHistorik(
     if (utdelning.length === 0) continue;
 
     for (const del of utdelning) {
-      const intervallAr = hamtaIntervallForTyp(del.komponent, del.atgardTyp);
+      if (!delPlanerasOm(del)) continue;
+      const rek = hamtaRekommenderadNasta(renovering, del);
+      const ordinarieIntervall = hamtaIntervallForDel(del);
       let ar = hamtaNastaPlanArForDel(del, renovering, planStartAr);
+      let forsta = true;
 
       while (ar <= planSlutAr) {
+        // Rekommendationen gäller nästa tillfälle; därefter fortsätter ordinarie åtgärd.
+        const arRek = forsta && rek != null;
+        const intervallAr = arRek ? rek.intervallAr : ordinarieIntervall;
         const beraknat = beraknaPlaneradKostnad(
-          del.basKostnadKr,
+          Math.round(del.basKostnadKr * (arRek ? rek.kostnadsFaktor : 1)),
           del.utförtAr,
           ar,
           del.atgardTyp,
@@ -308,7 +382,7 @@ export function genereraAtgarderFranHistorik(
           RENOVERING_ATGARD_TILL_UNDERKOMPONENT[del.atgardTyp];
         atgarder.push({
           komponent: del.komponent,
-          del: del.del,
+          del: arRek ? `${del.del} — ${rek.etikett.toLowerCase()}` : del.del,
           ar,
           kostnadKr: beraknat.kostnadKr,
           intervallAr,
@@ -339,7 +413,8 @@ export function genereraAtgarderFranHistorik(
           ),
         });
 
-        ar += intervallAr;
+        ar += ordinarieIntervall;
+        forsta = false;
       }
     }
   }
@@ -356,6 +431,10 @@ export function historikTackerAtgardTyp(
 ): boolean {
   return renoveringar.some((r) => {
     if ((r.kostnadKr ?? 0) <= 0) return false;
-    return fordelRenovering(r, kontext).some((d) => d.atgardTyp === typ);
+    return fordelRenovering(r, kontext).some(
+      (d) =>
+        d.atgardTyp === typ &&
+        (d.arbetsTyp === "utbyte" || d.arbetsTyp === "nyinstallation"),
+    );
   });
 }

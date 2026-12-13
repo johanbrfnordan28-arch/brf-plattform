@@ -12,6 +12,7 @@ import {
   standardAvskrivningAr,
 } from "@/components/underhallsplan/komponent-avskrivning";
 import type { UnderkomponentRad } from "@/components/underhallsplan/komponentregister";
+import { arTakKomponent } from "@/components/underhallsplan/tak-enheter";
 import { hamtaPlanSlutAr } from "@/components/underhallsplan/planinstallningar";
 import { UnderhallKostnadFalt } from "@/components/underhallsplan/UnderhallKostnadFalt";
 import { UnderhallKostnadPerArTabell } from "@/components/underhallsplan/UnderhallKostnadPerArTabell";
@@ -67,7 +68,9 @@ export function KommandeUnderhallFalt({
   const planSlutAr = hamtaPlanSlutAr(planStartAr, planLangdAr);
   const intervallVal =
     rad.underhallIntervallAr?.trim() ||
-    (rek ? String(rek.rekommenderatIntervallAr) : "");
+    (rek && rek.rekommenderatIntervallAr > 0
+      ? String(rek.rekommenderatIntervallAr)
+      : "");
   const avskrivningVal =
     rad.avskrivningAr?.trim() ||
     standardAvskrivningAr(komponentNamn, underkomponentId);
@@ -220,7 +223,10 @@ export function KommandeUnderhallFalt({
 
       {rek && (
         <p className="mt-2 text-xs text-muted">
-          Rekommenderat: vart {rek.rekommenderatIntervallAr}:e år. {rek.intervallHint}
+          {rek.rekommenderatIntervallAr > 0
+            ? `Rekommenderat: vart ${rek.rekommenderatIntervallAr}:e år. `
+            : ""}
+          {rek.intervallHint}
         </p>
       )}
 
@@ -320,7 +326,7 @@ export function KommandeUnderhallFalt({
             underkomponentId === "fasadmaterial" ||
             underkomponentId === "takyta" ||
             komponentNamn === "Ventilation" ||
-            (komponentNamn === "Tak" &&
+            (arTakKomponent(komponentNamn) &&
               ["ventilationshuv", "skorsten", "takkupa"].includes(
                 underkomponentId,
               ))

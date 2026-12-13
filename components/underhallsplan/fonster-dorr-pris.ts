@@ -36,6 +36,7 @@ export function hamtaRiktFonsterEnhetsprisKr(
   traUnderhall?: TraUnderhallId,
 ): number {
   if (material === "tra") {
+    if (traUnderhall === "utbyte") return RIKT_FONSTER_KR.tra_utbyte;
     return traUnderhall === "renovering"
       ? RIKT_FONSTER_KR.tra_renovering
       : RIKT_FONSTER_KR.tra_malning;
@@ -117,6 +118,7 @@ export function beraknaFonsterDorrListaPris(
   };
 }
 
+/** @deprecated Fönster och dörrar ligger i egna komponenter — kvar för äldre fasaddata. */
 export function hamtaFonsterDorrKostnadFasad(
   fasadDetalj: KomponentDetaljData | undefined,
 ): { fonster: number; dorrar: number; totalt: number } {
@@ -140,16 +142,40 @@ export function hamtaFonsterDorrKostnadFasad(
   return { fonster, dorrar, totalt: fonster + dorrar };
 }
 
+export function hamtaDorrKostnadDorrar(
+  dorrDetalj: KomponentDetaljData | undefined,
+): number {
+  if (!dorrDetalj) return 0;
+  const dorrRad = dorrDetalj.underkomponenter.find((r) => r.id === "dorrar");
+  if (!dorrRad?.aktiv) return 0;
+  return beraknaFonsterDorrListaPris(
+    dorrDetalj.fonsterDorrRegister?.dorrar ?? [],
+    true,
+  ).totaltKr;
+}
+
 export function hamtaFonsterKostnadFonster(
   fonsterDetalj: KomponentDetaljData | undefined,
 ): number {
   if (!fonsterDetalj) return 0;
+  let totalt = 0;
   const fonsterRad = fonsterDetalj.underkomponenter.find((r) => r.id === "fonster");
-  if (!fonsterRad?.aktiv) return 0;
-  return beraknaFonsterDorrListaPris(
-    fonsterDetalj.fonsterDorrRegister?.fonster ?? [],
-    false,
-  ).totaltKr;
+  if (fonsterRad?.aktiv) {
+    totalt += beraknaFonsterDorrListaPris(
+      fonsterDetalj.fonsterDorrRegister?.fonster ?? [],
+      false,
+    ).totaltKr;
+  }
+  const balkongRad = fonsterDetalj.underkomponenter.find(
+    (r) => r.id === "balkongdorrar",
+  );
+  if (balkongRad?.aktiv) {
+    totalt += beraknaFonsterDorrListaPris(
+      fonsterDetalj.fonsterDorrRegister?.balkongdorrar ?? [],
+      false,
+    ).totaltKr;
+  }
+  return totalt;
 }
 
 export function formateraFonsterDorrPris(totaltKr: number): string {

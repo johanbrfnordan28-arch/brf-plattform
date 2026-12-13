@@ -1,34 +1,49 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { DemoFilSparningNotis } from "@/components/DemoFilSparningNotis";
 import {
+  ARSHJUL_PLANERING_AR,
+  arSerieHandelse,
   arshjulStorageKey,
+  byggSerieTillfallen,
+  defaultSerieFalt,
   expanderaTillfallen,
   formatDatumKort,
   fyllPaStandardHandelser,
+  sorteraHandelser,
   hamtaPaminnelser,
   kategoriEtiketter,
   kategoriFarger,
   manadsnamn,
+  migreraArshjulHandelser,
+  MOTESKEDJA_KATEGORIER,
+  nastaOppnaSerieTillfalle,
   normaliseraHandelse,
+  serieIntervallText,
+  sattSerieMoteDatum,
   skapaHandelseId,
   skapaTomHandelse,
   SOMMAR_EXKLUDERADE_MANADER,
   SOTNING_FORESLAGET_INTERVALL_AR,
   STANDARD_PAMINNELSE_DAGAR,
   OVK_INTERVALL_VERKSAMHET_AR,
+  taBortSerieMote,
+  utokaSerie,
   veckodagsnamn,
   type ArshjulHandelse,
   type ArshjulHandelseTyp,
   type ArshjulKategori,
   type ArshjulTillfalle,
+  type SerieIntervallEnhet,
   type Veckodag,
 } from "@/components/arshjul/arshjul";
 import {
   importeraFranProjekt,
   importeraFranUnderhallsplan,
 } from "@/components/arshjul/arshjul-import";
+import { arshjulKräverTioarsIntervall } from "@/components/arshjul/arshjul-handelse-falt";
+import { ENERGI_RADON_LAGKRAV_INTERVALL_AR } from "@/components/underhallsplan/besiktningar";
 import {
   arOvkIntervallHandelse,
   byggOvkHandelser,
@@ -36,16 +51,22 @@ import {
   skapaDefaultOvkDual,
   type OvkDualConfig,
 } from "@/components/arshjul/arshjul-ovk";
+import { ArshjulHandelseDetalj } from "@/components/arshjul/ArshjulHandelseDetalj";
+import { ArshjulSigneradeVy } from "@/components/arshjul/ArshjulSigneradeVy";
+import { lasSigneradeArshjulDokument } from "@/components/arshjul/arshjul-dokument-signering";
+import { entreprenorFaltVisningEtikett } from "@/components/arshjul/arshjul-handelse-falt";
 import { safeSetLocalStorage } from "@/lib/localStorage";
 
-type Vy = "arshjul" | "tidslinje" | "paminnelser";
+type Vy = "arshjul" | "tidslinje" | "paminnelser" | "signerade";
 
 function lasHandelser(): ArshjulHandelse[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = localStorage.getItem(arshjulStorageKey());
     return raw
-      ? (JSON.parse(raw) as ArshjulHandelse[]).map(normaliseraHandelse)
+      ? migreraArshjulHandelser(
+          (JSON.parse(raw) as ArshjulHandelse[]).map(normaliseraHandelse),
+        )
       : [];
   } catch {
     return [];
@@ -88,16 +109,36 @@ function beskrivIntervall(h: ArshjulHandelse): string {
     const manad = h.manad ? manadsnamn[h.manad - 1] : "—";
     return `Vart ${intervall}:e år från ${ar} (${manad})`;
   }
+  if (h.typ === "serie") {
+    const antal = h.serieAntal ?? 0;
+    const forsta = h.serieDatum?.[0] ?? h.serieStartDatum;
+    if (
+      (h.kategori === "garantbesiktning" ||
+        h.kategori === "besiktningEntreprenad") &&
+      forsta
+    ) {
+      return antal > 1
+        ? `${formatDatumKort(forsta)} · ${antal} möten`
+        : formatDatumKort(forsta);
+    }
+    return `${serieIntervallText(h)} · ${antal} ${antal === 1 ? "möte" : "möten"}`;
+  }
   return "—";
 }
+
+const TA_BORT_KLASS =
+  "rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-red-700";
 
 export function ArshjulModul() {
   const innevarandeAr = new Date().getFullYear();
   const [handelser, setHandelser] = useState<ArshjulHandelse[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [vy, setVy] = useState<Vy>("arshjul");
+  const antalSignerade = lasSigneradeArshjulDokument().length;
   const [valtAr, setValtAr] = useState(innevarandeAr);
-  const [tidslinjeSlutAr, setTidslinjeSlutAr] = useState(innevarandeAr + 15);
+  const [tidslinjeSlutAr, setTidslinjeSlutAr] = useState(
+    innevarandeAr + ARSHJUL_PLANERING_AR,
+  );
   const [skapaOppen, setSkapaOppen] = useState(false);
   const [redigeraId, setRedigeraId] = useState<string | null>(null);
   const [form, setForm] = useState(skapaTomHandelse());
@@ -105,7 +146,17 @@ export function ArshjulModul() {
     skapaDefaultOvkDual(innevarandeAr),
   );
   const [importMeddelande, setImportMeddelande] = useState<string | null>(null);
+  const [oppenHandelseId, setOppenHandelseId] = useState<string | null>(null);
   const skipFirstSave = useRef(true);
+  const formRef = useRef<HTMLDetailsElement>(null);
+
+  function sparaHandelseDetalj(id: string, patch: Partial<ArshjulHandelse>) {
+    setHandelser((current) =>
+      current.map((h) =>
+        h.id === id ? normaliseraHandelse({ ...h, ...patch }) : h,
+      ),
+    );
+  }
 
   useEffect(() => {
     // Ny förening startar med tomt årshjul — standardmall läggs in via knappen.
@@ -122,6 +173,11 @@ export function ArshjulModul() {
     }
     sparaHandelser(handelser);
   }, [handelser, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated || !skapaOppen || !redigeraId) return;
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [hydrated, skapaOppen, redigeraId]);
 
   const tillfallenAr = useMemo(
     () => expanderaTillfallen(handelser, valtAr, valtAr),
@@ -161,14 +217,9 @@ export function ArshjulModul() {
     return [...map.entries()].sort(([a], [b]) => a - b);
   }, [tillfallenTidslinje]);
 
-  const innevarandeArsKvar = useMemo(
-    () => tillfallenAr.filter((t) => !t.arKlar),
-    [tillfallenAr],
-  );
-
-  const innevarandeArsKlara = useMemo(
-    () => tillfallenAr.filter((t) => t.arKlar),
-    [tillfallenAr],
+  const handelserIOrdning = useMemo(
+    () => sorteraHandelser(handelser),
+    [handelser],
   );
 
   const arOvkDualForm = form.kategori === "ovk" && form.typ === "intervall";
@@ -191,8 +242,35 @@ export function ArshjulModul() {
   }
 
   function taBortHandelse(id: string) {
-    setHandelser((current) => current.filter((h) => h.id !== id));
+    const h = handelser.find((x) => x.id === id);
+    const namn = h?.titel?.trim() || "händelsen";
+    if (!window.confirm(`Ta bort «${namn}»? Möten i serien försvinner också.`)) {
+      return;
+    }
+    setHandelser((current) => current.filter((x) => x.id !== id));
     if (redigeraId === id) setRedigeraId(null);
+  }
+
+  function andraMoteDatum(id: string, nummer: number, iso: string) {
+    if (!iso) return;
+    setHandelser((current) =>
+      current.map((h) =>
+        h.id === id ? sattSerieMoteDatum(h, nummer, iso) : h,
+      ),
+    );
+  }
+
+  function utokaHandelseSerie(id: string, extra = 1) {
+    setHandelser((current) =>
+      current.map((h) => (h.id === id ? utokaSerie(h, extra) : h)),
+    );
+  }
+
+  function taBortMoteISerie(id: string, nummer: number, titel: string) {
+    if (!window.confirm(`Ta bort ${titel} ur serien?`)) return;
+    setHandelser((current) =>
+      current.map((h) => (h.id === id ? taBortSerieMote(h, nummer) : h)),
+    );
   }
 
   function markeraKlar(id: string, tillfalle?: { ar: number; datumIso: string }) {
@@ -204,32 +282,40 @@ export function ArshjulModul() {
       return;
     }
 
-    if (h.typ === "intervall" && tillfalle?.ar != null) {
-      const datum = tillfalle.datumIso.slice(0, 10);
-      const klarDatum = [
-        ...new Set([...(h.klarDatum ?? []), datum]),
-      ].sort();
+    const valt =
+      tillfalle ??
+      (h.typ === "serie"
+        ? nastaOppnaSerieTillfalle(h)
+        : undefined);
+    if (!valt?.datumIso) {
+      if (h.typ === "manatlig" || h.typ === "arlig" || h.typ === "serie") return;
+      uppdateraHandelse(id, { klar: true });
+      return;
+    }
+
+    const datum = valt.datumIso.slice(0, 10);
+    const klarDatum = [...new Set([...(h.klarDatum ?? []), datum])].sort();
+    if (h.typ === "intervall") {
       uppdateraHandelse(id, {
-        senastKlarAr: tillfalle.ar,
+        senastKlarAr: valt.ar,
         klarDatum,
         klar: false,
       });
       return;
     }
 
-    // Månads- / årsvisa serier: bocka bara av det valda tillfället.
-    if (tillfalle?.datumIso) {
-      const datum = tillfalle.datumIso.slice(0, 10);
-      const klarDatum = [
-        ...new Set([...(h.klarDatum ?? []), datum]),
-      ].sort();
-      uppdateraHandelse(id, { klarDatum, klar: false });
+    uppdateraHandelse(id, { klarDatum, klar: false });
+  }
+
+  function vaxlaKlarTillfalle(
+    id: string,
+    tillfalle: { ar: number; datumIso: string; arKlar: boolean },
+  ) {
+    if (tillfalle.arKlar) {
+      avmarkeraKlar(id, tillfalle.datumIso);
       return;
     }
-
-    // Fallback (t.ex. påminnelselista utan datum) — bocka inte hela serien.
-    if (h.typ === "manatlig" || h.typ === "arlig") return;
-    uppdateraHandelse(id, { klar: true });
+    markeraKlar(id, { ar: tillfalle.ar, datumIso: tillfalle.datumIso });
   }
 
   function avmarkeraKlar(id: string, datumIso: string) {
@@ -291,11 +377,26 @@ export function ArshjulModul() {
     }
 
     if (!form.titel.trim()) return;
+    const original = redigeraId
+      ? handelser.find((h) => h.id === redigeraId)
+      : undefined;
+    const startAndrat =
+      original?.serieStartDatum !== form.serieStartDatum;
+    const intervallAndrat =
+      original?.serieIntervallVarje !== form.serieIntervallVarje ||
+      original?.serieIntervallEnhet !== form.serieIntervallEnhet;
     const sparad = normaliseraHandelse({
       ...form,
       titel: form.titel.trim(),
       id: redigeraId ?? form.id ?? skapaHandelseId(),
+      serieDatum:
+        form.typ === "serie" && original && !startAndrat && !intervallAndrat
+          ? original.serieDatum
+          : undefined,
     });
+    if (sparad.typ === "serie") {
+      sparad.serieDatum = byggSerieTillfallen(sparad).map((t) => t.datumIso);
+    }
     if (redigeraId) {
       setHandelser((current) =>
         current.map((h) => (h.id === redigeraId ? sparad : h)),
@@ -356,7 +457,7 @@ export function ArshjulModul() {
     }
     setHandelser(efter);
     setImportMeddelande(
-      `${antal} standardhändelser tillagda (styrelsemöte, OVK, sotning, energi, radon m.fl.).`,
+      `${antal} kategorier tillagda. Varje del börjar med ett möte — lägg till fler när de behövs, så listan hålls kort.`,
     );
   }
 
@@ -369,7 +470,6 @@ export function ArshjulModul() {
   }
 
   function TillfalleChip({ t }: { t: ArshjulTillfalle }) {
-    const h = handelser.find((x) => x.id === t.handelseId);
     return (
       <div
         className={`rounded-lg border px-2 py-1.5 text-xs ${kategoriFarger[t.kategori]} ${
@@ -386,24 +486,6 @@ export function ArshjulModul() {
             {t.dag} {manadsnamn[t.manad - 1]?.slice(0, 3)}
           </p>
         ) : null}
-        {h && t.arKlar && (
-          <button
-            type="button"
-            onClick={() => avmarkeraKlar(h.id, t.datumIso)}
-            className="mt-1 underline-offset-2 hover:underline"
-          >
-            Ångra avklarad
-          </button>
-        )}
-        {h && !t.arKlar && (
-          <button
-            type="button"
-            onClick={() => markeraKlar(h.id, { ar: t.ar, datumIso: t.datumIso })}
-            className="mt-1 underline-offset-2 hover:underline"
-          >
-            Markera klar
-          </button>
-        )}
       </div>
     );
   }
@@ -416,11 +498,12 @@ export function ArshjulModul() {
     <div className="space-y-6">
       <div className="max-w-3xl space-y-2">
         <p className="text-sm leading-relaxed text-muted">
-          Styrelsemöten, byggmöten, OVK, sotning, energideklaration och
-          radonmätning — med månads- eller årsintervall. OVK kan ha två parallella
-          intervall: bostäder vart 3 eller 6 år och verksamhet/butiker vart 3:e år
-          — med egna startår i tidslinjen. Energideklaration och liknande kan ligga
-          som påminnelse i början av året tills tidpunkt bestäms.
+          Planen räcker {ARSHJUL_PLANERING_AR} år framåt. Standardkategorierna
+          börjar med ett möte per del, så listan inte fylls med hela året på en
+          gång. Lägg till fler möten på det första mötet och redigera datumet.
+          Konstituerande möte är styrelsemötet efter årsstämman. Överlämningen
+          samlar planerade händelser, beslut och riktlinjer till nästa styrelse
+          — listan fylls på under året.
         </p>
         <DemoFilSparningNotis />
       </div>
@@ -431,6 +514,10 @@ export function ArshjulModul() {
             ["arshjul", "Årshjul"],
             ["tidslinje", "Tidslinje"],
             ["paminnelser", `Påminnelser (${paminnelser.length})`],
+            [
+              "signerade",
+              `Signerade dokument${antalSignerade > 0 ? ` (${antalSignerade})` : ""}`,
+            ],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -477,9 +564,9 @@ export function ArshjulModul() {
             Årshjulet är tomt
           </p>
           <p className="mt-1 text-sm text-foreground">
-            Börja med standardkategorier (möten, OVK, sotning m.m.) — sedan kan
-            ni lägga till egna påminnelser eller importera från underhållsplan
-            och projekt.
+            Börja med standardkategorier. Varje del får ett möte — styrelsemöte,
+            konstituerande möte, överlämning, stämma, OVK och möteskedjan. Fler
+            möten lägger ni till i den del som behöver dem.
           </p>
           <button
             type="button"
@@ -497,11 +584,18 @@ export function ArshjulModul() {
       )}
 
       <details
-        className="rounded-2xl border border-primary/40 bg-[#eef6f0]"
-        open={skapaOppen || undefined}
-        onToggle={(e) => setSkapaOppen((e.target as HTMLDetailsElement).open)}
+        ref={formRef}
+        className="scroll-mt-28 rounded-2xl border border-primary/40 bg-[#eef6f0]"
+        open={skapaOppen}
       >
-        <summary className="cursor-pointer list-none px-5 py-4 [&::-webkit-details-marker]:hidden">
+        <summary
+          className="cursor-pointer list-none px-5 py-4 [&::-webkit-details-marker]:hidden"
+          onClick={(e) => {
+            e.preventDefault();
+            if (skapaOppen) stangForm();
+            else setSkapaOppen(true);
+          }}
+        >
           <span className="font-semibold text-primary-dark">
             {redigeraId ? "Redigera händelse" : "+ Lägg till påminnelse / händelse"}
           </span>
@@ -545,11 +639,18 @@ export function ArshjulModul() {
                 value={form.kategori}
                 onChange={(e) => {
                   const kategori = e.target.value as ArshjulKategori;
-                  const next = { ...form, kategori };
+                  let next = { ...form, kategori };
                   if (kategori === "ovk" && next.typ === "intervall") {
                     initOvkDualOmBehov();
                     next.titel = "OVK";
                     next.utanFastDatum = true;
+                  }
+                  if (MOTESKEDJA_KATEGORIER.includes(kategori) && !redigeraId) {
+                    next = {
+                      ...next,
+                      ...defaultSerieFalt(kategori),
+                      kategori,
+                    };
                   }
                   setForm(next);
                 }}
@@ -568,17 +669,29 @@ export function ArshjulModul() {
                 value={form.typ}
                 onChange={(e) => {
                   const typ = e.target.value as ArshjulHandelseTyp;
-                  const next = { ...form, typ };
+                  let next = { ...form, typ };
                   if (next.kategori === "ovk" && typ === "intervall") {
                     initOvkDualOmBehov();
                     next.titel = "OVK";
                     next.utanFastDatum = true;
+                  }
+                  if (typ === "serie") {
+                    next = {
+                      ...next,
+                      serieAntal: next.serieAntal ?? 1,
+                      serieIntervallVarje: next.serieIntervallVarje ?? 2,
+                      serieIntervallEnhet: next.serieIntervallEnhet ?? "vecka",
+                      serieStartDatum:
+                        next.serieStartDatum ??
+                        new Date().toISOString().slice(0, 10),
+                    };
                   }
                   setForm(next);
                 }}
                 className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
               >
                 <option value="engang">Engång (datum)</option>
+                <option value="serie">Möteserie (intervall + antal)</option>
                 <option value="manatlig">Varje månad</option>
                 <option value="arlig">Årligen (samma månad)</option>
                 <option value="intervall">Intervall (t.ex. vart 6:e år)</option>
@@ -596,6 +709,77 @@ export function ArshjulModul() {
                   className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
                 />
               </label>
+            )}
+
+            {form.typ === "serie" && (
+              <>
+                <label className="block">
+                  <span className="text-sm font-medium">Första mötet</span>
+                  <input
+                    type="date"
+                    required
+                    value={form.serieStartDatum ?? ""}
+                    onChange={(e) =>
+                      setForm({ ...form, serieStartDatum: e.target.value })
+                    }
+                    className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-sm font-medium">Antal möten</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={50}
+                    value={form.serieAntal ?? 1}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        serieAntal: Math.max(1, Number(e.target.value) || 1),
+                      })
+                    }
+                    className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
+                  />
+                  <span className="mt-1 block text-xs text-muted">
+                    Börjar med ett möte. Fler läggs till i kategorin efteråt.
+                  </span>
+                </label>
+                <label className="block">
+                  <span className="text-sm font-medium">Intervall</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={52}
+                    value={form.serieIntervallVarje ?? 1}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        serieIntervallVarje: Math.max(
+                          1,
+                          Number(e.target.value) || 1,
+                        ),
+                      })
+                    }
+                    className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-sm font-medium">Enhet</span>
+                  <select
+                    value={form.serieIntervallEnhet ?? "vecka"}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        serieIntervallEnhet: e.target.value as SerieIntervallEnhet,
+                      })
+                    }
+                    className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="vecka">Vecka</option>
+                    <option value="manad">Månad</option>
+                  </select>
+                </label>
+              </>
             )}
 
             {(form.typ === "arlig" ||
@@ -642,6 +826,7 @@ export function ArshjulModul() {
 
             {(form.typ === "arlig" ||
               form.typ === "manatlig" ||
+              form.typ === "serie" ||
               (form.typ === "intervall" && !form.utanFastDatum)) && (
               <>
                 <label className="block">
@@ -662,7 +847,11 @@ export function ArshjulModul() {
                     }}
                     className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
                   >
-                    <option value="">Fast dag i månaden i stället</option>
+                    <option value="">
+                      {form.typ === "serie"
+                        ? "Ingen fast veckodag"
+                        : "Fast dag i månaden i stället"}
+                    </option>
                     {([1, 2, 3, 4, 5, 6, 7] as Veckodag[]).map((vd) => (
                       <option key={vd} value={vd}>
                         {veckodagsnamn[vd]}
@@ -670,7 +859,7 @@ export function ArshjulModul() {
                     ))}
                   </select>
                 </label>
-                {form.veckodag ? (
+                {form.typ === "serie" ? null : form.veckodag ? (
                   <label className="block">
                     <span className="text-sm font-medium">Vilken i månaden</span>
                     <select
@@ -747,26 +936,35 @@ export function ArshjulModul() {
                     className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
                   />
                 </label>
-                <label className="block">
-                  <span className="text-sm font-medium">Intervall (år)</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={50}
-                    value={form.intervallAr ?? 1}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        intervallAr: Number(e.target.value) || 1,
-                      })
-                    }
-                    className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
-                  />
-                  <span className="mt-1 block text-xs text-muted">
-                    Sotning {SOTNING_FORESLAGET_INTERVALL_AR} år · energi 10 år ·
-                    radon 10 år
-                  </span>
-                </label>
+                {arshjulKräverTioarsIntervall(form) ? (
+                  <div className="block">
+                    <span className="text-sm font-medium">Intervall (år)</span>
+                    <p className="mt-1 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
+                      Vart {ENERGI_RADON_LAGKRAV_INTERVALL_AR}:e år (lagkrav)
+                    </p>
+                  </div>
+                ) : (
+                  <label className="block">
+                    <span className="text-sm font-medium">Intervall (år)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={50}
+                      value={form.intervallAr ?? 1}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          intervallAr: Number(e.target.value) || 1,
+                        })
+                      }
+                      className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
+                    />
+                    <span className="mt-1 block text-xs text-muted">
+                      Sotning {SOTNING_FORESLAGET_INTERVALL_AR} år · energi och
+                      radon 10 år (fast)
+                    </span>
+                  </label>
+                )}
               </>
             )}
 
@@ -917,7 +1115,9 @@ export function ArshjulModul() {
               </div>
             )}
 
-            {(form.typ === "manatlig" || form.typ === "arlig") && (
+            {(form.typ === "manatlig" ||
+              form.typ === "arlig" ||
+              form.typ === "serie") && (
               <fieldset className="sm:col-span-2">
                 <legend className="text-sm font-medium">
                   Hoppa över månader (t.ex. sommar)
@@ -1015,7 +1215,10 @@ export function ArshjulModul() {
                 onChange={(e) => setValtAr(Number(e.target.value))}
                 className="ml-2 rounded-lg border border-border bg-white px-3 py-1.5 text-sm"
               >
-                {Array.from({ length: 21 }, (_, i) => innevarandeAr - 2 + i).map((ar) => (
+                {Array.from(
+                  { length: ARSHJUL_PLANERING_AR + 3 },
+                  (_, i) => innevarandeAr - 2 + i,
+                ).map((ar) => (
                   <option key={ar} value={ar}>
                     {ar}
                   </option>
@@ -1024,83 +1227,179 @@ export function ArshjulModul() {
             </label>
           </div>
 
-          {valtAr === innevarandeAr && tillfallenAr.length > 0 && (
-            <section className="rounded-2xl border border-primary/30 bg-white p-4 sm:p-5">
-              <h3 className="text-base font-semibold text-foreground">
-                Bocka av {innevarandeAr}
-              </h3>
-              <p className="mt-1 text-sm text-muted">
-                Händelser detta år — markera när de är genomförda. Planering utan
-                fast datum (t.ex. energideklaration) kan bockas av när åtgärden är
-                klar.
-              </p>
-              {innevarandeArsKvar.length > 0 ? (
-                <ul className="mt-4 space-y-2">
-                  {innevarandeArsKvar.map((t) => (
-                    <li
-                      key={`kvar-${t.handelseId}-${t.datumIso}`}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-[#f7f9f8] px-3 py-2 text-sm"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium text-foreground">{t.titel}</p>
-                        <p className="text-xs text-muted">
-                          {t.planerasUnderAr
-                            ? `Planeras under ${t.ar}`
-                            : formatDatumKort(t.datumIso)}
-                        </p>
+          <ul className="space-y-3">
+            {handelserIOrdning.map((h, index) => {
+              const serie = arSerieHandelse(h);
+              const moten = serie ? byggSerieTillfallen(h) : [];
+              const visaStyrelseRubrik =
+                h.kategori === "styrelsemote" &&
+                handelserIOrdning[index - 1]?.kategori !== "styrelsemote";
+              return (
+                <Fragment key={h.id}>
+                  {visaStyrelseRubrik && (
+                    <li className="list-none px-1 pt-1 text-xs font-semibold uppercase tracking-wide text-primary-dark">
+                      Styrelsemöten
+                    </li>
+                  )}
+                <li
+                  className="rounded-xl border border-border bg-white px-3 py-3 text-sm sm:px-4"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-xs ${kategoriFarger[h.kategori]}`}
+                        >
+                          {kategoriEtiketter[h.kategori]}
+                        </span>
+                        <span className="font-medium">{h.titel}</span>
                       </div>
+                      <p className="text-xs text-muted">{beskrivIntervall(h)}</p>
+                      {h.leverantor?.trim() ? (
+                        <p className="text-xs text-foreground">
+                          {entreprenorFaltVisningEtikett(h.kategori)}:{" "}
+                          {h.leverantor.trim()}
+                        </p>
+                      ) : null}
+                      {(h.attHantera?.length ?? 0) > 0 ? (
+                        <p className="text-xs text-muted">
+                          {h.attHantera?.length} saker att hantera
+                        </p>
+                      ) : null}
+                      {h.signering?.klar ? (
+                        <p className="text-xs text-primary-dark">
+                          BankID-signerat dokument sparat
+                        </p>
+                      ) : h.signering?.lasningBekraftad ? (
+                        <p className="text-xs text-amber-900">
+                          Väntar på BankID-signering
+                        </p>
+                      ) : null}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() =>
-                          markeraKlar(t.handelseId, {
-                            ar: t.ar,
-                            datumIso: t.datumIso,
-                          })
+                          setOppenHandelseId((id) => (id === h.id ? null : h.id))
                         }
-                        className="brf-knapp-neutral px-3 py-1.5 text-xs"
+                        className="rounded-lg bg-primary px-2.5 py-1.5 text-xs font-medium text-white hover:bg-primary-dark"
+                        aria-expanded={oppenHandelseId === h.id}
                       >
-                        Markera klar
+                        {oppenHandelseId === h.id ? "Stäng" : "Öppna"}
                       </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-4 text-sm text-primary-dark">
-                  Alla händelser för {innevarandeAr} är avbockade.
-                </p>
-              )}
-              {innevarandeArsKlara.length > 0 && (
-                <details className="mt-4">
-                  <summary className="cursor-pointer text-sm font-medium text-muted">
-                    Klara ({innevarandeArsKlara.length})
-                  </summary>
-                  <ul className="mt-2 space-y-1">
-                    {innevarandeArsKlara.map((t) => (
-                      <li
-                        key={`klar-${t.handelseId}-${t.datumIso}`}
-                        className="flex items-center justify-between gap-2 text-sm text-muted"
+                      <button
+                        type="button"
+                        onClick={() => startaRedigera(h)}
+                        className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-primary-dark hover:border-primary/50"
                       >
-                        <span className="line-through">{t.titel}</span>
-                        <button
-                          type="button"
-                          onClick={() => avmarkeraKlar(t.handelseId, t.datumIso)}
-                          className="text-xs underline"
-                        >
-                          Ångra
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </section>
-          )}
+                        Redigera
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => taBortHandelse(h.id)}
+                        className={TA_BORT_KLASS}
+                      >
+                        Ta bort händelse
+                      </button>
+                    </div>
+                  </div>
+
+                  {oppenHandelseId === h.id && (
+                    <ArshjulHandelseDetalj
+                      handelse={h}
+                      onSpara={(patch) => sparaHandelseDetalj(h.id, patch)}
+                    />
+                  )}
+
+                  {serie && (
+                    <div className="mt-3 space-y-2 border-t border-border/70 pt-3">
+                      {moten.length === 0 ? (
+                        <p className="text-xs text-muted">
+                          Inga möten i kategorin ännu.
+                        </p>
+                      ) : (
+                        <ul className="space-y-1.5">
+                          {moten.map((t, index) => {
+                            const arForsta = index === 0;
+                            return (
+                              <li
+                                key={`${h.id}-${t.serieNummer}`}
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f7f9f8] px-2.5 py-1.5"
+                              >
+                                <span
+                                  className={`min-w-0 ${t.arKlar ? "text-muted line-through" : "text-foreground"}`}
+                                >
+                                  {arForsta ? "Första mötet" : t.titel}
+                                </span>
+                                <input
+                                  type="date"
+                                  aria-label={`Datum för ${arForsta ? "första mötet" : t.titel}`}
+                                  value={t.datumIso.slice(0, 10)}
+                                  onChange={(e) =>
+                                    andraMoteDatum(
+                                      h.id,
+                                      t.serieNummer ?? index + 1,
+                                      e.target.value,
+                                    )
+                                  }
+                                  className="rounded-lg border border-border bg-white px-2 py-1 text-xs"
+                                />
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {arForsta && (
+                                    <button
+                                      type="button"
+                                      onClick={() => utokaHandelseSerie(h.id, 1)}
+                                      className="rounded-lg border border-primary/40 bg-white px-2 py-1 text-xs font-medium text-primary-dark hover:bg-[#eef6f0]"
+                                    >
+                                      Lägg till möte
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      vaxlaKlarTillfalle(h.id, {
+                                        ar: t.ar,
+                                        datumIso: t.datumIso,
+                                        arKlar: t.arKlar,
+                                      })
+                                    }
+                                    className="rounded-lg border border-border bg-white px-2 py-1 text-xs font-medium text-primary-dark hover:border-primary/50"
+                                  >
+                                    {t.arKlar ? "Ångra" : "Markera klar"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      taBortMoteISerie(
+                                        h.id,
+                                        t.serieNummer ?? 0,
+                                        arForsta ? "första mötet" : t.titel,
+                                      )
+                                    }
+                                    className={TA_BORT_KLASS}
+                                  >
+                                    Ta bort möte
+                                  </button>
+                                </div>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                </li>
+                </Fragment>
+              );
+            })}
+          </ul>
 
           <div className="rounded-2xl border-2 border-primary/30 bg-[#eef6f0]/50 p-4 sm:p-6">
             <div className="mb-4 text-center">
               <p className="text-3xl font-bold text-primary-dark">{valtAr}</p>
               <p className="text-sm text-muted">
-                Årshjul — {tillfallenAr.length} händelser detta år
+                Årshjul — {tillfallenAr.length} tillfällen detta år · planeras{" "}
+                {ARSHJUL_PLANERING_AR} år framåt
               </p>
             </div>
             <div
@@ -1131,37 +1430,10 @@ export function ArshjulModul() {
               })}
             </div>
           </div>
-
-          <ul className="space-y-2">
-            {handelser.map((h) => (
-              <li
-                key={h.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm"
-              >
-                <span className={`rounded-full border px-2 py-0.5 text-xs ${kategoriFarger[h.kategori]}`}>
-                  {kategoriEtiketter[h.kategori]}
-                </span>
-                <span className="min-w-0 flex-1 font-medium">{h.titel}</span>
-                <span className="text-xs text-muted">{beskrivIntervall(h)}</span>
-                <button
-                  type="button"
-                  onClick={() => startaRedigera(h)}
-                  className="text-xs text-primary-dark hover:underline"
-                >
-                  Redigera
-                </button>
-                <button
-                  type="button"
-                  onClick={() => taBortHandelse(h.id)}
-                  className="text-xs text-muted hover:text-red-700"
-                >
-                  Ta bort
-                </button>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
+
+      {vy === "signerade" && <ArshjulSigneradeVy />}
 
       {vy === "tidslinje" && (
         <div className="space-y-4">
@@ -1170,11 +1442,14 @@ export function ArshjulModul() {
             <input
               type="number"
               min={innevarandeAr}
-              max={innevarandeAr + 50}
+              max={innevarandeAr + ARSHJUL_PLANERING_AR}
               value={tidslinjeSlutAr}
               onChange={(e) => setTidslinjeSlutAr(Number(e.target.value))}
               className="ml-2 w-24 rounded-lg border border-border px-2 py-1 text-sm"
             />
+            <span className="ml-2 text-xs font-normal text-muted">
+              Standard {ARSHJUL_PLANERING_AR} år
+            </span>
           </label>
           <div className="space-y-4">
             {perArTidslinje.map(([ar, poster]) => (

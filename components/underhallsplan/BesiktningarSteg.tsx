@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { OppnaStangKnapp } from "@/components/OppnaStangKnapp";
 import {
   beraknaBesiktningKostnad,
   beraknaBesiktningKostnadInklIntern,
@@ -11,8 +12,11 @@ import {
   besiktningKostnadFormel,
   besiktningMallar,
   formatKr,
+  besiktningHarFastLagkravIntervall,
+  ENERGI_RADON_LAGKRAV_INTERVALL_AR,
   hamtaBesiktningIntervallAlternativ,
   ingarEjIForeningensBudget,
+  normaliseraLagkravBesiktning,
   normaliseraOvkBesiktning,
   normaliseraSbaBesiktning,
   OVK_DEFAULT_VERKSAMHET_KR,
@@ -92,7 +96,7 @@ export function Besiktningar({
         if (id === "sba") {
           return normaliseraSbaBesiktning(next);
         }
-        return next;
+        return normaliseraLagkravBesiktning(next);
       }),
     );
   }
@@ -110,6 +114,14 @@ export function Besiktningar({
   );
 
   const lockedClass = !unlocked ? "pointer-events-none opacity-50" : "";
+  const [oppnaDetalj, setOppnaDetalj] = useState<Record<string, boolean>>({});
+
+  function toggleBesiktningDetalj(id: BesiktningId) {
+    setOppnaDetalj((current) => ({
+      ...current,
+      [id]: !(current[id] ?? false),
+    }));
+  }
 
   return (
     <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
@@ -118,7 +130,7 @@ export function Besiktningar({
         Kommande besiktningar
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        Senast utfört år och kostnad fylls i steg 2 (utförda arbeten). Här ställer du
+        Senast utfört år och kostnad fylls i steg 3 (utförda arbeten). Här ställer du
         in intervall, nästa planerade år och schablonpris — beloppet hamnar i årsbudgeten
         det år besiktningen ska utföras, uppräknat med index enligt steg 1 (utan
         upphandling och projektledning). Stäng av det som inte gäller er förening.
@@ -133,7 +145,7 @@ export function Besiktningar({
 
       {!unlocked && (
         <p className="mt-4 rounded-lg border border-dashed border-border bg-background px-4 py-3 text-sm text-muted">
-          Spara komponentregistret i steg 3 först, sedan aktiveras besiktningarna.
+          Spara planerat underhåll i steg 4 först, sedan aktiveras besiktningarna.
         </p>
       )}
 
@@ -191,13 +203,27 @@ export function Besiktningar({
             planLangdAr,
           );
 
+          const detaljOppen = oppnaDetalj[besiktning.id] ?? false;
+
           return (
             <div
               key={besiktning.id}
               className="rounded-xl border border-border bg-background/80 p-4 sm:p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <span className="font-semibold text-foreground">{besiktning.namn}</span>
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                  <OppnaStangKnapp
+                    oppen={detaljOppen}
+                    storlek="sm"
+                    onClick={() => toggleBesiktningDetalj(besiktning.id)}
+                    ariaLabel={
+                      detaljOppen
+                        ? `Stäng inställningar för ${besiktning.namn}`
+                        : `Öppna inställningar för ${besiktning.namn}`
+                    }
+                  />
+                  <span className="font-semibold text-foreground">{besiktning.namn}</span>
+                </div>
                 <div className="text-right text-sm">
                     {besiktning.id === "ovk" ? (
                       <>
@@ -243,6 +269,7 @@ export function Besiktningar({
                 </div>
               </div>
 
+              {detaljOppen && (
               <div className="mt-4 space-y-4">
                   {besiktning.id === "ovk" ? (
                     <>
@@ -364,46 +391,62 @@ export function Besiktningar({
                         className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
                       />
                     </label>
-                    <label className="block">
-                      <span className="text-sm font-medium text-foreground">
-                        Intervall (år)
-                      </span>
-                      <select
-                        value={besiktning.intervallAr}
-                        onChange={(event) =>
-                          uppdatera(besiktning.id, {
-                            intervallAr: Number(event.target.value),
-                          })
-                        }
-                        className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
-                      >
-                        {intervallAlternativ.map((ar) => (
-                          <option key={ar} value={ar}>
-                            Vart {ar}:e år
-                            {mall?.defaultIntervall === ar ? " (rekomm.)" : ""}
-                          </option>
-                        ))}
-                      </select>
-                      {mall && (
-                        <span className="mt-1 block text-xs text-muted">
-                          Rekommenderat: vart {mall.defaultIntervall}:e år.{" "}
-                          {mall.intervallHint}
+                    {besiktningHarFastLagkravIntervall(besiktning.id) ? (
+                      <div className="block">
+                        <span className="text-sm font-medium text-foreground">
+                          Intervall (år)
                         </span>
-                      )}
-                      {mall && besiktning.intervallAr !== mall.defaultIntervall && (
-                        <button
-                          type="button"
-                          onClick={() =>
+                        <p className="mt-1.5 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
+                          Vart {ENERGI_RADON_LAGKRAV_INTERVALL_AR}:e år (lagkrav)
+                        </p>
+                        {mall && (
+                          <span className="mt-1 block text-xs text-muted">
+                            {mall.intervallHint}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <label className="block">
+                        <span className="text-sm font-medium text-foreground">
+                          Intervall (år)
+                        </span>
+                        <select
+                          value={besiktning.intervallAr}
+                          onChange={(event) =>
                             uppdatera(besiktning.id, {
-                              intervallAr: mall.defaultIntervall,
+                              intervallAr: Number(event.target.value),
                             })
                           }
-                          className="mt-1 text-xs font-medium text-primary hover:underline"
+                          className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
                         >
-                          Återställ rekommenderat intervall
-                        </button>
-                      )}
-                    </label>
+                          {intervallAlternativ.map((ar) => (
+                            <option key={ar} value={ar}>
+                              Vart {ar}:e år
+                              {mall?.defaultIntervall === ar ? " (rekomm.)" : ""}
+                            </option>
+                          ))}
+                        </select>
+                        {mall && (
+                          <span className="mt-1 block text-xs text-muted">
+                            Rekommenderat: vart {mall.defaultIntervall}:e år.{" "}
+                            {mall.intervallHint}
+                          </span>
+                        )}
+                        {mall && besiktning.intervallAr !== mall.defaultIntervall && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              uppdatera(besiktning.id, {
+                                intervallAr: mall.defaultIntervall,
+                              })
+                            }
+                            className="mt-1 text-xs font-medium text-primary hover:underline"
+                          >
+                            Återställ rekommenderat intervall
+                          </button>
+                        )}
+                      </label>
+                    )}
                   </div>
                   )}
 
@@ -801,7 +844,8 @@ export function Besiktningar({
                       />
                     </label>
                   )}
-                </div>
+              </div>
+              )}
             </div>
           );
         })}

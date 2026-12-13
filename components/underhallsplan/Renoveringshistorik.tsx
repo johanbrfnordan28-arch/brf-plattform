@@ -10,6 +10,7 @@ import {
   type UtfördRenovering,
 } from "@/components/underhallsplan/renoveringar";
 import {
+  fastighetsdelVisningsnamn,
   hamtaKomponentMall,
   underkomponenterIRenoveringshistorik,
   type KomponentDetaljData,
@@ -20,10 +21,13 @@ import {
   renoveringHarFordelning,
 } from "@/components/underhallsplan/renovering-fordelning";
 import { forhandsvisaNastaAtgarder } from "@/components/underhallsplan/renovering-planering";
+import { PlanDelSektion } from "@/components/underhallsplan/GrunduppgifterDelSektion";
 import { RenoveringDelFormular } from "@/components/underhallsplan/RenoveringDelFormular";
 import { formateraBalkongRenoveringMeta } from "@/components/underhallsplan/BalkongRenoveringFalt";
 import { BALKONGER_UNDERKOMPONENT_ID } from "@/components/underhallsplan/balkonger";
 import { RenoveringshistorikKomponentTräd } from "@/components/underhallsplan/RenoveringshistorikKomponentTräd";
+import { arTakKomponent } from "@/components/underhallsplan/tak-enheter";
+import { OppnaStangKnapp } from "@/components/OppnaStangKnapp";
 import { RenoveringYtaAiSektion } from "@/components/underhallsplan/RenoveringYtaAiSektion";
 import type { Grunduppgifter } from "@/components/underhallsplan/types";
 import {
@@ -111,7 +115,14 @@ export function Renoveringshistorik({
   saved,
   onSave,
 }: RenoveringshistorikProps) {
-  const allaKomponenter = foreslagnaKomponenter ?? activeComponents;
+  const allaKomponenter = foreslagnaKomponenter
+    ? [
+        ...foreslagnaKomponenter,
+        ...activeComponents.filter(
+          (namn) => arTakKomponent(namn) && !foreslagnaKomponenter.includes(namn),
+        ),
+      ]
+    : activeComponents;
   const synligaKomponenter = activeComponents.filter((name) =>
     allaKomponenter.includes(name),
   );
@@ -119,6 +130,7 @@ export function Renoveringshistorik({
   const [form, setForm] = useState(emptyForm);
   const [filterKomponent, setFilterKomponent] = useState<string>("alla");
   const [listRedigerarId, setListRedigerarId] = useState<string | null>(null);
+  const [oppenRenoveringId, setOppenRenoveringId] = useState<string | null>(null);
   const [listDelForm, setListDelForm] = useState(tomRenoveringDelForm);
   const [listNastaArInputs, setListNastaArInputs] = useState<
     Record<string, string>
@@ -342,9 +354,12 @@ export function Renoveringshistorik({
   return (
     <div>
       <p className="text-sm leading-relaxed text-muted">
-        Lägg in utförda arbeten med år och kostnad — plus besiktning efter åtgärd
-        och obligatoriska besiktningar (OVK m.m.). Vid sparning förs uppgifterna
-        över till komponentregistret; i steg 3 justerar du bara kommande underhåll.
+        Här registrerar ni kostnader för utförda entreprenader — år, belopp och
+        kort beskrivning. Ni behöver inte dela upp kostnaden per takparti om ni
+        fått ett anbud på hela taket eller en större del: använd knappen för
+        hela komponenten. Besiktning efter åtgärd och obligatoriska besiktningar
+        (OVK m.m.) fylls också i här. Vid sparning förs uppgifterna över till
+        planerat underhåll (steg 4).
       </p>
 
       {!unlocked && (
@@ -365,68 +380,89 @@ export function Renoveringshistorik({
         )}
 
         {onToggleKomponent && (
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-              Välj komponenter — stäng av det som inte ingår
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-            {allaKomponenter.map((name) => {
-              const isActive = activeComponents.includes(name);
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  onClick={() => onToggleKomponent(name)}
-                  className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                    isActive
-                      ? "border-primary bg-[#e2f0e6] text-primary-dark"
-                      : "border-border bg-background text-foreground hover:border-primary/50"
-                  }`}
-                >
-                  {isActive ? "✓ " : ""}
-                  {name}
-                </button>
-              );
-            })}
+          <PlanDelSektion
+            titel="Välj komponenter"
+            intro="Stäng av det som inte ingår i utförda arbeten."
+          >
+            <div className="flex flex-wrap gap-2">
+              {allaKomponenter.map((name) => {
+                const isActive = activeComponents.includes(name);
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => onToggleKomponent(name)}
+                    className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+                      isActive
+                        ? "border-primary bg-[#e2f0e6] text-primary-dark"
+                        : "border-border bg-background text-foreground hover:border-primary/50"
+                    }`}
+                  >
+                    {isActive ? "✓ " : ""}
+                    {fastighetsdelVisningsnamn(name)}
+                  </button>
+                );
+              })}
             </div>
-          </div>
+          </PlanDelSektion>
         )}
 
-        <RenoveringshistorikKomponentTräd
-          komponenter={komponentLista}
-          renoveringar={renoveringar}
-          planStartAr={planStartAr}
-          planKostnader={planKostnader}
-          komponentDetaljer={komponentDetaljer}
-          onLaggTill={(post) => uppdateraRenoveringar([...renoveringar, post])}
-          onUppdatera={uppdateraRenovering}
-          onTaBort={taBortRenovering}
-        />
+        <PlanDelSektion
+          titel="Renoveringar per komponent"
+          intro="Lägg till utförda arbeten och kostnader — underdelar från steg 2."
+        >
+          <RenoveringshistorikKomponentTräd
+            komponenter={komponentLista}
+            renoveringar={renoveringar}
+            planStartAr={planStartAr}
+            planKostnader={planKostnader}
+            komponentDetaljer={komponentDetaljer}
+            grund={grund}
+            onLaggTill={(post) => uppdateraRenoveringar([...renoveringar, post])}
+            onUppdatera={uppdateraRenovering}
+            onTaBort={taBortRenovering}
+          />
+        </PlanDelSektion>
 
         {grund && onKomponentDetaljerChange && (
-          <RenoveringYtaAiSektion
-            grund={grund}
-            activeComponents={activeComponents}
-            komponentDetaljer={komponentDetaljer}
-            onKomponentDetaljerChange={onKomponentDetaljerChange}
-          />
+          <PlanDelSektion
+            titel="Yta och AI-hjälp"
+            intro="Komplettera ytor och mängder utifrån grunduppgifterna."
+          >
+            <RenoveringYtaAiSektion
+              grund={grund}
+              activeComponents={activeComponents}
+              komponentDetaljer={komponentDetaljer}
+              onKomponentDetaljerChange={onKomponentDetaljerChange}
+            />
+          </PlanDelSektion>
         )}
 
         {besiktningar && onBesiktningarChange && (
-          <UtfördaBesiktningarPanel
-            lista={besiktningar}
-            antalLagenheter={antalLagenheter}
-            planLangdAr={planLangdAr}
-            ventilationssystem={ventilationssystem}
-            onChange={onBesiktningarChange}
-          />
+          <PlanDelSektion
+            titel="Utförda besiktningar"
+            intro="Senast utfört år och kostnad för obligatoriska besiktningar."
+          >
+            <UtfördaBesiktningarPanel
+              lista={besiktningar}
+              antalLagenheter={antalLagenheter}
+              planLangdAr={planLangdAr}
+              ventilationssystem={ventilationssystem}
+              onChange={onBesiktningarChange}
+            />
+          </PlanDelSektion>
         )}
 
         {samfallighetsavgift && onSamfallighetsavgiftChange && (
-          <SamfallighetsavgiftPanel
-            avgift={samfallighetsavgift}
-            onChange={onSamfallighetsavgiftChange}
-          />
+          <PlanDelSektion
+            titel="Samfällighetsavgift"
+            intro="Avgifter som ska fördelas i planen."
+          >
+            <SamfallighetsavgiftPanel
+              avgift={samfallighetsavgift}
+              onChange={onSamfallighetsavgiftChange}
+            />
+          </PlanDelSektion>
         )}
 
         {renoveringar.length > 0 && (
@@ -441,7 +477,7 @@ export function Renoveringshistorik({
                 <option value="alla">Alla</option>
                 {allaKomponenter.map((name) => (
                   <option key={name} value={name}>
-                    {name}
+                    {fastighetsdelVisningsnamn(name)}
                   </option>
                 ))}
               </select>
@@ -481,7 +517,21 @@ export function Renoveringshistorik({
                         {item.titel}
                       </h3>
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <OppnaStangKnapp
+                        oppen={oppenRenoveringId === item.id}
+                        storlek="sm"
+                        onClick={() =>
+                          setOppenRenoveringId((current) =>
+                            current === item.id ? null : item.id,
+                          )
+                        }
+                        ariaLabel={
+                          oppenRenoveringId === item.id
+                            ? `Stäng renoveringen ${item.titel}`
+                            : `Öppna renoveringen ${item.titel}`
+                        }
+                      />
                       {onOpenKomponent && (
                         <button
                           type="button"
@@ -497,11 +547,14 @@ export function Renoveringshistorik({
                       )}
                       <button
                         type="button"
-                        onClick={() =>
-                          listRedigerarId === item.id
-                            ? avbrytListRedigera()
-                            : öppnaListRedigera(item)
-                        }
+                        onClick={() => {
+                          if (listRedigerarId === item.id) {
+                            avbrytListRedigera();
+                            return;
+                          }
+                          setOppenRenoveringId(item.id);
+                          öppnaListRedigera(item);
+                        }}
                         className="rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:border-primary/40"
                       >
                         {listRedigerarId === item.id ? "Stäng" : "Redigera"}
@@ -515,7 +568,7 @@ export function Renoveringshistorik({
                       </button>
                     </div>
                   </div>
-                  {listRedigerarId === item.id && (
+                  {oppenRenoveringId === item.id && listRedigerarId === item.id && (
                     <div className="mt-4">
                       <RenoveringDelFormular
                         rubrik={`Redigera — ${item.komponent}${item.del ? ` / ${item.del}` : ""}`}
@@ -560,7 +613,7 @@ export function Renoveringshistorik({
                       />
                     </div>
                   )}
-                  {listRedigerarId !== item.id && (
+                  {oppenRenoveringId === item.id && listRedigerarId !== item.id && (
                     <>
                       <p className="mt-2 text-sm text-muted">{item.omfattning}</p>
                       {balkongMeta && (
@@ -580,6 +633,8 @@ export function Renoveringshistorik({
                         )}
                     </>
                   )}
+                  {oppenRenoveringId === item.id && (
+                  <>
                   <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
                     <div>
                       <dt className="text-muted">Kostnad</dt>
@@ -635,7 +690,9 @@ export function Renoveringshistorik({
                       </ul>
                     </div>
                   )}
-                  {listRedigerarId !== item.id && planerade.length > 0 && (
+                  </>
+                  )}
+                  {oppenRenoveringId === item.id && listRedigerarId !== item.id && planerade.length > 0 && (
                     <div className="mt-3 rounded-lg border border-[#e2f0e6] bg-[#eef6f0]/50 px-3 py-2.5">
                       <p className="text-xs font-semibold text-primary-dark">
                         {planerade.length === 1
@@ -674,8 +731,8 @@ export function Renoveringshistorik({
         ) : (
           unlocked && (
             <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted">
-              Inga renoveringar ännu. Öppna en komponent ovan och lägg till per
-              underkomponent.
+              Inga utförda arbeten ännu. Öppna en komponent ovan och registrera
+              entreprenadkostnad — hela komponenten eller per underdel.
             </p>
           )
         )}
@@ -685,10 +742,12 @@ export function Renoveringshistorik({
           className="rounded-xl border border-dashed border-border bg-background/80 p-4 sm:p-5"
         >
           <p className="text-sm font-semibold text-foreground">
-            Snabb inmatning (valfritt)
+            Snabb inmatning av entreprenadkostnad (valfritt)
           </p>
           <p className="mt-1 text-xs text-muted">
-            Alternativ till trädet ovan — välj komponent och gärna underkomponent.
+            Alternativ till trädet ovan. Välj &quot;Hela komponenten&quot; när
+            fakturan eller anbudet avser hela taket, fasaden eller liknande utan
+            uppdelning per underdel.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <label className="block">
@@ -707,7 +766,7 @@ export function Renoveringshistorik({
                 <option value="">Välj komponent</option>
                 {komponentLista.map((name) => (
                   <option key={name} value={name}>
-                    {name}
+                    {fastighetsdelVisningsnamn(name)}
                   </option>
                 ))}
               </select>
@@ -735,9 +794,8 @@ export function Renoveringshistorik({
                 ))}
               </select>
               <p className="mt-1 text-xs text-muted">
-                Valfritt — fakturor på utfört arbete behöver inte delas per
-                underkomponent. Välj &quot;Hela komponenten&quot; om underlaget
-                bara anger total kostnad.
+                Valfritt. Välj &quot;Hela komponenten&quot; för total
+                entreprenadkostnad (t.ex. hela taket enligt anbud).
               </p>
             </label>
             <label className="block">
@@ -840,7 +898,7 @@ export function Renoveringshistorik({
             type="submit"
             className="mt-4 rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary-dark hover:bg-[#e2f0e6]"
           >
-            Lägg till renovering
+            Spara utfört arbete
           </button>
         </form>
 
@@ -856,7 +914,7 @@ export function Renoveringshistorik({
             </button>
             {saved && (
               <p className="text-sm font-medium text-primary-dark">
-                Sparat — gå vidare till komponentregistret (steg 3).
+                Sparat — gå vidare till planerat underhåll (steg 4).
               </p>
             )}
           </div>

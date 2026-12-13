@@ -1,19 +1,24 @@
 /** Rekommenderade underhållsintervall per huvudkomponent och underkomponent. */
 
+import { komponentTypNamn } from "@/components/underhallsplan/tak-enheter";
+
 export type UnderhallRekommendation = {
   rekommenderatIntervallAr: number;
   intervallHint: string;
 };
 
 const rekommendationer: Record<string, Record<string, UnderhallRekommendation>> = {
+  Stomme: {
+    stomme: {
+      rekommenderatIntervallAr: 0,
+      intervallHint:
+        "Stommen byts normalt inte efter ett fast intervall. Planera konkreta reparations- eller förstärkningsåtgärder utifrån skick, sprickor, sättningar och fukt — inte stommens anskaffningsvärde.",
+    },
+  },
   Fasad: {
     fonster: {
       rekommenderatIntervallAr: 40,
       intervallHint: "Fönsterbyte — ofta 30–50 år beroende på material och skick.",
-    },
-    dorrar: {
-      rekommenderatIntervallAr: 35,
-      intervallHint: "Ytterdörrar — ofta 25–40 år.",
     },
     balkonger: {
       rekommenderatIntervallAr: 25,
@@ -28,6 +33,22 @@ const rekommendationer: Record<string, Record<string, UnderhallRekommendation>> 
       rekommenderatIntervallAr: 30,
       intervallHint:
         "Ommålning puts ca 25–40 år; putsreparation vid behov. Tegel/trä varierar.",
+    },
+  },
+  Dörrar: {
+    dorrar: {
+      rekommenderatIntervallAr: 35,
+      intervallHint: "Ytterdörrar — ofta 25–40 år.",
+    },
+  },
+  Fönster: {
+    fonster: {
+      rekommenderatIntervallAr: 40,
+      intervallHint: "Fönsterbyte — ofta 30–50 år beroende på material och skick.",
+    },
+    balkongdorrar: {
+      rekommenderatIntervallAr: 40,
+      intervallHint: "Balkongdörrar — ofta 30–50 år, samma som fönster.",
     },
   },
   Tak: {
@@ -61,6 +82,24 @@ const rekommendationer: Record<string, Record<string, UnderhallRekommendation>> 
       rekommenderatIntervallAr: 6,
       intervallHint: "Filmning/kamerainspektion — ofta vart 5–10 år eller inför större beslut.",
     },
+    undercentral: {
+      rekommenderatIntervallAr: 25,
+      intervallHint:
+        "Undercentral / växlare — ofta 20–30 år beroende på system och underhåll.",
+    },
+    radiatorer: {
+      rekommenderatIntervallAr: 30,
+      intervallHint: "Radiatorer och ventiler — ofta 25–35 år.",
+    },
+    varmestammar: {
+      rekommenderatIntervallAr: 5,
+      intervallHint:
+        "Kontroll och statusbedömning — byt inte enbart p.g.a. ålder. Fungerande slutna värmeledningar kan hålla långt över 100 år; åtgärda vid läckage, korrosion eller dokumenterade brister.",
+    },
+    stamventiler: {
+      rekommenderatIntervallAr: 25,
+      intervallHint: "Stamventiler och balansventiler — ofta 20–30 år.",
+    },
   },
   Värmecentral: {
     radiatorer: {
@@ -68,8 +107,9 @@ const rekommendationer: Record<string, Record<string, UnderhallRekommendation>> 
       intervallHint: "Radiatorer och ventiler — ofta 25–35 år.",
     },
     varmestammar: {
-      rekommenderatIntervallAr: 40,
-      intervallHint: "Värmestammar och stamledning — ofta 35–50 år.",
+      rekommenderatIntervallAr: 5,
+      intervallHint:
+        "Kontroll och statusbedömning — byt inte enbart p.g.a. ålder. Fungerande slutna värmeledningar kan hålla långt över 100 år; åtgärda vid läckage, korrosion eller dokumenterade brister.",
     },
     stamventiler: {
       rekommenderatIntervallAr: 25,
@@ -112,7 +152,7 @@ export function hamtaUnderhallRekommendation(
   komponentNamn: string,
   underkomponentId: string,
 ): UnderhallRekommendation | undefined {
-  return rekommendationer[komponentNamn]?.[underkomponentId];
+  return rekommendationer[komponentTypNamn(komponentNamn)]?.[underkomponentId];
 }
 
 export function standardUnderhallIntervallAr(
@@ -120,5 +160,6 @@ export function standardUnderhallIntervallAr(
   underkomponentId: string,
 ): string {
   const rek = hamtaUnderhallRekommendation(komponentNamn, underkomponentId);
-  return rek ? String(rek.rekommenderatIntervallAr) : "";
+  if (!rek || rek.rekommenderatIntervallAr <= 0) return "";
+  return String(rek.rekommenderatIntervallAr);
 }
