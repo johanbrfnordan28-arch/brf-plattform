@@ -3,8 +3,6 @@
 set -euo pipefail
 
 URL="${DATABASE_URL:-}"
-# Förhandsbygget av överföringsgrenen migrerar aldrig.
-[[ "${VERCEL_GIT_COMMIT_REF:-}" == "sammanslagning" ]] && URL=""
 if [[ "$URL" == postgresql://* || "$URL" == postgres://* ]]; then
   # Neon sätter DATABASE_URL_UNPOOLED — Prisma migrate behöver DIRECT_URL
   if [[ -z "${DIRECT_URL:-}" && -n "${DATABASE_URL_UNPOOLED:-}" ]]; then
